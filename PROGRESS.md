@@ -1,64 +1,67 @@
 # Facade AR – Progress Log
 
 ## Current status
-- **Phase 1 of 4**: Phase 1 is 100% done and published (about 25% of the whole project). Phase 2 is next.
+- **New plan (after lecturer feedback):** everything happens inside the AR camera view. 5 phases:
+  - **A. Card intro** (20%): ✅ done
+  - **B. Explore the facade in the room** (25%): next
+  - **C. Element view + 3D infographic + gestures** (25%)
+  - **D. ANIMATE + SNAP photo** (20%)
+  - **E. Real content + exhibition ready** (10%)
+- **Overall: about 20% done.**
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 
 ## Done so far
-- ✅ **Step 2:** Facade screen with your real facade photo and 5 pulsing numbered hotspots, plus a big-button list of the 5 elements.
-- ✅ **Step 3:** Tap a hotspot → 3D model (placeholder shape) + info card (name, style, material, function).
-- ✅ **Step 4:** Drag to rotate, pinch to zoom, two-finger drag to move. The ANIMATE button appears after the first touch.
-- 🟡 **Step 7 (part):** BACK button → that hotspot turns green and the progress bar shows x / 5.
-- ⬜ **Not started:** Step 1 (scan the card), Step 5 (animation), Step 6 (place on floor), photo + frame in Step 7.
+- ✅ **Intro, step 1:** the camera opens straight away → scan the card → the card rises and floats, 12 textile motifs pop out and spin, confetti drifts → "Explore the Facade" button.
+- ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
+- 🟡 "Explore the Facade" plays the intro sound, then shows a "Coming next" note (world AR comes in Phase B).
+- 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, 5 placeholder models, progress logic.
 
 ## Session log (newest first)
-### 2026-12-03 – Published to GitHub Pages + real facade photo
-- **Built / changed:** used your facade photo, moved the 5 dots onto it and made them smaller; marked all info text as DRAFT; made a placeholder scan card; created the GitHub repo and published the site; made a QR code.
+### 2026-12-03 – Phase A: card intro built (new direction)
+- **Built:** new full-screen camera app; card scanning with MindAR; "card comes alive" animation; glowing AR-style buttons; placeholder textile motifs and intro sound.
 - **Files added/changed:**
-  - `assets/images/facade.jpg`: your facade photo (160 KB). Swap it by replacing this file with the same name
-  - `assets/images/card-placeholder.png`: temporary scan card for Phase 2
-  - `qr-code.png`: QR code to the live site
-  - `.nojekyll`: tells GitHub Pages to serve the files as they are
-  - `js/elements.js`: big DRAFT banner + `// DRAFT` notes, new dot positions, photo fallback
-  - `js/app.js`: shows the cartoon drawing if `facade.jpg` is missing
-  - `css/style.css`: smaller hotspot dots
-- **Tested:** emulated Pixel 7 (dots line up on the photo); you confirmed the live site opens on your phone.
+  - `index.html`: rebuilt as a full-screen camera with floating buttons
+  - `css/style.css`: rebuilt with glowing, see-through AR buttons
+  - `js/config.js`: **one place** to swap the card, motifs and sound
+  - `js/intro.js`: card scanning + "comes alive" animation
+  - `js/main.js`: the order of the experience + buttons
+  - `js/app.js`: removed (old web-page version)
+  - `assets/targets/card.mind`: the scanner's memory of the placeholder card
+  - `assets/intro/motif-1…6.png`: songket, batik flower, pucuk rebung, kawung, clove star, awan larat (placeholders)
+  - `assets/sounds/intro.mp3`: placeholder pop + chime
+  - `vendor/`: three.js + MindAR stored inside the project (no outside websites needed)
+  - `tools/`: helper scripts (compile card, fake-camera tests, motifs, models)
+  - `README.md`, `CLAUDE.md`: updated for the new direction
+- **Tested:** emulated Pixel 7 and iPhone 14 with a fake camera showing the card: card found in about 5 s, button after about 9 s, no errors. Blocked camera → friendly message ✅. Fixed: the rising card looked white and was too big.
 
-### 2026-12-03 – Phase 1 built
-- **Built:** project setup, facade screen with hotspots, 3D viewer + info card, progress tracker, `?edit` mode for placing hotspots.
-- **Files added:**
-  - `index.html`: the page with its screens and buttons
-  - `css/style.css`: colours, fonts and rounded buttons
-  - `js/app.js`: what happens when you tap things
-  - `js/elements.js`: **your content** (info text, hotspot positions, model paths)
-  - `assets/models/*.glb`: 5 placeholder 3D models (4–53 KB each)
-  - `assets/images/facade-placeholder.svg`: cartoon facade until the real photo arrives
-  - `README.md`: guide to where each file goes
-  - `CLAUDE.md`: notes and rules so Claude remembers the project
-  - `PROGRESS.md`: this log
-- **Tested:** on a simulated Android phone (Pixel 7). No errors. Fixed: the brick hotspot colour looked like the "done" green, and the gesture hint overlapped the Back button.
+### 2026-12-03 – Published to GitHub Pages + real facade photo
+- Used your facade photo, placed the dots, marked the info text as DRAFT, made the placeholder card, published the site and made the QR code.
+
+### 2026-12-03 – Phase 1 built (old web-page version)
+- Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- ANIMATE only shows a message. **Step 5.** Fix: build it in Phase 3.
-- No two-finger twist to rotate yet. **Step 4.** Fix: add a custom twist gesture in Phase 3 (confirmed: it is in your diagram).
-- The placeholder arch model shows flickering stripes. **Step 3.** Fix: goes away with your real model.
-- The current photo cuts off the dome and corner towers, and a lamp post covers the pilaster, so dots 2 and 3 are guesses. **Step 2.** Fix: new clearer photo, then re-place the dots with `?edit`.
-- Info text is a draft. **Step 3.** Fix: you check and correct it.
-- Not fully tested on a real phone yet (gestures, speed). **Steps 2–4.** Fix: try everything on your Android phone and report problems.
+- "Explore the Facade" only shows a "Coming next" note. **Explore.** Fix: Phase B.
+- Not tested with a real camera yet (only the fake one). **Intro.** Fix: you test on your Android phone (see Next steps).
+- The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
+- The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
+- Info text is still a DRAFT. **Element view.** Fix: you send corrections.
+- The photo cuts off the dome and corner towers. **Explore.** Fix: a clearer photo.
 
 ## Files I still need to provide
-- 5 element models (.glb, or .dae/.fbx to convert): arch, tower, dome, pilaster, brick
-- A clearer facade photo showing the dome and a corner tower (same name: `facade.jpg`)
-- Printed card image for scanning (A6 or bigger, 300 dpi, detailed, high contrast, not symmetric)
-- Corrected info text from your Measured Drawing Report
-- Intro sound + animate sound (optional; I can suggest free ones)
+- Your real **card design** (A6 or bigger, 300 dpi, detailed, high contrast, not symmetric)
+- 5 element models from SketchUp (.glb, or .dae to convert), ≤ 2 MB each, parts as separate named groups
+- 5 **arch type** models (or tell me which arch types to show)
+- A clearer facade photo (same name: `facade.jpg`)
+- Corrected info text + which parts the 3D arrows/labels should point to
+- Optional: your own motif images and sounds
 
 ## Next steps
-1. Show you the Phase 2 plan (Plan mode) and wait for your OK.
-2. Phase 2: scan-the-card start screen (MindAR) using the placeholder card.
-3. Phase 2: live facade "pop-out" animation + intro sound + NEXT button.
+1. You test Phase A on your Android phone (scan the card on a laptop screen or a print).
+2. Phase B: world AR on Android (facade floating in the room, 5 dots, 📍 Move, progress x / 5).
+3. Phase B: iPhone gyro mode (same look), with automatic device detection.
 
 ## Questions for me
-- Did anything look wrong or feel hard to use on your phone?
-- Do you want to move any dots? (Send the `?edit` numbers.)
+- Does the card intro work on your phone? Is the animation too much, too little, or too slow?
+- What is your phone **model** (Settings → About phone), and is "Google Play Services for AR" installed?

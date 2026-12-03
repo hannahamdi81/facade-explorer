@@ -2,78 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Facade Explorer · Muzium Tekstil Negara</title>
-  <meta name="theme-color" content="#FFF6E5">
-  <!-- Fonts: Baloo 2 (playful headings) + Nunito (friendly body text) -->
+  <meta name="theme-color" content="#2D2540">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <!-- <model-viewer>: Google's 3D viewer (gestures + AR) -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <!-- Tells the browser where the 3D + AR libraries are (stored inside this project, in /vendor) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/",
+      "mindar-image-three": "./vendor/mindar/mindar-image-three.prod.js"
+    }
+  }
+  </script>
 </head>
 <body>
+  <!-- The camera picture + 3D graphics are drawn in here -->
+  <div id="ar-container"></div>
 
-  <!-- ============ SCREEN A: FACADE WITH 5 HOTSPOTS ============ -->
-  <section id="screen-facade" class="screen active">
-    <header class="top">
-      <p class="kicker">Muzium Tekstil Negara · Kuala Lumpur</p>
-      <h1>Facade Explorer</h1>
-      <p id="intro" class="intro"></p>
-    </header>
+  <!-- Everything below floats ON TOP of the camera -->
+  <div id="ui">
+    <div class="chip chip-title">✦ Facade Explorer <span>Muzium Tekstil Negara</span></div>
 
-    <div class="facade-frame">
-      <div id="facade" class="facade">
-        <img id="facade-img" alt="Facade of Muzium Tekstil Negara">
-        <!-- hotspots are added here by app.js -->
-      </div>
+    <div id="loading" class="center-msg">
+      <div class="spinner"></div>
+      <p>Starting camera…</p>
     </div>
 
-    <div class="progress-wrap">
-      <div class="progress-bar"><div id="progress-fill"></div></div>
-      <p><strong id="progress-text">0 / 5</strong> elements explored. Tap a glowing dot!</p>
+    <div id="scan-hint" class="center-msg" hidden>
+      <div class="scan-frame"><span></span></div>
+      <p class="pill">Point your camera at the facade card</p>
     </div>
 
-    <ul id="legend" class="legend"></ul>
-    <p id="edit-readout" class="edit-readout" hidden>Edit mode: tap the photo to get x / y</p>
-  </section>
+    <p id="lost-hint" class="pill pill-top" hidden>Point back at the card to see it again</p>
 
-  <!-- ============ SCREEN B: 3D MODEL + INFO CARD ============ -->
-  <section id="screen-element" class="screen">
-    <div class="viewer-wrap">
-      <model-viewer id="viewer"
-        camera-controls
-        touch-action="pan-y"
-        auto-rotate auto-rotate-delay="0" rotation-per-second="25deg"
-        shadow-intensity="1" exposure="1.05"
-        environment-image="neutral"
-        interaction-prompt="auto"
-        ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed"
-        alt="3D model of a facade element">
-        <div class="loading" slot="poster">Loading 3D model…</div>
-        <!-- hide model-viewer's default AR button for now; Phase 3 adds our own -->
-        <button slot="ar-button" style="display:none"></button>
-      </model-viewer>
-
-      <button id="btn-back" class="btn btn-round btn-back" aria-label="Back to facade">←</button>
-      <p class="gesture-hint" id="gesture-hint">👆 Drag to rotate · 🤏 Pinch to zoom · ✌️ Two-finger drag to move</p>
-      <button id="btn-animate" class="btn btn-animate" hidden>✨ ANIMATE</button>
+    <div class="bottom-bar">
+      <button id="btn-explore" class="ar-btn ar-btn-primary" hidden>Explore the Facade ✦</button>
     </div>
 
-    <article class="info-card" id="info-card">
-      <h2 id="info-name"></h2>
-      <dl>
-        <div><dt>Style</dt><dd id="info-style"></dd></div>
-        <div><dt>Material</dt><dd id="info-material"></dd></div>
-        <div><dt>Function</dt><dd id="info-func"></dd></div>
-      </dl>
-    </article>
-  </section>
+    <!-- Shown only if the camera can't start -->
+    <div id="camera-help" class="panel" hidden>
+      <h2>📷 Camera needed</h2>
+      <p>This AR experience uses your camera. Please tap <b>Allow</b> when your phone asks.</p>
+      <p class="small">If you tapped "Block": tap the 🔒 icon next to the web address → <b>Permissions</b> → turn <b>Camera</b> on, then try again.</p>
+      <button id="btn-retry" class="ar-btn ar-btn-primary">Try again</button>
+    </div>
 
-  <div id="toast" class="toast" hidden></div>
+    <!-- TEMPORARY (Phase A): replaced by world AR in Phase B -->
+    <div id="phase-b-note" class="panel" hidden>
+      <h2>✨ Coming next</h2>
+      <p>Here the facade will float in your room (Phase B).</p>
+      <button id="btn-back-card" class="ar-btn">← Back to the card</button>
+    </div>
+  </div>
 
+  <script src="js/config.js"></script>
   <script src="js/elements.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
