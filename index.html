@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Facade Explorer · Muzium Tekstil Negara</title>
+  <meta name="theme-color" content="#FFF6E5">
+  <!-- Fonts: Baloo 2 (playful headings) + Nunito (friendly body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- <model-viewer>: Google's 3D viewer (gestures + AR) -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+  <!-- ============ SCREEN A: FACADE WITH 5 HOTSPOTS ============ -->
+  <section id="screen-facade" class="screen active">
+    <header class="top">
+      <p class="kicker">Muzium Tekstil Negara · Kuala Lumpur</p>
+      <h1>Facade Explorer</h1>
+      <p id="intro" class="intro"></p>
+    </header>
+
+    <div class="facade-frame">
+      <div id="facade" class="facade">
+        <img id="facade-img" alt="Facade of Muzium Tekstil Negara">
+        <!-- hotspots are added here by app.js -->
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+      <p><strong id="progress-text">0 / 5</strong> elements explored. Tap a glowing dot!</p>
+    </div>
+
+    <ul id="legend" class="legend"></ul>
+    <p id="edit-readout" class="edit-readout" hidden>Edit mode: tap the photo to get x / y</p>
+  </section>
+
+  <!-- ============ SCREEN B: 3D MODEL + INFO CARD ============ -->
+  <section id="screen-element" class="screen">
+    <div class="viewer-wrap">
+      <model-viewer id="viewer"
+        camera-controls
+        touch-action="pan-y"
+        auto-rotate auto-rotate-delay="0" rotation-per-second="25deg"
+        shadow-intensity="1" exposure="1.05"
+        environment-image="neutral"
+        interaction-prompt="auto"
+        ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed"
+        alt="3D model of a facade element">
+        <div class="loading" slot="poster">Loading 3D model…</div>
+        <!-- hide model-viewer's default AR button for now; Phase 3 adds our own -->
+        <button slot="ar-button" style="display:none"></button>
+      </model-viewer>
+
+      <button id="btn-back" class="btn btn-round btn-back" aria-label="Back to facade">←</button>
+      <p class="gesture-hint" id="gesture-hint">👆 Drag to rotate · 🤏 Pinch to zoom · ✌️ Two-finger drag to move</p>
+      <button id="btn-animate" class="btn btn-animate" hidden>✨ ANIMATE</button>
+    </div>
+
+    <article class="info-card" id="info-card">
+      <h2 id="info-name"></h2>
+      <dl>
+        <div><dt>Style</dt><dd id="info-style"></dd></div>
+        <div><dt>Material</dt><dd id="info-material"></dd></div>
+        <div><dt>Function</dt><dd id="info-func"></dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/elements.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

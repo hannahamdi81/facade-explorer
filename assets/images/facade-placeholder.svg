@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <!-- PLACEHOLDER drawing of the facade. Replace with your real photo (see README). -->
+  <defs>
+    <pattern id="brick" width="40" height="60" patternUnits="userSpaceOnUse">
+      <rect width="40" height="60" fill="#C44834"/>
+      <rect y="48" width="40" height="12" fill="#F5EEE1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#BFE6F7"/>
+  <circle cx="1050" cy="110" r="60" fill="#FFD95A"/>
+  <rect y="820" width="1200" height="80" fill="#9C9A8E"/>
+  <!-- main wall -->
+  <rect x="200" y="360" width="800" height="460" fill="url(#brick)"/>
+  <rect x="190" y="340" width="820" height="26" fill="#F5EEE1"/>
+  <rect x="190" y="560" width="820" height="18" fill="#F5EEE1"/>
+  <!-- pilasters -->
+  <g fill="#ECE0C8">
+    <rect x="322" y="366" width="26" height="454"/><rect x="458" y="366" width="26" height="454"/>
+    <rect x="716" y="366" width="26" height="454"/><rect x="852" y="366" width="26" height="454"/>
+  </g>
+  <!-- upper windows -->
+  <g fill="#3C3550">
+    <path d="M240 540 v-90 a35 35 0 0 1 70 0 v90z"/><path d="M370 540 v-90 a35 35 0 0 1 70 0 v90z"/>
+    <path d="M520 540 v-90 a80 50 0 0 1 160 0 v90z"/>
+    <path d="M760 540 v-90 a35 35 0 0 1 70 0 v90z"/><path d="M890 540 v-90 a35 35 0 0 1 70 0 v90z"/>
+  </g>
+  <!-- ground-floor arcade -->
+  <g fill="#2F2A40" stroke="#F5EEE1" stroke-width="10">
+    <path d="M230 820 v-150 a45 45 0 0 1 90 0 v150z"/><path d="M360 820 v-150 a45 45 0 0 1 90 0 v150z"/>
+    <path d="M510 820 v-160 a90 70 0 0 1 180 0 v160z"/>
+    <path d="M750 820 v-150 a45 45 0 0 1 90 0 v150z"/><path d="M880 820 v-150 a45 45 0 0 1 90 0 v150z"/>
+  </g>
+  <!-- octagonal corner towers -->
+  <g>
+    <rect x="90" y="250" width="120" height="570" fill="url(#brick)"/>
+    <rect x="90" y="250" width="30" height="570" fill="#000" opacity=".12"/><rect x="180" y="250" width="30" height="570" fill="#fff" opacity=".12"/>
+    <rect x="990" y="250" width="120" height="570" fill="url(#brick)"/>
+    <rect x="990" y="250" width="30" height="570" fill="#000" opacity=".12"/><rect x="1080" y="250" width="30" height="570" fill="#fff" opacity=".12"/>
+    <rect x="80" y="236" width="140" height="18" fill="#F5EEE1"/><rect x="980" y="236" width="140" height="18" fill="#F5EEE1"/>
+  </g>
+  <!-- domes -->
+  <g fill="#E3B23C">
+    <path d="M95 236 C 95 160, 150 150, 150 100 C 150 150, 205 160, 205 236z"/>
+    <path d="M995 236 C 995 160, 1050 150, 1050 100 C 1050 150, 1105 160, 1105 236z"/>
+    <path d="M540 340 C 540 260, 600 250, 600 200 C 600 250, 660 260, 660 340z"/>
+  </g>
+  <text x="600" y="880" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#fff">PLACEHOLDER DRAWING: replace with your facade photo</text>
+</svg>
