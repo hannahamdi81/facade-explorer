@@ -10,6 +10,7 @@
 - **Overall: about 20% done.**
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
+- **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
 
 ## Done so far
 - ✅ **Intro, step 1:** the camera opens straight away → scan the card → the card rises and floats, 12 textile motifs pop out and spin, confetti drifts → "Explore the Facade" button.
@@ -18,6 +19,12 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, 5 placeholder models, progress logic.
 
 ## Session log (newest first)
+### 2026-12-03 – Sharing the project + card/QR ideas
+- Wrote a ready-to-send message for your lecturer: open the card image on a laptop, then open the live link on a phone in Chrome/Safari (not inside WhatsApp).
+- Explained why the card alone can't open the website (only apps can recognise a picture without a link). Ideas for later: a **QR code printed on the card** (one object, one tap) and an optional **NFC sticker** (touch the phone to the card).
+- **Files changed:** `PROGRESS.md` only. No code changes.
+- **Tested:** nothing new (you are testing Phase A on your phone).
+
 ### 2026-12-03 – Phase A: card intro built (new direction)
 - **Built:** new full-screen camera app; card scanning with MindAR; "card comes alive" animation; glowing AR-style buttons; placeholder textile motifs and intro sound.
 - **Files added/changed:**
@@ -46,11 +53,13 @@
 - Not tested with a real camera yet (only the fake one). **Intro.** Fix: you test on your Android phone (see Next steps).
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
+- Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
 - The photo cuts off the dome and corner towers. **Explore.** Fix: a clearer photo.
 
 ## Files I still need to provide
 - Your real **card design** (A6 or bigger, 300 dpi, detailed, high contrast, not symmetric)
+  - leave a 2.5 × 2.5 cm corner for a QR code (if we use the QR-on-card idea)
 - 5 element models from SketchUp (.glb, or .dae to convert), ≤ 2 MB each, parts as separate named groups
 - 5 **arch type** models (or tell me which arch types to show)
 - A clearer facade photo (same name: `facade.jpg`)
@@ -58,10 +67,11 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test Phase A on your Android phone (scan the card on a laptop screen or a print).
-2. Phase B: world AR on Android (facade floating in the room, 5 dots, 📍 Move, progress x / 5).
-3. Phase B: iPhone gyro mode (same look), with automatic device detection.
+1. You and your lecturer test Phase A with the link (card on a laptop screen or a print).
+2. Decide on QR-on-card and/or NFC sticker (later, not urgent).
+3. Phase B: world AR on Android + iPhone gyro mode (facade floating in the room, 5 dots, 📍 Move, progress x / 5).
 
 ## Questions for me
 - Does the card intro work on your phone? Is the animation too much, too little, or too slow?
 - What is your phone **model** (Settings → About phone), and is "Google Play Services for AR" installed?
+- Do you want the QR code printed on the card (and/or an NFC sticker)? Not urgent.
