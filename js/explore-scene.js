@@ -70,7 +70,7 @@ export async function createExploreScene(explored) {
   inner.add(photo);
   const isCutout = /\.png$/i.test(EXPLORE.facadeImage);
   if (!isCutout) {   // a JPG gets a thin white edge, like a floating print
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.03, H + 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.03, H + 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
     edge.position.z = -0.005; inner.add(edge);
   }
 
@@ -87,6 +87,7 @@ export async function createExploreScene(explored) {
   });
 
   let born = performance.now() / 1000;
+  let fade = 1, fadeFrom = 1, fadeTo = 1, fadeStart = 0;   // 1 = visible, 0 = hidden (element view)
   const tmp = new THREE.Vector3();
 
   const api = {
@@ -96,10 +97,13 @@ export async function createExploreScene(explored) {
     update(time) {
       const k = easeOutBack(clamp01((time - born) / 0.8));     // pop-up when it appears
       inner.scale.setScalar(Math.max(0.001, k));
+      fade = fadeFrom + (fadeTo - fadeFrom) * clamp01((time - fadeStart) / 0.4);   // fading out/in
+      inner.visible = fade > 0.01;
+      inner.traverse((o) => { if (o.material && o.userData.keepOpacity !== true) o.material.opacity = fade; });
       for (const d of dots) {
         const p = ((time + d.num * 0.3) % 1.6) / 1.6;             // pulsing ring
         d.ring.scale.setScalar(EXPLORE.dotSize * (1 + p * 1.1));
-        d.ring.material.opacity = explored.has(d.el.id) ? 0 : 0.9 * (1 - p);
+        d.ring.material.opacity = fade * (explored.has(d.el.id) ? 0 : 0.9 * (1 - p));
         if (d.label) {
           const lk = easeOutBack(clamp01((time - d.labelBorn) / 0.45));
           d.label.scale.set(0.5 * lk + 0.001, 0.11 * lk + 0.001, 1);
@@ -152,6 +156,15 @@ export async function createExploreScene(explored) {
           d.group.add(d.label);
         }
       }
+    },
+
+    /* fade the whole facade out (element view) or back in */
+    fadeOut(time) { fadeFrom = fade; fadeTo = 0; fadeStart = time; api.hideLabel(); },
+    fadeIn(time) { fadeFrom = fade; fadeTo = 1; fadeStart = time; },
+    get faded() { return fadeTo === 0; },
+
+    hideLabel() {
+      for (const d of dots) if (d.label) { d.group.remove(d.label); d.label.material.map.dispose(); d.label = null; }
     },
 
     /* re-draw dots after progress changes (green = explored) */

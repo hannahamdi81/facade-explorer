@@ -3,11 +3,11 @@
 ## Current status
 - **New plan (after lecturer feedback):** everything happens inside the AR camera view. 5 phases:
   - **A. Card intro** (20%): ✅ done
-  - **B. Explore the facade in the room** (25%): ✅ done (room AR still to be confirmed on your Oppo)
-  - **C. Element view + 3D infographic + gestures** (25%): next
-  - **D. ANIMATE + SNAP photo** (20%)
+  - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; Move fixed in Phase C, to confirm)
+  - **C. Element view + 3D infographic + gestures** (25%): ✅ done (to confirm on your Oppo)
+  - **D. ANIMATE + SNAP photo** (20%): next
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 45% done.**
+- **Overall: about 70% done.**
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
@@ -19,12 +19,31 @@
   - **Room AR (Android):** "Move your phone slowly to find the floor" → the facade appears in front of you (or after 8 s anyway) → 📍 Move, then tap the floor.
   - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
   - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
-- ✅ 5 numbered pulsing dots with big, easy tap areas → floating name label + "Element view coming in Phase C" note.
-- ✅ "0 / 5 explored" progress bar (logic ready for Phase C), ⟲ Restart back to the card.
+- ✅ 5 numbered pulsing dots with big, easy tap areas.
+- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with a **3D infographic** (3–4 labels with arrows to the parts, DRAFT text). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
+- ✅ **Arches:** 2 × 2 grid in a songket-style frame (Horseshoe, Pointed / Tudor, Elliptical) → tap one: it comes forward and grows, the others fade → tap another to swap → ▦ All back to the grid.
+- ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
+- ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
 - ✅ The facade auto-fits the screen width. It can be a cut-out PNG later (file name in `js/config.js`).
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, 5 placeholder models, progress logic.
 
 ## Session log (newest first)
+### 2026-12-03 – Move fix + Phase C: element view, 3D infographic, gestures
+- **Move bug cause (simple words):** your tap DID reach the AR, but my code only accepted it if the yellow ring was "live" at that exact split-second, and it listened to taps on only one "channel". On your phone the tap was thrown away silently. Now: taps are heard on the AR session itself, the last floor position is remembered for 1.5 s, it places where your finger tapped, and there's a ✓ Place here button as a backup.
+- **Built:** element view in AR (fade facade → model in the same spot), 4 new arch placeholder models with correct geometry, 2 × 2 arch grid with focus/swap, 3D infographic labels (stacked above/below so they're readable on a phone), all 4 gestures + Reset, Back → green dot + progress, `?debug` on-screen log.
+- **Files added/changed:**
+  - `js/element-view.js` (new): 3D model view, arch grid, fading, gestures on the model
+  - `js/infographic.js` (new): floating labels + lines + arrows
+  - `js/gestures.js` (new): drag / pinch / two-finger move / twist / tap
+  - `js/world-room.js`: Move fix, Place here, element-view mode, debug log
+  - `js/world-gyro.js`, `js/explore-scene.js`: element-view mode, facade fade out/in
+  - `js/main.js`: element view flow, Back / ▦ All / ↺ Reset / ✓ Place here / ✕ Cancel
+  - `js/elements.js`: DRAFT labels + 4 arch types (old style/material/function text removed)
+  - `assets/models/arch-horseshoe/pointed/tudor/elliptical.glb` (new, about 9 KB each); `arch.glb` removed
+  - `tools/make-arches.py`, `tools/test-element.js` (new); `index.html`, `css/style.css`, `README.md`, `CLAUDE.md`
+- **Tested:** emulated Pixel 7 + iPhone 14 (gyro mode): every dot opens its model + labels; drag/pinch/two-finger move/twist all change the model, Reset restores; arches grid → Pointed → swap to Tudor → ▦ All; Back → green dot, progress 1 → 5 / 5 + 🎉; no errors. Phase A + B tests still pass. Fixed during testing: labels too small, 3 buttons wrapping, labels hitting the buttons on short iPhone screens.
+- **Not testable here:** the Move fix in real room AR, and gestures in real room AR. Your Oppo is the test.
+
 ### 2026-12-03 – Phase B: explore the facade in the room
 - **Built:** room AR for Android (floor finding, 📍 Move), gyro AR for iPhone + fallback (🔄 Recenter), automatic mode choice, Play Store card, floating facade with 5 dots + labels, progress bar, ⟲ Restart, `?edit` dot helper, testing links `?mode=room` / `?mode=gyro` / `?skip`.
 - **Files added/changed:**
@@ -71,9 +90,11 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- Room AR (floor finding, 📍 Move) has never run on a real phone yet. **Explore.** Fix: you test on your Oppo (checklist in chat).
+- The Move fix and gestures in room AR are untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
-- Tapping a dot only shows its name. **Element view.** Fix: Phase C.
+- On small screens the 4th label can sit behind the hint for the first 4.5 s. **Element view.** Fix: the hint disappears by itself (or pinch to zoom).
+- Label arrows point at the PLACEHOLDER models. **Element view.** Fix: adjust `point` values when your SketchUp models arrive.
+- No ANIMATE button yet. **Animate.** Fix: Phase D.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -83,20 +104,21 @@
 ## Files I still need to provide
 - Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
 - 5 element models from SketchUp (.glb, or .dae to convert), ≤ 2 MB each, parts as separate named groups
-- 5 **arch type** models (or tell me which arch types to show)
+- 4 **arch type** models from SketchUp: Horseshoe, Pointed, Tudor, Elliptical (keep parts as separate named groups)
 - A clearer facade photo, or a **cut-out PNG** (about 2048 px wide, transparent background, under 1.5 MB)
-- Corrected info text + which parts the 3D arrows/labels should point to
+- Corrected **label texts** (from your Measured Drawing Report) + which parts the arrows should point to
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test Phase B on your Oppo (install Google Play Services for AR, try room AR, Move, dots, Restart).
-2. Show me the Phase C plan: element view with 3D models, 5 arch types, 3D infographic, all gestures, BACK → green dot.
-3. Build Phase C after your OK.
+1. You test the Move fix + Phase C on your Oppo (checklist in chat).
+2. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame.
+3. Build Phase D after your OK.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- Did room AR start on your Oppo after installing Google Play Services for AR? Was the floor found?
-- Is the facade a good size and distance in the room? (Easy to change in `js/config.js`.)
-- Were the dots easy to tap?
+- Does 📍 Move work now (tapping the floor, and ✓ Place here)?
+- Are the labels readable on your Oppo? Too big, too small, or too many?
+- Do the gestures feel natural (turn, zoom, move, twist)?
+- Are these the right 4 arch types for the facade, and in the right grid order?

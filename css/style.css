@@ -121,3 +121,14 @@ body.exploring .chip-title { display: none; }    /* more room for AR */
 
 .toast { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); }
 .edit-readout { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); font-family: monospace; width: max-content; }
+
+/* ===================== C. ELEMENT VIEW ===================== */
+.gesture-layer { position: absolute; inset: 0; pointer-events: auto; touch-action: none; background: transparent; }
+.element-title { top: max(64px, calc(env(safe-area-inset-top) + 52px)); font: 800 1.05rem "Baloo 2", sans-serif; }
+.element-hint { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); }
+#move-bar .ar-btn-primary-flat { min-height: 58px; padding: 12px 26px; font-size: 1.15rem;
+  box-shadow: 0 0 26px rgba(255,201,60,.8); }
+.debug-log { position: absolute; left: 8px; right: 8px; bottom: 170px; margin: 0; max-height: 120px; overflow: hidden;
+  background: rgba(0,0,0,.6); color: #9f9; font: 11px/1.35 monospace; padding: 6px 8px; border-radius: 8px; white-space: pre-wrap; }
+#element-ui .bottom-bar { gap: 8px; }
+#element-ui .ar-btn-small { white-space: nowrap; padding: 10px 16px; }

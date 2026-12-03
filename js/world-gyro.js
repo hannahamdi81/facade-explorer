@@ -24,7 +24,7 @@ function orientationToQuaternion(q, alpha, beta, gamma, screenAngle) {
   q.multiply(new THREE.Quaternion().setFromAxisAngle(zee, -THREE.MathUtils.degToRad(screenAngle)));
 }
 
-export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap }) {
+export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame }) {
   // 1. camera picture in the background
   const video = document.createElement("video");
   video.setAttribute("playsinline", ""); video.muted = true; video.autoplay = true;
@@ -65,7 +65,8 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
 
   // 4. taps on the 3D scene (not on buttons)
   let down = null;
-  const onDown = (e) => { if (!e.target.closest("button, .panel")) down = { x: e.clientX, y: e.clientY }; };
+  let elementMode = false;
+  const onDown = (e) => { if (!elementMode && !e.target.closest("button, .panel, .gesture-layer")) down = { x: e.clientX, y: e.clientY }; };
   const onUp = (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) { down = null; return; }  // that was a drag
     down = null;
@@ -93,12 +94,15 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
       if (!placedWithSensors) { placedWithSensors = true; scene3d.placeInFront(camera, time); }
     }
     scene3d.update(time);
+    onFrame && onFrame(time);
     renderer.render(scene, camera);
   });
 
   return {
     mode: "gyro",
     camera,
+    scene,
+    setElementMode(on) { elementMode = on; },
     hasSensors: () => !!latest,
     recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, clock.getElapsedTime()); },
     time: () => clock.getElapsedTime(),

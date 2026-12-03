@@ -45,10 +45,15 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   result.afterRecenterDot1X = Math.round((await dots())[0].x); result.screenCentreX = vp.width / 2;
   // tap 25 px NEXT TO dot 1 (tests the big tap area)
   const d1 = (await dots())[0];
-  await p.mouse.click(d1.x + 25, d1.y + 10); await p.waitForTimeout(900);
-  result.toast = await p.textContent('#toast');
-  await p.screenshot({ path: pre + '-b3-label.png' });
-  if (variant === 'edit') { await p.mouse.click(vp.width / 2, d1.y - 60); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
+  if (variant === 'fallback') await p.click('#btn-arcore-close');           // the card covers dot 1
+  if (variant !== 'edit') {
+  await p.mouse.click(d1.x + 25, d1.y + 10);
+  result.dotOpensElementView = await p.waitForFunction(() => FE.view, null, { timeout: 60000 }).then(() => true, () => false);
+  await p.waitForTimeout(900); await p.screenshot({ path: pre + '-b3-element.png' });
+  await p.click('#btn-back'); await p.waitForTimeout(1200);
+  result.progressAfterBack = await p.textContent('#progress-text');
+  }
+  if (variant === 'edit') { await p.mouse.click(vp.width / 2, d1.y - 40); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
   // restart → back to the card intro
   await p.click('#btn-restart');
   result.restartShowsIntro = await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);

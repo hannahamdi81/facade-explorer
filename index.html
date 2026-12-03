@@ -27,6 +27,9 @@
 
   <!-- Everything below floats ON TOP of the camera -->
   <div id="ui">
+    <!-- Element view: catches drag / pinch / twist on the 3D model (sits under the buttons) -->
+    <div id="gesture-layer" class="gesture-layer" hidden></div>
+
     <div class="chip chip-title">✦ Facade Explorer <span>Muzium Tekstil Negara</span></div>
 
     <div id="loading" class="center-msg">
@@ -59,7 +62,7 @@
         <span id="progress-text">0 / 5 explored</span>
         <div class="progress-bar"><div id="progress-fill"></div></div>
       </div>
-      <div class="bottom-bar">
+      <div id="explore-bar" class="bottom-bar">
         <button id="btn-move" class="ar-btn ar-btn-small" hidden>📍 Move</button>
         <button id="btn-recenter" class="ar-btn ar-btn-small" hidden>🔄 Recenter</button>
         <button id="btn-restart" class="ar-btn ar-btn-small">⟲ Restart</button>
@@ -70,7 +73,22 @@
       <div class="phone-sweep">📱</div>
       <p class="pill">Move your phone slowly to find the floor</p>
     </div>
-    <p id="move-hint" class="pill pill-top" hidden>Tap the floor where you want the facade</p>
+    <p id="move-hint" class="pill pill-top" hidden>Tap the floor where you want the facade, or tap ✓ Place here</p>
+    <div id="move-bar" class="bottom-bar" hidden>
+      <button id="btn-place" class="ar-btn ar-btn-primary-flat">✓ Place here</button>
+      <button id="btn-move-cancel" class="ar-btn ar-btn-small">✕ Cancel</button>
+    </div>
+
+    <!-- ===== C. ELEMENT VIEW ===== -->
+    <div id="element-ui" hidden>
+      <p id="element-title" class="pill pill-top element-title"></p>
+      <p id="element-hint" class="pill element-hint" hidden></p>
+      <div class="bottom-bar">
+        <button id="btn-back" class="ar-btn ar-btn-small">← Back</button>
+        <button id="btn-all-arches" class="ar-btn ar-btn-small" hidden>▦ All</button>
+        <button id="btn-reset-view" class="ar-btn ar-btn-small">↺ Reset</button>
+      </div>
+    </div>
 
     <!-- Shown on Android when room AR could not start -->
     <div id="arcore-card" class="panel panel-small" hidden>
@@ -84,6 +102,7 @@
 
     <div id="toast" class="pill toast" hidden></div>
     <p id="edit-readout" class="pill edit-readout" hidden>Edit mode: tap the facade</p>
+    <pre id="debug-log" class="debug-log" hidden></pre>
   </div>
 
   <script src="js/config.js"></script>

@@ -9,16 +9,17 @@ export const PLAY_STORE_AR = "https://play.google.com/store/apps/details?id=com.
 
 /* IMPORTANT: call this directly inside a tap. The browser only allows AR to
    start from a tap, so the session is requested before anything else. */
-export function startRoom({ container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onTap, onEnded }) {
+export function startRoom(opts) {
+  const { overlayRoot } = opts;
   const sessionPromise = navigator.xr.requestSession("immersive-ar", {
     requiredFeatures: [],
     optionalFeatures: ["hit-test", "dom-overlay", "local-floor"],
     domOverlay: { root: overlayRoot },
   });
-  return setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onTap, onEnded });
+  return setup(sessionPromise, opts);
 }
 
-async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onTap, onEnded }) {
+async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, log = () => {} }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
   const scene3d = await scenePromise;        // the facade picture, loading in the meantime
 
@@ -63,28 +64,50 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
       hitSource = await session.requestHitTestSource({ space: viewer });
     } catch (e) { hitSource = null; }
   }
+  // floor under the FINGER when the visitor taps (more precise than the ring)
+  let fingerSource = null;
+  if (session.requestHitTestSourceForTransientInput) {
+    try { fingerSource = await session.requestHitTestSourceForTransientInput({ profile: "generic-touchscreen" }); }
+    catch (e) { fingerSource = null; }
+  }
+  log(`floor finder: ${hitSource ? "yes" : "NO"} · finger finder: ${fingerSource ? "yes" : "no"}`);
 
   // taps on buttons must not also count as taps "into the room"
-  const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel")) e.preventDefault(); };
+  const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel, .gesture-layer")) e.preventDefault(); };
   overlayRoot.addEventListener("beforexrselect", blockSelect);
 
-  let floorY = null, placed = false, moveMode = false, startTime = null;
+  let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
   const clock = new THREE.Clock();
+  // MOVE FIX: remember where the floor was last seen (under the ring, and under the finger),
+  // so a tap still works if the ring "blinks" for a split-second during the tap.
+  const lastRing = { p: new THREE.Vector3(), t: -99 };
+  const lastFinger = { p: new THREE.Vector3(), t: -99 };
 
-  // a tap into the room
-  const controller = renderer.xr.getController(0);
-  scene.add(controller);
-  controller.addEventListener("select", () => {
-    const time = clock.getElapsedTime();
+  function placeAt(p, why) {
+    scene3d.placeInFront(camera, clock.getElapsedTime(), floorY, p);
+    moveMode = false; log(`placed (${why})`); onMoveDone && onMoveDone();
+  }
+  function placeAtRing() {
+    const t = clock.getElapsedTime();
+    if (t - lastRing.t < 1.5) { placeAt(lastRing.p.clone(), "ring"); return true; }
+    return false;
+  }
+
+  // MOVE FIX: listen to taps on the AR session itself (not just three.js "controller 0")
+  session.addEventListener("select", (e) => {
+    const t = clock.getElapsedTime();
+    log(`tap received · move=${moveMode} · ring ${(t - lastRing.t).toFixed(1)}s ago`);
+    if (elementMode) return;                               // element view: taps are handled by gestures
     if (moveMode) {
-      if (!reticle.visible) return;                       // no floor under the ring yet
-      const p = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
-      scene3d.placeInFront(camera, time, floorY, p);
-      moveMode = false; onMoveDone && onMoveDone();
+      if (t - lastFinger.t < 0.6) placeAt(lastFinger.p.clone(), "finger");
+      else if (!placeAtRing()) { log("no floor yet"); onMoveFail && onMoveFail(); }
       return;
     }
-    const origin = new THREE.Vector3().setFromMatrixPosition(controller.matrixWorld);
-    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(controller.getWorldQuaternion(new THREE.Quaternion())).normalize();
+    const pose = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
+    if (!pose) { log("tap: no pose"); return; }
+    const o = pose.transform.position, q = pose.transform.orientation;
+    const origin = new THREE.Vector3(o.x, o.y, o.z);
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w)).normalize();
     onTap(origin, dir);
   });
 
@@ -100,8 +123,16 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
       const results = frame.getHitTestResults(hitSource);
       if (results.length) hit = results[0].getPose(renderer.xr.getReferenceSpace());
     }
+    if (frame && fingerSource) {
+      for (const r of frame.getHitTestResultsForTransientInput(fingerSource)) {
+        if (!r.results.length) continue;
+        const fp = r.results[0].getPose(renderer.xr.getReferenceSpace());
+        if (fp) { const q = fp.transform.position; lastFinger.p.set(q.x, q.y, q.z); lastFinger.t = time; }
+      }
+    }
     if (hit) {
       reticle.matrix.fromArray(hit.transform.matrix);
+      lastRing.p.set(hit.transform.position.x, hit.transform.position.y, hit.transform.position.z); lastRing.t = time;
       const y = hit.transform.position.y;
       if (floorY === null) { floorY = y; onFloorFound && onFloorFound(); }
       else floorY = Math.min(floorY, y);                 // the floor is the lowest flat surface seen
@@ -121,13 +152,17 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     }
 
     scene3d.update(time);
+    onFrame && onFrame(time);
     renderer.render(scene, camera);
   });
 
   return {
     mode: "room",
     camera,
+    scene,
     scene3d,
+    placeAtRing,
+    setElementMode(on) { elementMode = on; if (on) moveMode = false; },
     floorFound: () => floorY !== null,
     setMoveMode(on) { moveMode = on; },
     time: () => clock.getElapsedTime(),

@@ -1,0 +1,243 @@
+/* =========================================================
+   ELEMENT VIEW: the 3D model(s) of one element, floating in AR
+   in the same spot as the facade, with the 3D infographic.
+   - Arches: 4 arch types in a 2 × 2 grid inside a decorative frame;
+     tap one → it comes forward and grows, the others fade.
+   - Other elements: one model.
+   Gestures (rotate / zoom / move / twist) act on the shown model.
+   ========================================================= */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createInfographic } from "./infographic.js";
+
+const loader = new GLTFLoader();
+const cache = new Map();
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+/* load a model once, then hand out copies with their own materials (for fading) */
+async function loadModel(url) {
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(url));
+  const gltf = await cache.get(url);
+  const m = gltf.scene.clone(true);
+  m.traverse((o) => {
+    if (o.isMesh) {
+      o.material = o.material.clone();
+      o.material.transparent = true;
+      o.userData.baseColor = o.material.color.clone();
+    }
+  });
+  return m;
+}
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* decorative frame for the arch grid: cream panel with a songket-diamond border */
+function frameTexture() {
+  return canvasTex(1024, 1024, (g, W, H) => {
+    g.fillStyle = "rgba(255,246,229,0.93)";
+    g.beginPath(); g.roundRect(8, 8, W - 16, H - 16, 60); g.fill();
+    g.lineWidth = 10; g.strokeStyle = "#2D2540"; g.stroke();
+    const cols = ["#FFC93C", "#FF7A6B", "#9B7BEA", "#8FD3F4"];
+    const s = 30, step = 64;
+    const diamond = (x, y, i) => {
+      g.fillStyle = cols[i % 4]; g.beginPath();
+      g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); g.fill();
+      g.lineWidth = 4; g.strokeStyle = "#2D2540"; g.stroke();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+    };
+    let i = 0;
+    for (let x = 80; x <= W - 80; x += step) { diamond(x, 62, i++); diamond(x, H - 62, i++); }
+    for (let y = 80 + step; y <= H - 80 - step; y += step) { diamond(62, y, i++); diamond(W - 62, y, i++); }
+    g.lineWidth = 5; g.strokeStyle = "#DEAA28";
+    g.beginPath(); g.roundRect(112, 112, W - 224, H - 224, 30); g.stroke();
+  });
+}
+
+function nameTexture(text) {
+  return canvasTex(512, 110, (g, W, H) => {
+    g.font = '800 50px "Baloo 2", system-ui, sans-serif';
+    const tw = Math.min(W - 10, g.measureText(text).width + 60);
+    g.fillStyle = "#2D2540"; g.beginPath(); g.roundRect((W - tw) / 2, 8, tw, H - 16, (H - 16) / 2); g.fill();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, H / 2 + 3);
+  });
+}
+
+/* a "holder" is what the gestures move: model + its labels, turning around the model's centre */
+function makeHolder(model, labels, color, W) {
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+  const focusScale = fitScale(size, W * 0.38, W * 0.36);      // the model fills the middle of the view
+  const inner = new THREE.Group();
+  inner.add(model);
+  const info = createInfographic(labels, color, { s: focusScale, W, top: box.max.y, bottom: box.min.y, cx: centre.x });
+  inner.add(info);
+  inner.position.copy(centre).negate();
+  const holder = new THREE.Group(); holder.add(inner);
+  holder.userData = {
+    info, size, focusScale,
+    target: { pos: new THREE.Vector3(), scale: 1, fade: 1, dim: 1 },
+    g: { yaw: 0, tilt: 0, zoom: 1, pan: new THREE.Vector3() },   // gesture values
+    cur: { scale: 0.001, fade: 0, dim: 1 },
+  };
+  return holder;
+}
+
+function fitScale(size, w, h) { return Math.min(w / size.x, h / size.y); }
+
+/* ---------------- public ---------------- */
+export async function openElementView({ el, anchor, facadeWidth, time }) {
+  await document.fonts.ready.catch(() => {});
+  const root = new THREE.Group();
+  anchor.updateMatrixWorld();
+  anchor.matrixWorld.decompose(root.position, root.quaternion, new THREE.Vector3());
+  // shorter screens (e.g. iPhone Safari with its toolbars) → shrink a little so labels don't hit the buttons
+  root.scale.setScalar(clamp((window.innerHeight / window.innerWidth) / 2.2, 0.6, 1));
+  root.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 2.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3); root.add(sun);
+
+  const W = facadeWidth;   // the element view uses the same width as the facade (metres)
+  const isArches = !!el.types;
+  const holders = [], names = [], hits = [];
+  let focused = -1, frame = null;
+
+  if (isArches) {
+    const gw = W * 0.95, gh = gw;
+    frame = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh),
+      new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false }));
+    frame.position.z = -0.05; root.add(frame);
+    const models = await Promise.all(el.types.map((t) => loadModel(t.model)));
+    el.types.forEach((t, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const cx = (col - 0.5) * gw / 2, cy = (0.5 - row) * gh / 2;
+      const h = makeHolder(models[i], t.labels, el.color, W);
+      const u = h.userData;
+      u.info.visible = false;
+      u.gridPos = new THREE.Vector3(cx, cy + gh * 0.04, 0.02);
+      u.gridScale = fitScale(u.size, gw * 0.36, gh * 0.3);
+      u.focusPos = new THREE.Vector3(0, W * 0.05, gw * 0.35);
+      u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale;
+      h.position.copy(u.gridPos);
+      root.add(h); holders.push(h);
+      // name under each arch
+      const n = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTexture(t.name), transparent: true, depthWrite: false }));
+      n.scale.set(gw * 0.4, gw * 0.4 * 110 / 512, 1);
+      n.position.set(cx, cy - gh * 0.19, 0.04); n.renderOrder = 5;
+      root.add(n); names.push(n);
+      // invisible tap area covering the cell
+      const hit = new THREE.Mesh(new THREE.PlaneGeometry(gw / 2, gh / 2),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+      hit.position.set(cx, cy, 0.01); hit.userData.index = i;
+      root.add(hit); hits.push(hit);
+    });
+  } else {
+    const model = await loadModel(el.model);
+    const h = makeHolder(model, el.labels, el.color, W);
+    const u = h.userData;
+    u.focusPos = new THREE.Vector3(0, W * 0.05, 0.05);   // a little higher: away from the buttons
+    u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale;
+    h.position.copy(u.focusPos);
+    root.add(h); holders.push(h);
+  }
+
+  let fade = 0, fadeTarget = 1, fadeFrom = 0, fadeStart = time, onFaded = null;
+  const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
+
+  function setLook(obj, opacity, dim) {
+    obj.traverse((o) => {
+      if (!o.material) return;
+      o.material.opacity = opacity;
+      if (o.userData.baseColor) o.material.color.copy(o.userData.baseColor).multiplyScalar(dim);
+    });
+  }
+
+  const api = {
+    root, isArches,
+    get focused() { return focused; },
+    get focusedName() { return focused >= 0 ? el.types[focused].name : null; },
+
+    update(t) {
+      // whole view fading in / out
+      const k = ease((t - fadeStart) / 0.4);
+      fade = fadeFrom + (fadeTarget - fadeFrom) * k;
+      if (k >= 1 && onFaded) { const f = onFaded; onFaded = null; f(); }
+      if (frame) frame.material.opacity = fade * (focused >= 0 ? 0.5 : 1);
+      names.forEach((n, i) => (n.material.opacity = fade * (focused === -1 ? 1 : i === focused ? 0 : 0.35)));
+      // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
+      for (const h of holders) {
+        const u = h.userData, c = u.cur, g = u.g;
+        const tp = u.target.pos.clone().add(g.pan);
+        h.position.lerp(tp, 0.18);
+        c.scale += (u.target.scale * g.zoom - c.scale) * 0.18;
+        h.scale.setScalar(Math.max(0.001, c.scale));
+        h.rotation.set(g.tilt, g.yaw, 0);
+        c.fade += (u.target.fade - c.fade) * 0.2;
+        c.dim += (u.target.dim - c.dim) * 0.2;
+        setLook(h, fade * c.fade, c.dim);
+      }
+    },
+
+    /* close: fade out, then call back */
+    close(t) {
+      return new Promise((res) => { fadeFrom = fade; fadeTarget = 0; fadeStart = t; onFaded = res; });
+    },
+
+    /* arches: what was tapped? returns the arch index, or -1 */
+    pick(origin, dir) {
+      if (!isArches) return -1;
+      const ray = new THREE.Raycaster(origin, dir);
+      const sh = shown();
+      if (sh && ray.intersectObject(sh.children[0].children[0], true).length) return -1;   // tapped the focused arch itself
+      const hit = ray.intersectObjects(hits, false)[0];
+      return hit ? hit.object.userData.index : -1;
+    },
+
+    focus(i) {
+      if (!isArches || i === focused) return;
+      if (focused >= 0) api.resetView();
+      focused = i;
+      holders.forEach((h, j) => {
+        const u = h.userData;
+        if (j === i) { u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale; u.target.fade = 1; u.target.dim = 1; u.info.visible = true; }
+        else { u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 0.35; u.target.dim = 0.55; u.info.visible = false; }
+      });
+    },
+
+    unfocus() {
+      if (!isArches) return;
+      api.resetView();
+      focused = -1;
+      holders.forEach((h) => {
+        const u = h.userData;
+        u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 1; u.target.dim = 1; u.info.visible = false;
+      });
+    },
+
+    /* ---------- gestures (only on the shown model) ---------- */
+    rotate(dx, dy) { const h = shown(); if (!h) return; const g = h.userData.g; g.yaw += dx * 0.01; g.tilt = clamp(g.tilt + dy * 0.006, -0.6, 0.6); },
+    twist(da) { const h = shown(); if (h) h.userData.g.yaw -= da; },
+    pinch(ratio) { const h = shown(); if (h) h.userData.g.zoom = clamp(h.userData.g.zoom * ratio, 0.4, 3); },
+    pan(dx, dy, camera, viewportH) {
+      const h = shown(); if (!h) return;
+      const wp = h.getWorldPosition(new THREE.Vector3());
+      const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+      const perPx = 2 * wp.distanceTo(camPos) / camera.projectionMatrix.elements[5] / viewportH;
+      const q = camera.getWorldQuaternion(new THREE.Quaternion());
+      const move = new THREE.Vector3(1, 0, 0).applyQuaternion(q).multiplyScalar(dx * perPx)
+        .add(new THREE.Vector3(0, 1, 0).applyQuaternion(q).multiplyScalar(-dy * perPx));
+      move.applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion()).invert());
+      h.userData.g.pan.add(move);
+    },
+    resetView() {
+      const h = shown(); if (!h) return;
+      Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1 }); h.userData.g.pan.set(0, 0, 0);
+    },
+    /* for tests: current gesture values of the shown model */
+    gestureState() { const h = shown(); return h ? { ...h.userData.g, pan: h.userData.g.pan.toArray() } : null; },
+  };
+  return api;
+}
