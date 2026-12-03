@@ -32,7 +32,7 @@ const ELEMENTS = [
     id: "arch",
     name: "Arches",
     model: "assets/models/arch.glb",
-    hotspot: { x: 50, y: 80 },
+    hotspot: { x: 50, y: 82 },
     color: "#FFC93C",
     // DRAFT: check style / material / func against the Measured Drawing Report
     style: "Indo-Saracenic (Mughal-inspired), a colonial-era blend of Islamic and British design.",
@@ -43,7 +43,7 @@ const ELEMENTS = [
     id: "tower",
     name: "Octagonal Corner Tower",
     model: "assets/models/tower.glb",
-    hotspot: { x: 12.5, y: 55 },
+    hotspot: { x: 33, y: 12 },
     color: "#8FD3F4",
     // DRAFT: check style / material / func against the Measured Drawing Report
     style: "Mughal-inspired eight-sided tower, a key feature of Indo-Saracenic buildings.",
@@ -54,7 +54,7 @@ const ELEMENTS = [
     id: "dome",
     name: "Dome",
     model: "assets/models/dome.glb",
-    hotspot: { x: 87.5, y: 18 },
+    hotspot: { x: 50, y: 12 },
     color: "#9B7BEA",
     // DRAFT: check style / material / func against the Measured Drawing Report
     style: "Onion-shaped Mughal-style dome (cupola) above the towers.",
@@ -65,7 +65,7 @@ const ELEMENTS = [
     id: "pilaster",
     name: "Pilaster",
     model: "assets/models/pilaster.glb",
-    hotspot: { x: 39, y: 45 },
+    hotspot: { x: 28.5, y: 45 },
     color: "#FF7A6B",
     // DRAFT: check style / material / func against the Measured Drawing Report
     style: "Classical (European) influence: a flat column set into the wall.",
@@ -76,7 +76,7 @@ const ELEMENTS = [
     id: "brick",
     name: "Red & White Brick",
     model: "assets/models/brick.glb",
-    hotspot: { x: 66, y: 66 },
+    hotspot: { x: 71.5, y: 47 },
     color: "#FFA94D",
     // DRAFT: check style / material / func against the Measured Drawing Report
     style: "'Blood and bandage' style, typical of architect A.B. Hubback's buildings in Kuala Lumpur.",

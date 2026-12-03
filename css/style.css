@@ -55,16 +55,16 @@ h1::after { content: ""; display: block; width: 90px; height: 8px; margin: 6px a
 /* hotspots: the pulsing dots */
 .hotspot {
   position: absolute; transform: translate(-50%, -50%);
-  width: 48px; height: 48px; border-radius: 50%;
-  border: 4px solid #fff; background: var(--c, var(--yellow));
-  font: 800 1.1rem "Baloo 2", sans-serif; color: var(--ink);
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid #fff; background: var(--c, var(--yellow));
+  font: 800 .95rem "Baloo 2", sans-serif; color: var(--ink);
   box-shadow: 0 3px 10px rgba(0,0,0,.3); cursor: pointer; padding: 0;
 }
 .hotspot::before { /* pulsing ring */
-  content: ""; position: absolute; inset: -4px; border-radius: 50%;
-  border: 4px solid var(--c, var(--yellow)); animation: pulse 1.6s ease-out infinite;
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 3px solid var(--c, var(--yellow)); animation: pulse 1.6s ease-out infinite;
 }
-@keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
 .hotspot.done { background: var(--green); color: #fff; }
 .hotspot.done::before { animation: none; opacity: 0; }
 
