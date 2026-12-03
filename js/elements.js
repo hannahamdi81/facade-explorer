@@ -21,11 +21,7 @@
    ##  delete each "DRAFT" comment once that text is right. ##
    ########################################################## */
 
-/* Facade photo. To swap it, replace assets/images/facade.jpg with a new
-   photo using the SAME file name. If facade.jpg is missing, the cartoon
-   placeholder drawing is shown instead. */
-const FACADE_IMAGE = "assets/images/facade.jpg";
-const FACADE_FALLBACK = "assets/images/facade-placeholder.svg";
+/* The facade picture is set in js/config.js → EXPLORE.facadeImage */
 
 const ELEMENTS = [
   {

@@ -3,11 +3,11 @@
 ## Current status
 - **New plan (after lecturer feedback):** everything happens inside the AR camera view. 5 phases:
   - **A. Card intro** (20%): ✅ done
-  - **B. Explore the facade in the room** (25%): next
-  - **C. Element view + 3D infographic + gestures** (25%)
+  - **B. Explore the facade in the room** (25%): ✅ done (room AR still to be confirmed on your Oppo)
+  - **C. Element view + 3D infographic + gestures** (25%): next
   - **D. ANIMATE + SNAP photo** (20%)
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 20% done.**
+- **Overall: about 45% done.**
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
@@ -15,10 +15,32 @@
 ## Done so far
 - ✅ **Intro, step 1:** the camera opens straight away → scan the card → the card rises and floats, 12 textile motifs pop out and spin, confetti drifts → "Explore the Facade" button.
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
-- 🟡 "Explore the Facade" plays the intro sound, then shows a "Coming next" note (world AR comes in Phase B).
+- ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
+  - **Room AR (Android):** "Move your phone slowly to find the floor" → the facade appears in front of you (or after 8 s anyway) → 📍 Move, then tap the floor.
+  - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
+  - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
+- ✅ 5 numbered pulsing dots with big, easy tap areas → floating name label + "Element view coming in Phase C" note.
+- ✅ "0 / 5 explored" progress bar (logic ready for Phase C), ⟲ Restart back to the card.
+- ✅ The facade auto-fits the screen width. It can be a cut-out PNG later (file name in `js/config.js`).
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, 5 placeholder models, progress logic.
 
 ## Session log (newest first)
+### 2026-12-03 – Phase B: explore the facade in the room
+- **Built:** room AR for Android (floor finding, 📍 Move), gyro AR for iPhone + fallback (🔄 Recenter), automatic mode choice, Play Store card, floating facade with 5 dots + labels, progress bar, ⟲ Restart, `?edit` dot helper, testing links `?mode=room` / `?mode=gyro` / `?skip`.
+- **Files added/changed:**
+  - `js/explore-scene.js` (new): floating facade, dots, labels, easy tapping
+  - `js/world-room.js` (new): Android room AR (floor, Move)
+  - `js/world-gyro.js` (new): gyro AR (camera behind + motion sensors, Recenter)
+  - `js/device.js` (new): picks room AR or gyro
+  - `js/main.js`: connects intro → explore, buttons, progress, Restart
+  - `js/config.js`: new `EXPLORE` settings (facade file name, size, distance, dot and tap sizes)
+  - `js/elements.js`: facade file name moved to `config.js`
+  - `index.html`, `css/style.css`: floor hint, progress bar, Move/Recenter/Restart, Play Store card
+  - `tools/test-explore.js` (new): automated explore tests
+  - `README.md`, `CLAUDE.md`: Phase B + "remember for later" notes
+- **Tested:** emulated Pixel 7 + iPhone 14 (gyro mode): the facade appears centred, turning moves it, Recenter brings it back, tapping NEXT TO a dot still works, the label + note show, Restart returns to the card, no errors. iPhone motion permission asked inside the tap ✅. "Room AR fails" → gyro + Play Store card ✅. `?edit` shows dot positions ✅. Fixed: motion sensors were ignored on newer Chrome; the facade was wider than the screen.
+- **Not testable here:** real room AR (floor, Move, walking around), real iPhone Safari. Your Oppo is the real test.
+
 ### 2026-12-03 – Sharing the project + card/QR ideas
 - Wrote a ready-to-send message for your lecturer: open the card image on a laptop, then open the live link on a phone in Chrome/Safari (not inside WhatsApp).
 - Explained why the card alone can't open the website (only apps can recognise a picture without a link). Ideas for later: a **QR code printed on the card** (one object, one tap) and an optional **NFC sticker** (touch the phone to the card).
@@ -49,8 +71,9 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- "Explore the Facade" only shows a "Coming next" note. **Explore.** Fix: Phase B.
-- Not tested with a real camera yet (only the fake one). **Intro.** Fix: you test on your Android phone (see Next steps).
+- Room AR (floor finding, 📍 Move) has never run on a real phone yet. **Explore.** Fix: you test on your Oppo (checklist in chat).
+- Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
+- Tapping a dot only shows its name. **Element view.** Fix: Phase C.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -58,20 +81,22 @@
 - The photo cuts off the dome and corner towers. **Explore.** Fix: a clearer photo.
 
 ## Files I still need to provide
-- Your real **card design** (A6 or bigger, 300 dpi, detailed, high contrast, not symmetric)
-  - leave a 2.5 × 2.5 cm corner for a QR code (if we use the QR-on-card idea)
+- Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
 - 5 element models from SketchUp (.glb, or .dae to convert), ≤ 2 MB each, parts as separate named groups
 - 5 **arch type** models (or tell me which arch types to show)
-- A clearer facade photo (same name: `facade.jpg`)
+- A clearer facade photo, or a **cut-out PNG** (about 2048 px wide, transparent background, under 1.5 MB)
 - Corrected info text + which parts the 3D arrows/labels should point to
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You and your lecturer test Phase A with the link (card on a laptop screen or a print).
-2. Decide on QR-on-card and/or NFC sticker (later, not urgent).
-3. Phase B: world AR on Android + iPhone gyro mode (facade floating in the room, 5 dots, 📍 Move, progress x / 5).
+1. You test Phase B on your Oppo (install Google Play Services for AR, try room AR, Move, dots, Restart).
+2. Show me the Phase C plan: element view with 3D models, 5 arch types, 3D infographic, all gestures, BACK → green dot.
+3. Build Phase C after your OK.
+- **Later (remember, not now):**
+  - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
+  - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- Does the card intro work on your phone? Is the animation too much, too little, or too slow?
-- What is your phone **model** (Settings → About phone), and is "Google Play Services for AR" installed?
-- Do you want the QR code printed on the card (and/or an NFC sticker)? Not urgent.
+- Did room AR start on your Oppo after installing Google Play Services for AR? Was the floor found?
+- Is the facade a good size and distance in the room? (Easy to change in `js/config.js`.)
+- Were the dots easy to tap?

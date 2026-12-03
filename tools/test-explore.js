@@ -1,0 +1,59 @@
+// Tests Phase B (explore) with a fake camera + fake phone motion. Serve the site on :8080 first.
+// Usage: S=<folder with card.y4m> node tools/test-explore.js "Pixel 7" pixel [fallback|ios]
+const { chromium, devices } = require('playwright');
+const S = process.env.S || '/tmp', variant = process.argv[4] || '';
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist',
+    '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',`--use-file-for-fake-video-capture=${S}/card.y4m`] });
+  const ctx = await b.newContext({ ...devices[process.argv[2]], permissions: ['camera'] });
+  if (variant === 'fallback') await ctx.addInitScript(() => {   // pretend: Android says AR is supported, but it fails to start
+    Object.defineProperty(Navigator.prototype, 'xr', { configurable: true, get: () => ({
+      isSessionSupported: async () => true,
+      requestSession: () => Promise.reject(new DOMException('ARCore not installed', 'NotSupportedError')) }) });
+  });
+  if (variant === 'ios') await ctx.addInitScript(() => {        // pretend: iPhone motion permission
+    window.DeviceOrientationEvent.requestPermission = async () => { window.__askedMotion = true; return 'granted'; };
+  });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const pre = `${S}/${process.argv[3]}`; const vp = p.viewportSize();
+  // fake phone motion (the test browser has no real motion sensors)
+  const orient = (alpha, beta, gamma) => p.evaluate(([a, b, g]) =>
+    window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: b, gamma: g })), [alpha, beta, gamma]);
+  const dots = () => p.evaluate(([w, h]) => FE.world.scene3d.screenPositions(FE.world.camera, w, h), [vp.width, vp.height]);
+  const result = {};
+
+  await p.goto('http://localhost:8080/?debug' + (variant === 'edit' ? '&edit' : ''));
+  await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 240000 });
+  await p.click('#btn-explore');
+  await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 }); await p.waitForTimeout(500);
+  result.mode = await p.evaluate(() => FE.world.mode);
+  result.moveBtn = await p.isVisible('#btn-move'); result.recenterBtn = await p.isVisible('#btn-recenter');
+  result.arcoreCard = await p.isVisible('#arcore-card');
+  result.askedMotion = await p.evaluate(() => !!window.__askedMotion);
+  // phone held upright, facing forward
+  for (let i = 0; i < 5; i++) { await orient(0, 90, 0); await p.waitForTimeout(150); }
+  await p.waitForTimeout(1500); await p.screenshot({ path: pre + '-b1-facade.png' });
+  // turn the phone 15° to the left → the facade should slide to the right
+  const before = (await dots())[0].x;
+  for (let i = 0; i < 8; i++) { await orient(15, 90, 0); await p.waitForTimeout(120); }
+  await p.waitForTimeout(600);
+  const after = (await dots())[0].x; result.turnShiftPx = Math.round(after - before);
+  await p.screenshot({ path: pre + '-b2-turned.png' });
+  await p.click('#btn-recenter'); await p.waitForTimeout(1200);
+  await p.screenshot({ path: pre + '-b2b-recentered.png' });
+  result.afterRecenterDot1X = Math.round((await dots())[0].x); result.screenCentreX = vp.width / 2;
+  // tap 25 px NEXT TO dot 1 (tests the big tap area)
+  const d1 = (await dots())[0];
+  await p.mouse.click(d1.x + 25, d1.y + 10); await p.waitForTimeout(900);
+  result.toast = await p.textContent('#toast');
+  await p.screenshot({ path: pre + '-b3-label.png' });
+  if (variant === 'edit') { await p.mouse.click(vp.width / 2, d1.y - 60); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
+  // restart → back to the card intro
+  await p.click('#btn-restart');
+  result.restartShowsIntro = await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);
+  result.exploreHiddenAfterRestart = await p.evaluate(() => document.getElementById('explore-ui').hidden);
+  result.errors = errs.filter(e => !/fonts\.g/.test(e));
+  console.log(JSON.stringify(result, null, 1));
+  await b.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });

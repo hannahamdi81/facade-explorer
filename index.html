@@ -31,7 +31,7 @@
 
     <div id="loading" class="center-msg">
       <div class="spinner"></div>
-      <p>Starting camera…</p>
+      <p id="loading-text">Starting camera…</p>
     </div>
 
     <div id="scan-hint" class="center-msg" hidden>
@@ -53,12 +53,37 @@
       <button id="btn-retry" class="ar-btn ar-btn-primary">Try again</button>
     </div>
 
-    <!-- TEMPORARY (Phase A): replaced by world AR in Phase B -->
-    <div id="phase-b-note" class="panel" hidden>
-      <h2>✨ Coming next</h2>
-      <p>Here the facade will float in your room (Phase B).</p>
-      <button id="btn-back-card" class="ar-btn">← Back to the card</button>
+    <!-- ===== B. EXPLORE (shown after "Explore the Facade") ===== -->
+    <div id="explore-ui" hidden>
+      <div class="progress pill">
+        <span id="progress-text">0 / 5 explored</span>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+      </div>
+      <div class="bottom-bar">
+        <button id="btn-move" class="ar-btn ar-btn-small" hidden>📍 Move</button>
+        <button id="btn-recenter" class="ar-btn ar-btn-small" hidden>🔄 Recenter</button>
+        <button id="btn-restart" class="ar-btn ar-btn-small">⟲ Restart</button>
+      </div>
     </div>
+
+    <div id="floor-hint" class="center-msg" hidden>
+      <div class="phone-sweep">📱</div>
+      <p class="pill">Move your phone slowly to find the floor</p>
+    </div>
+    <p id="move-hint" class="pill pill-top" hidden>Tap the floor where you want the facade</p>
+
+    <!-- Shown on Android when room AR could not start -->
+    <div id="arcore-card" class="panel panel-small" hidden>
+      <button id="btn-arcore-close" class="close-x" aria-label="Close">✕</button>
+      <p><b>Want the full room AR?</b><br>Install <b>Google Play Services for AR</b> (free), then tap Try again.</p>
+      <div class="row">
+        <button id="btn-playstore" class="ar-btn ar-btn-small ar-btn-primary-flat">Open Play Store</button>
+        <button id="btn-arcore-retry" class="ar-btn ar-btn-small">Try room AR again</button>
+      </div>
+    </div>
+
+    <div id="toast" class="pill toast" hidden></div>
+    <p id="edit-readout" class="pill edit-readout" hidden>Edit mode: tap the facade</p>
   </div>
 
   <script src="js/config.js"></script>

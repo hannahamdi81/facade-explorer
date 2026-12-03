@@ -11,7 +11,11 @@ facade-explorer/
 ├── js/config.js        ← ✏️ CARD (scan target), intro motifs, sounds
 ├── js/elements.js      ← ✏️ the 5 elements: info text (DRAFT), dot positions, models
 ├── js/main.js          ← the order of the experience + buttons
-├── js/intro.js         ← card scanning + "comes alive" animation
+├── js/intro.js         ← A: card scanning + "comes alive" animation
+├── js/explore-scene.js ← B: floating facade, dots, name labels
+├── js/world-room.js    ← B: room AR on Android (floor, 📍 Move)
+├── js/world-gyro.js    ← B: gyro AR on iPhone / fallback (🔄 Recenter)
+├── js/device.js        ← picks room AR or gyro automatically
 ├── assets/
 │   ├── images/         ← facade.jpg, card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
@@ -28,8 +32,20 @@ facade-explorer/
 | **Scan card** | Send Claude your card image → it compiles a new `assets/targets/card.mind` and updates `CARD` in `js/config.js` |
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
-| **Facade photo** | Replace `assets/images/facade.jpg` (same name) |
+| **Facade photo** | Replace `assets/images/facade.jpg` (same name), or use a cut-out PNG (below) |
+| **Facade size / distance** | `EXPLORE` in `js/config.js` |
+| **Dot positions** | Open the live link with `?edit&skip` at the end → tap the floating facade → copy the `hotspot: { x, y }` numbers into `js/elements.js` |
 | **Info text** | Edit `js/elements.js` (marked DRAFT) |
+
+## Cut-out facade PNG (transparent background)
+- **Size:** about **2048 px wide** (max 2560), height as the building needs. **Under 1.5 MB** (compress at tinypng.com).
+- **PNG-24 with transparency**: delete the sky and surroundings, crop tight around the building.
+- Straight-on view (correct the perspective first) so the dots line up.
+- Save as `assets/images/facade.png`, then change `EXPLORE.facadeImage` in `js/config.js` and re-place the dots with `?edit&skip`.
+
+## Testing links
+- `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
+- `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read dot positions
 
 ## Card design tips (for MindAR scanning)
 A6 or bigger at 300 dpi · lots of small details and sharp edges · high contrast · asymmetric (no mirror symmetry or repeating patterns) · matte paper · keep it flat and well lit.
