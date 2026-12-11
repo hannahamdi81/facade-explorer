@@ -1,0 +1,75 @@
+MEASUREMENTS used for the 3D models (Phase C2)
+=============================================
+Source: the measured drawing (front elevation, 1:150), measured on screen.
+Only numbers are written here; the drawing itself is NOT stored in this project.
+All values in metres. Heights are measured from the street (pavement) level.
+Accuracy: about ±0.03 m (1 px at 300 dpi ≈ 0.013 m).
+
+LEVELS (given on the drawing)
+- Plinth: street → ground floor level ........ 0.396  (29.433 − 14.215 − 3.965 − 5.844 − 5.013)
+- Ground floor → first floor ................. 5.013
+- First floor → roof level ................... 5.844
+- Roof parapet zone .......................... 3.965
+- Roof parapet level → tower peak ............ 14.215
+- Street → tower peak ........................ 29.433
+  So: ground floor level 0.40, first floor 5.41, roof 11.25, parapet top 15.22, peak 29.43
+
+RED / WHITE BANDS (red brick bands; the gaps between are white plaster)
+- Ground floor: 0.90–1.35, 1.78–2.16, 2.60–2.97, 3.45–3.86, 4.31–4.71
+  → about every 0.86 m: brick 0.40–0.45, white 0.43–0.45
+- First floor: 5.37–5.83, 6.31–6.72, 7.09–7.58, 8.01–8.45, 8.86–9.30, 9.72–10.16, 10.57–10.99
+- Tower tier 3: 12.36–12.74, 13.75–14.14, 14.45–14.85, 15.25–15.54
+- Plinth 0–0.90: white plaster with base mouldings
+
+OCTAGONAL CORNER TOWER
+- Regular octagon, face width 2.58, across flats 6.25 (tier walls)
+- Plinth/base mouldings 0–1.0 (corner feet step out about 0.15)
+- Tier 1 (0.4–5.4): pointed horseshoe blind arches, outer ring 1.6 wide, opening 1.0 wide,
+  springing 2.98, apex 4.45; first-floor string course 5.19–5.41
+- Tier 2 (5.4–11.1): round-headed openings: outer ring 1.5 (front face), opening 0.93 wide,
+  sill + small balustrade 5.41–6.25, springing ≈ 7.5, opening top 8.13, ring top 8.36
+- Roof cornice stack 11.07–12.03 (projects ≈ 0.25)
+- Tier 3 (12.03–15.94): shutter windows 1.6 wide, 12.04–13.46; cusped jali head above,
+  13.46–15.09, narrowing from 1.6 to ≈ 0.45 at the top
+- Top cornice 15.94–16.92, outer width 7.05 across flats (projects ≈ 0.4)
+
+DOME (on top of the tower cornice, 16.92 → 29.43)
+- Serrated parapet (petals) 16.95–17.30, petal ≈ 0.5 wide, on the 7.05 cornice edge
+- Small domes: 8 around (drawing shows 4 across the front), bulb 1.4 wide × 1.0 tall
+  (17.3–18.3), cap 18.3–18.5, knob ≈ 18.65, spike tip 19.5
+- Drum 17.3–19.2, diameter ≈ 4.9, ring moulding at 19.1–19.2
+- Onion dome radius by height: 19.2: 2.45 · 19.7: 2.51 · 20.2: 2.65 · 20.6: 2.71 (widest) ·
+  21.1: 2.68 · 21.5: 2.58 · 22.15: 2.30 · 22.6: 1.94 · 23.06: 1.32 · 23.5: 0.93 (neck)
+- Finial rings: 23.75–23.95 r 1.08 · 24.2–24.9 r 1.10 · neck r 0.55 ·
+  25.0–25.4 r 0.75 · neck r 0.38 · 25.97–26.3 r 0.48 · collar 26.4–26.6 r 0.25
+- Spire 26.6 → 29.43, base radius ≈ 0.12
+
+ENTRANCE BAY PIERS ("Pilaster", one block on each side of the entrance)
+- Block width 3.28 (two pier strips 1.0 each + middle bay 1.25)
+- Block centres 4.34 left/right of the entrance centre line; gap between blocks 5.41
+- Plinth 0–1.0 (base step ≈ 0.1 wider each side)
+- Ground floor blind pointed niche in the middle bay: 1.1 wide, sill 3.17, springing ≈ 3.7, apex 4.64
+- First floor string course 5.15–5.41
+- First floor cusped window in the middle bay: opening 1.0 wide, 5.41 → apex 9.4, with colonettes
+- Roof cornice stack 11.05–12.03, width 3.94 (projects ≈ 0.33 each side)
+- Parapet block 12.03–13.2, with a round-arched vent: ring 2.0 wide
+- Cornice slab at 13.2, width 3.58
+- CHHATRI: base 13.2–13.78 (3.07 wide) with lattice panel 1.3 × 0.3 · columns 13.78–14.8,
+  ≈ 0.17 thick, 2.44 apart · roof/eave 14.8–15.4, 4.75 wide at the eave ·
+  dome 15.4–16.95, 2.44 wide · finial 16.95–17.56
+
+ARCHES (one bay each)
+- Horseshoe (ground floor arcade): bay 3.66 c/c, outer ring 3.05 wide, opening ≈ 2.56,
+  springing/impost 2.92, inner apex 4.19, outer apex 4.44 (slight point at the top),
+  piers between arches 1.33 wide, impost block at 2.92
+  Main entrance (same type, bigger): outer 4.47, opening 3.43, outer apex 4.64, inner apex 4.25
+- Pointed (first floor central arcade): bay 1.65 c/c, opening ≈ 1.4, column base 5.46,
+  capital top ≈ 7.6, inward curl (narrowest) ≈ 7.75, apex 9.40
+- Rounded (first floor side bays): bay 3.63 c/c, opening 2.54 at the widest, outer ring 2.87,
+  column base 5.46, capital top 7.75, inward curl ≈ 8.0, inner apex 9.6, outer apex 9.78,
+  balustrade 5.46–6.2
+
+NOT IN THE DRAWING (estimated from the photos and SketchUp screenshots)
+- Depths: wall thickness, how far piers/blocks/cornices project, recess depths
+- The back of the tower (all 8 faces modelled the same)
+- Lattice (jali) patterns, roof brackets, iron grilles: simplified

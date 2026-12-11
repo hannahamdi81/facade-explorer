@@ -1,25 +1,23 @@
 /* =========================================================
    ELEMENT VIEW: the 3D model(s) of one element, floating in AR
    in the same spot as the facade, with the 3D infographic.
-   - Arches: 4 arch types in a 2 × 2 grid inside a decorative frame;
-     tap one → it comes forward and grows, the others fade.
+   - Arches: 3 arch types in a decorative frame (2 on top, 1 centred
+     below); tap one → it comes forward and grows, the others fade.
    - Other elements: one model.
+   The models are built in code (js/models/), at real size in metres.
    Gestures (rotate / zoom / move / twist) act on the shown model.
    ========================================================= */
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createInfographic } from "./infographic.js";
+import { buildModel } from "./models/index.js";
 
-const loader = new GLTFLoader();
-const cache = new Map();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
 
-/* load a model once, then hand out copies with their own materials (for fading) */
-async function loadModel(url) {
-  if (!cache.has(url)) cache.set(url, loader.loadAsync(url));
-  const gltf = await cache.get(url);
-  const m = gltf.scene.clone(true);
+/* build a model once (js/models/), then hand out copies with their own materials (for fading) */
+async function loadModel(id) {
+  const proto = await buildModel(id);
+  const m = proto.clone(true);
   m.traverse((o) => {
     if (o.isMesh) {
       o.material = o.material.clone();
@@ -107,13 +105,14 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
 
   if (isArches) {
     const gw = W * 0.95, gh = gw;
+    // 3 cells: top-left, top-right, bottom-centre  ([x, y] of each cell centre, as a fraction of the frame)
+    const cells = [[-0.25, 0.25], [0.25, 0.25], [0, -0.25]];
     frame = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh),
       new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false }));
     frame.position.z = -0.05; root.add(frame);
     const models = await Promise.all(el.types.map((t) => loadModel(t.model)));
     el.types.forEach((t, i) => {
-      const col = i % 2, row = Math.floor(i / 2);
-      const cx = (col - 0.5) * gw / 2, cy = (0.5 - row) * gh / 2;
+      const cx = cells[i][0] * gw, cy = cells[i][1] * gh;
       const h = makeHolder(models[i], t.labels, el.color, W);
       const u = h.userData;
       u.info.visible = false;
@@ -128,8 +127,8 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
       n.scale.set(gw * 0.4, gw * 0.4 * 110 / 512, 1);
       n.position.set(cx, cy - gh * 0.19, 0.04); n.renderOrder = 5;
       root.add(n); names.push(n);
-      // invisible tap area covering the cell
-      const hit = new THREE.Mesh(new THREE.PlaneGeometry(gw / 2, gh / 2),
+      // invisible tap area covering the cell (the bottom one is the full width)
+      const hit = new THREE.Mesh(new THREE.PlaneGeometry(cy < 0 ? gw : gw / 2, gh / 2),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
       hit.position.set(cx, cy, 0.01); hit.userData.index = i;
       root.add(hit); hits.push(hit);

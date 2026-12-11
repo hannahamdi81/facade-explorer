@@ -1,4 +1,4 @@
-// Tests Phase C (element view, arches grid, gestures, Back + progress) in gyro mode.
+// Tests Phase C (element view, 3-arch frame, gestures, Back + progress) in gyro mode.
 // Serve the site on :8080 first.  Usage: S=<screenshot folder> node tools/test-element.js "Pixel 7" pixel
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp';
@@ -51,10 +51,10 @@ const S = process.env.S || '/tmp';
   await tapAt(cx + vp.width * 0.2, cy - vp.height * 0.08); await p.waitForTimeout(1500);   // top-right = Pointed
   R.focused1 = await p.textContent('#element-title');
   await p.screenshot({ path: pre + '-c5-arch-pointed.png' });
-  await tapAt(vp.width * 0.3, vp.height * 0.6); await p.waitForTimeout(1500);   // bottom-left = Tudor
+  await tapAt(cx, cy + vp.height * 0.12); await p.waitForTimeout(1500);   // bottom-centre = Rounded
   R.focused2 = await p.textContent('#element-title');
   await drag1(-90, 30); R.archGesture = await g();
-  await p.screenshot({ path: pre + '-c6-arch-tudor.png' });
+  await p.screenshot({ path: pre + '-c6-arch-rounded.png' });
   await p.click('#btn-all-arches'); await p.waitForTimeout(800);
   R.afterAllArches = await p.textContent('#element-title');
   await p.click('#btn-back'); await p.waitForTimeout(1200);

@@ -107,6 +107,10 @@
 
   <script src="js/config.js"></script>
   <script src="js/elements.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <!-- ?models opens the model preview page instead of the AR experience -->
+  <script type="module">
+    if (new URLSearchParams(location.search).has("models")) import("./js/model-preview.js").then((m) => m.startPreview());
+    else import("./js/main.js");
+  </script>
 </body>
 </html>

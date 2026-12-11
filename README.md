@@ -16,15 +16,17 @@ facade-explorer/
 ├── js/world-room.js    ← B: room AR on Android (floor, 📍 Move)
 ├── js/world-gyro.js    ← B: gyro AR on iPhone / fallback (🔄 Recenter)
 ├── js/device.js        ← picks room AR or gyro automatically
-├── js/element-view.js  ← C: 3D model view, arches 2 × 2 grid, fading
+├── js/element-view.js  ← C: 3D model view, 3-arch frame, fading
+├── js/models/          ← ✏️ the 3D models, BUILT IN CODE (one file per model, see below)
+├── js/model-preview.js ← the ?models page: view each model next to its reference photos
 ├── js/infographic.js   ← C: floating labels + arrows
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
 ├── assets/
 │   ├── images/         ← facade.jpg, card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
-│   ├── models/         ← 3D models (.glb)
 │   └── sounds/         ← intro.mp3
+├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR). Don't edit.
 └── tools/              ← helper scripts Claude uses (compile card, tests)
 ```
@@ -38,8 +40,8 @@ facade-explorer/
 | **Facade photo** | Replace `assets/images/facade.jpg` (same name), or use a cut-out PNG (below) |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the floating facade → copy the `hotspot: { x, y }` numbers into `js/elements.js` |
-| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short sentence), `point` = where the arrow touches the model (metres on the model, 0,0,0 = bottom centre), `offset` = only its left/right sign is used (cards stack above/below the model automatically so they stay readable) |
-| **Arch types** | `types` under Arches in `js/elements.js` (grid order: top-left, top-right, bottom-left, bottom-right) |
+| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short sentence), `point` = where the arrow touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`), `offset` = only its left/right sign is used (cards stack above/below the model automatically so they stay readable) |
+| **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
 
 ## Cut-out facade PNG (transparent background)
 - **Size:** about **2048 px wide** (max 2560), height as the building needs. **Under 1.5 MB** (compress at tinypng.com).
@@ -50,14 +52,16 @@ facade-explorer/
 ## Testing links
 - `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read dot positions (dots don't open in edit mode)
+- `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the arrows
 - `?debug`: small on-screen log (taps, floor) for testing on a real phone
 
 ## Card design tips (for MindAR scanning)
 A6 or bigger at 300 dpi · lots of small details and sharp edges · high contrast · asymmetric (no mirror symmetry or repeating patterns) · matte paper · keep it flat and well lit.
 
-## SketchUp → models
-- **.glb** via the free "glTF Exporter" extension (Extension Warehouse); otherwise **.dae** and Claude converts it.
-- **≤ 2 MB per model** (5 MB max), all models ≤ 10 MB, about 50,000 triangles or fewer, textures ≤ 1024 px.
-- Metres, real size, origin at the bottom centre.
-- Keep important parts as **separate named groups** (for labels and the "parts separating" animation).
-- Purge unused items before exporting.
+## 3D models (built in code)
+Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, `arch-rounded.js`, `tower.js`, `dome.js`, `pilaster.js`, `brick.js`).
+- At the top of each file: `VERSION` (e.g. `v1`) and a **`PARAMS` box with all sizes (metres) and colours**. Change a number → the model changes.
+- Shared colours (brick mix, mortar, plaster, white dome…) are in `COLORS` in `js/models/common.js`.
+- Every model is split into **named parts** (e.g. `drum`, `onionDome`, `pierLeft/chhatri/roof`). Open `?models` → **Parts** to see them.
+- Sizes come from the measured drawing: `reference/measurements.txt` (numbers only; the drawing itself is not in this project).
+- Real size in metres, so human scale in Phase D is correct. Each model stays well under 2 MB (they are a few KB of code) and under 30,000 triangles.
