@@ -77,6 +77,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel, .gesture-layer")) e.preventDefault(); };
   overlayRoot.addEventListener("beforexrselect", blockSelect);
 
+  let estFloor = null;
   let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
   const clock = new THREE.Clock();
   // MOVE FIX: remember where the floor was last seen (under the ring, and under the finger),
@@ -143,6 +144,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     // first placement: when the floor is found, or after a few seconds anyway
     if (!placed && (floorY !== null || time - startTime > EXPLORE.floorTimeout)) {
       if (floorY === null) onFloorFound && onFloorFound();
+      estFloor = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld).y - 1.4;   // until the real floor is found
       scene3d.placeInFront(camera, time, floorY);
       scene3d.group.visible = true; placed = true;
     }
@@ -166,6 +168,8 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     placeAtRing,
     setElementMode(on) { elementMode = on; if (on) moveMode = false; },
     floorFound: () => floorY !== null,
+    /* the floor height (world metres): the real floor, or an estimate 1.4 m below the phone */
+    floorY: () => (floorY !== null ? floorY : estFloor),
     setMoveMode(on) { moveMode = on; },
     time: () => clock.getElapsedTime(),
     stop() {

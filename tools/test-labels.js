@@ -69,7 +69,7 @@ function check(name, snap, modelRect, R) {
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const pre = `${S}/${process.argv[3] || 'pixel'}`;
   const R = [];
-  const avoid = ['.chip-title', '#explore-ui .progress', '#element-title', '#element-hint', '#element-ui .bottom-bar'];
+  const avoid = ['#scale-chip', '#btn-mute', '.chip-title', '#explore-ui .progress', '#element-title', '#element-hint', '#element-ui .bottom-bar'];
   const modelRect = async () => { const s = await p.evaluate(() => FE.view.labelsState()); return s && s.model && { x0: s.model.x0, y0: s.model.y0, x1: s.model.x1, y1: s.model.y1 }; };
 
   // ---------- AR element view (gyro mode) ----------

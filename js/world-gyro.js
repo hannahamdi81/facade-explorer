@@ -106,6 +106,8 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     scene,
     setElementMode(on) { elementMode = on; },
     hasSensors: () => !!latest,
+    /* a "virtual floor" 1.5 m below the phone (gyro mode can't see the real floor) */
+    floorY: () => 0,
     recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, clock.getElapsedTime()); },
     time: () => clock.getElapsedTime(),
     stop() {

@@ -45,3 +45,13 @@ const EXPLORE = {
   minTapAngle: 4,       // degrees: taps this close to a dot always count, even from far away
   gyroFov: 60,          // gyro mode only: the phone camera's view angle (adjust if things look too big/small)
 };
+
+/* ---------- 4. SOUNDS (Phase D) ----------
+   Replace the files (same names), or change the paths here.
+   Visitors can mute all sounds with the speaker button (remembered on their phone). */
+const SOUNDS = {
+  intro: INTRO.sound,                 // "Explore the Facade" tap
+  pop: "assets/sounds/pop.mp3",       // ANIMATE: the parts pop apart
+  click: "assets/sounds/click.mp3",   // ASSEMBLE: the parts click back together
+  volume: 0.8,
+};

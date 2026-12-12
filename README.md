@@ -25,11 +25,13 @@ facade-explorer/
 ├── js/ui-paint.js     ← A+ Sunburst decorations for canvas-drawn dots, tags, frame
 ├── js/style-preview.js ← ?style page: style variants A+ / A++ / A
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
+├── js/animate.js       ← D: Animate (poster colours, parts pop apart, spin) + Assemble
+├── js/sound.js         ← D: sound effects + the mute button (remembered)
 ├── assets/
 │   ├── images/         ← card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
-│   └── sounds/         ← intro.mp3
+│   └── sounds/         ← intro.mp3, pop.mp3 (Animate), click.mp3 (Assemble)
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR). Don't edit.
 └── tools/              ← helper scripts Claude uses (compile card, tests)
@@ -41,6 +43,8 @@ facade-explorer/
 | **Scan card** | Send Claude your card image → it compiles a new `assets/targets/card.mind` and updates `CARD` in `js/config.js` |
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
+| **Animate sounds** | Replace `assets/sounds/pop.mp3` (parts pop apart) and `click.mp3` (parts click back), or change `SOUNDS` in `js/config.js` |
+| **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
@@ -72,3 +76,7 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - The 5 tappable elements stay separate ("heroes"): tapping a dot lifts that element out of the facade into the element view; Back puts it back.
 - The facade is built in small steps in the background after the card animation, so the intro never stutters.
 - Shown 1.5 m wide in AR (`EXPLORE.facadeWidth` in `js/config.js`).
+
+## Animate + free scale (element view, Phase D1)
+- **Animate:** every part gets a flat poster colour (palette), the parts pop apart with a bounce and the model spins slowly. **Assemble** puts them back exactly with the real colours. Labels hide while animated. Sounds: pop + click; the speaker button mutes all sounds (remembered on the phone).
+- **Free scale:** pinch from very small up to **real size** (1 : 1, it snaps there and vibrates on Android). A big model stands on the floor and grows upwards (no spin while standing). The chip under the title shows the scale. Reset = start size.

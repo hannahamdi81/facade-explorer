@@ -9,9 +9,9 @@
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
-  - **D. ANIMATE + SNAP photo** (20%): next
+  - **D. ANIMATE + SNAP photo** (20%): **D1 (Animate + free scale) ✅ done**, to confirm on your Oppo · D2 (Snap photo/video) next
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 82% done.**
+- **Overall: about 88% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -45,9 +45,21 @@
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
+- ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. Pop + click sounds; a mute button (remembered).
+- ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). A big model stands on the floor and grows upwards; no spin while it stands on the floor. A chip shows the scale ("1 : 20" … "Real size").
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Phase D1: Animate + free scale
+- **Built:** the **Animate / Assemble** button (in the arch frame once an arch is chosen): poster colours from your palette, parts pop apart one after another with a bounce, slow spin (stops while you touch the screen, and never while the model stands on the floor), Assemble = parts fly back + small squash + real colours. Labels hide while animated. Back or All arches while animated: quick assemble first.
+- **Free scale:** no size buttons. Pinch range from 0.15 × the start size up to real size (1 : 1, never bigger), with a gentle snap and a short vibration. A big model settles onto the floor (room AR: the real floor; iPhone: a "virtual floor" 1.5 m below the phone) and grows upwards; tilting is turned off while it stands. Scale chip under the title (turns yellow at "Real size"). Reset = start size.
+- **Sound:** `pop.mp3` + `click.mp3` placeholders (made by `tools/make-sounds.py`, swap them in `js/config.js` → `SOUNDS`). Mute button top right (also mutes the intro sound), remembered on the phone.
+- **Phone speed:** the cut pieces (arch wedges, left/right piers, brick layers) and poster colours are made once; each frame only moves pieces. The model files did not change (no new versions).
+- **Also fixed:** closing the element view could fail if a new element was opened at the same moment (seen once in a busy test).
+- **Files:** new `js/animate.js`, `js/sound.js`, `assets/sounds/pop.mp3`, `click.mp3`, `tools/make-sounds.py`, `tools/test-animate.js`, `tools/test-scale.js`; changed `js/element-view.js`, `js/main.js`, `js/world-room.js`, `js/world-gyro.js`, `js/config.js`, `index.html`, `css/style.css`, `tools/test-labels.js`.
+- **Tested:** emulated Pixel 7, iPhone 14, iPhone SE. Animate on all 5 elements + the 3 arches: parts apart, poster colours, labels hidden, spin + drag work; Assemble: every piece back within 0.0001 m, real materials back, labels back; pop + click sounds, silent when muted, mute remembered after reload. Scale (arch, brick, tower): "Real size" reached and exact (scale 1.000), one vibration, standing exactly on the floor, never bigger than real, no spin while standing, floats again when small, Reset OK. Labels 32 / 32 on all 3 phones; element, explore (all variants), intro, facade and models tests pass. No errors.
+- **Not testable here:** the real floor in room AR at real size, vibration, sound on your phone, speed on your Oppo.
+
 ### 2026-12-12 – Prompt 2 / Facade v1: full 3D facade replaces the photo
 - **Built:** the whole front of the museum in 3D, from tower to tower, made from the element models (2 towers with domes, Pilaster, 12 horseshoe, 6 rounded and 4 pointed arch groups) plus new simple parts (pinnacle bays, walls, verandah corridors with doors, string course, cornice, balustrade parapet, hip roof, plain sides and back, thin stone base). The photo (`facade.jpg`) is removed.
 - **Drawing check:** your grid spacings are right (all within 0.1 m; grid 1 → 11 = 73.48 m), but the facade is wider: the right tower stands past gridline 11, so tower to tower ≈ 76.9 m (77.6 m at the cornices). The model follows the drawing. Numbers only in `reference/measurements.txt`; the PDFs were only read, never saved.
@@ -189,7 +201,10 @@
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- No ANIMATE button yet. **Animate.** Fix: Phase D.
+- No SNAP photo/video yet. **Snap.** Fix: Phase D2.
+- At real size the model stays where it was (about 2 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
+- iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so a real-size model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
+- On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen. **Element view.** Fix: OK for now.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -206,16 +221,18 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
-2. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
-3. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
-4. I refine the models (v2, v3…) until you're happy.
-5. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
+1. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK? Then I start **D2 (Snap photo/video)**.
+2. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
+3. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
+4. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
+5. I refine the models (v2, v3…) until you're happy.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Animate: is the bounce and spin playful enough? Should any element separate differently?
+- Real size: does the arch or brick stand properly on your floor in room AR?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
 - Does the facade run smoothly on your Oppo (no stutter when you turn)?
 - Is A+ readable over the camera outdoors? Too busy, or just right?

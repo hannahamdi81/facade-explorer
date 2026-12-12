@@ -69,6 +69,15 @@
       </div>
     </div>
 
+    <!-- sound on / off (remembered on the phone) -->
+    <button id="btn-mute" class="icon-btn btn-mute" aria-label="Sound off" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="spk" d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>
+        <path class="off" d="M16 9l6 6M22 9l-6 6"/>
+      </svg>
+    </button>
+
     <div id="floor-hint" class="center-msg" hidden>
       <div class="phone-sweep"></div>
       <p class="pill">Move your phone slowly to find the floor</p>
@@ -83,8 +92,10 @@
     <div id="element-ui" hidden>
       <p id="element-title" class="pill pill-top element-title"></p>
       <p id="element-hint" class="pill element-hint" hidden></p>
+      <p id="scale-chip" class="pill scale-chip" hidden>1 : 20</p>
       <div class="bottom-bar">
         <button id="btn-back" class="ar-btn ar-btn-small">Back</button>
+        <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate">Animate</button>
         <button id="btn-all-arches" class="ar-btn ar-btn-small" hidden>All arches</button>
         <button id="btn-reset-view" class="ar-btn ar-btn-small">Reset</button>
       </div>

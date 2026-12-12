@@ -11,11 +11,20 @@
    glides forward and grows into place (LIFT seconds). Back = the reverse.
    While the arches lift, their wider side piers are clipped to the facade bay
    and slide in, so nothing pops.
+   ANIMATE (js/animate.js): poster colours + exploded view + slow spin
+   (no spin while the model stands on the floor).
+   FREE SCALE: pinch from small up to REAL size (1 : 1), with a gentle snap
+   at real size. A big model stands on the floor (floorY) and grows upwards.
    ========================================================= */
 import * as THREE from "three";
 import { createLabels2D } from "./labels2d.js";
 import { buildModel } from "./models/index.js";
 import { C, sparkle, sun, stripes, nameTag } from "./ui-paint.js";
+import { createAnimator } from "./animate.js";
+import * as Horseshoe from "./models/arch-horseshoe.js";
+import * as Pointed from "./models/arch-pointed.js";
+import * as Rounded from "./models/arch-rounded.js";
+const ARCH_PARAMS = { horseshoe: Horseshoe.PARAMS, pointed: Pointed.PARAMS, rounded: Rounded.PARAMS };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
@@ -94,7 +103,8 @@ function makeHolder(model, labels, color, W, layer) {
   holder.userData = {
     info, size, centre, focusScale, model,
     target: { pos: new THREE.Vector3(), scale: 1, fade: 1, dim: 1 },
-    g: { yaw: 0, tilt: 0, zoom: 1, pan: new THREE.Vector3() },   // gesture values
+    g: { yaw: 0, tilt: 0, zoom: 1, zoomRaw: 1, snapped: false, pan: new THREE.Vector3() },   // gesture values
+    anim: null, grounded: false,
     cur: { scale: 0.001, fade: 0, dim: 1 },
   };
   return holder;
@@ -107,9 +117,15 @@ export const LIFT = 0.8;                         // seconds: lift-out and put-ba
 const easeInOut = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const ZOOM_MIN = 0.15;          // smallest: 0.15 × the default size
+const SNAP_IN = 0.10, SNAP_OUT = 0.15;   // snap to real size within 10 %, let go beyond 15 %
+const FLOOR_MAGNET = 0.15;     // m: a model this close to the floor stands on it
+const SPIN = 0.35;              // rad/s (about 20° a second) while animated and floating
+const nowS = () => performance.now() / 1000;
 
 /* hero = the element's slots in the 3D facade (explore-scene heroSlots), or null (no lift-out: grows in place) */
-export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null }) {
+/* floorY() = the floor height in world metres (or null: no floor known); onPop / onClick / onSnap = sound + vibration hooks */
+export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null, floorY = () => null, onPop, onClick, onSnap }) {
   // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
   await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
   const root = new THREE.Group();
@@ -142,7 +158,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       u.gridScale = fitScale(u.size, gw * 0.36, gh * 0.3);
       u.focusPos = new THREE.Vector3(0, W * 0.05, gw * 0.35);
       u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale;
-      u.slot = slotFor(t.model);
+      u.slot = slotFor(t.model); u.modelId = t.model; u.opts = {};
       root.add(h); holders.push(h);
       // name under each arch
       const n = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTexture(t.name), transparent: true, depthWrite: false }));
@@ -161,7 +177,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     const u = h.userData;
     u.focusPos = new THREE.Vector3(0, W * 0.05, 0.05);   // a little higher: away from the buttons
     u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale;
-    u.slot = slotFor(el.model);
+    u.slot = slotFor(el.model); u.modelId = el.model; u.opts = el.mirror ? { mirror: true } : {};
     root.add(h); holders.push(h);
   }
 
@@ -185,6 +201,14 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   let fade = 0, fadeTarget = 1, fadeFrom = 0, fadeStart = 0;
   let appear = 0;                                               // frame + name tags (arches)
   const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
+  let lastTouch = -99;
+  const touch = () => { lastTouch = nowS(); };
+  const animOf = (h) => {
+    const u = h.userData;
+    if (!u.anim) u.anim = createAnimator(u.model, u.modelId, { opts: u.opts, params: ARCH_PARAMS, onPop, onClick });
+    return u.anim;
+  };
+  const realZoom = (u) => 1 / (root.scale.x * u.target.scale);   // the zoom that shows the model at real size
   const lifting = () => phase === "lift" || phase === "back";
 
   function setLook(obj, opacity, dim) {
@@ -254,7 +278,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       // whole view fade (labels, frame): in over the lift
       fade = fadeFrom + (fadeTarget - fadeFrom) * smooth((t - fadeStart) / LIFT);
       const slow = (window.FE_SLOW || 1);                        // ?debug only: slow motion for checking frames
-      if (lastT !== null) liftT += Math.min(MAX_STEP, Math.max(0, t - lastT)) / slow;
+      const dt = lastT !== null ? Math.min(MAX_STEP, Math.max(0, t - lastT)) / slow : 0;
+      liftT += dt;
       lastT = t;
       const k = liftT / LIFT;
       if (lifting()) {
@@ -273,13 +298,31 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       names.forEach((n) => { n.material.opacity = appear * frameFade; n.visible = n.material.opacity > 0.01; });
       if (phase !== "open") return;
       // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
+      const sh = shown(), fy = floorY();
       for (const h of holders) {
-        const u = h.userData, c = u.cur, g = u.g;
+        const u = h.userData, c = u.cur, g = u.g, a = u.anim;
+        if (a) a.update(dt);
+        // ANIMATE: slow spin while apart, but only while floating (people posing beside a big model need it still)
+        if (a && a.state === "exploded" && !u.grounded && h === sh && nowS() - lastTouch > 1.5) g.yaw += SPIN * dt;
+        if (u.grounded) g.tilt *= 0.85;                            // standing on the floor: back to upright
         const tp = u.target.pos.clone().add(g.pan);
+        // FREE SCALE: a big model whose bottom comes within FLOOR_MAGNET of the floor settles onto it (smoothly, via the target)
+        let settle = false;
+        if (fy !== null && h === sh) {
+          const rs = root.scale.y, tb = root.position.y + rs * (tp.y - (u.size.y / 2) * u.target.scale * g.zoom);
+          if (tb - fy < FLOOR_MAGNET) { tp.y -= (tb - fy) / rs; settle = true; }
+        }
         h.position.lerp(tp, 0.18);
         c.scale += (u.target.scale * g.zoom - c.scale) * 0.18;
-        h.scale.setScalar(Math.max(0.001, c.scale));
+        const s = Math.max(0.001, c.scale), [pxz, py] = a ? a.pulse() : [1, 1];
+        h.scale.set(s * pxz, s * py, s * pxz);
         h.rotation.set(g.tilt, g.yaw, 0);
+        // FREE SCALE: never below the floor. The root only turns round the vertical, so heights are simple.
+        u.grounded = settle;
+        if (fy !== null && h === sh) {
+          const rs = root.scale.y, bottom = root.position.y + rs * (h.position.y - (u.size.y / 2) * s * py);
+          if (bottom <= fy + 0.0005) { h.position.y += (fy - bottom) / rs; u.grounded = true; }
+        }
         c.fade += (u.target.fade - c.fade) * 0.2;
         c.dim += (u.target.dim - c.dim) * 0.2;
         setLook(h, c.fade, c.dim);
@@ -295,7 +338,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
         const info = h.userData.info;
         if (!info) continue;
         // only the shown model has labels, once it has arrived (after the lift)
-        const on = h === sh && phase === "open" && h.userData.cur.fade > 0.9;
+        const on = h === sh && phase === "open" && h.userData.cur.fade > 0.9 && !(h.userData.anim && h.userData.anim.apart);
         info.setVisible(on);
         info.update(camera, dt, avoid);
       }
@@ -354,11 +397,24 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     },
 
     /* ---------- gestures (only on the shown model, not while it is moving in or out) ---------- */
-    rotate(dx, dy) { const h = shown(); if (!h || phase !== "open") return; const g = h.userData.g; g.yaw += dx * 0.01; g.tilt = clamp(g.tilt + dy * 0.006, -0.6, 0.6); },
-    twist(da) { const h = shown(); if (h && phase === "open") h.userData.g.yaw -= da; },
-    pinch(ratio) { const h = shown(); if (h && phase === "open") h.userData.g.zoom = clamp(h.userData.g.zoom * ratio, 0.4, 3); },
+    rotate(dx, dy) {
+      const h = shown(); if (!h || phase !== "open") return; touch();
+      const g = h.userData.g; g.yaw += dx * 0.01;
+      if (!h.userData.grounded) g.tilt = clamp(g.tilt + dy * 0.006, -0.6, 0.6);
+    },
+    twist(da) { const h = shown(); if (h && phase === "open") { touch(); h.userData.g.yaw -= da; } },
+    /* pinch: from ZOOM_MIN up to real size; near real size it snaps to exactly 1 : 1 (and lets go beyond SNAP_OUT) */
+    pinch(ratio) {
+      const h = shown(); if (!h || phase !== "open") return; touch();
+      const u = h.userData, g = u.g, zmax = realZoom(u);
+      g.zoomRaw = clamp(g.zoomRaw * ratio, ZOOM_MIN, zmax);
+      const r = g.zoomRaw / zmax;                                  // 1 = real size
+      if (!g.snapped && r > 1 - SNAP_IN) { g.snapped = true; onSnap && onSnap(); }
+      else if (g.snapped && r < 1 - SNAP_OUT) g.snapped = false;
+      g.zoom = g.snapped ? zmax : g.zoomRaw;
+    },
     pan(dx, dy, camera, viewportH) {
-      const h = shown(); if (!h || phase !== "open") return;
+      const h = shown(); if (!h || phase !== "open") return; touch();
       const wp = h.getWorldPosition(new THREE.Vector3());
       const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
       const perPx = 2 * wp.distanceTo(camPos) / camera.projectionMatrix.elements[5] / viewportH;
@@ -371,8 +427,25 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     },
     resetView() {
       const h = shown(); if (!h) return;
-      Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1 }); h.userData.g.pan.set(0, 0, 0);
+      Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1, zoomRaw: 1, snapped: false }); h.userData.g.pan.set(0, 0, 0);
     },
+    /* ---------- ANIMATE ---------- */
+    get canAnimate() { return phase === "open" && !!shown(); },
+    get animState() { const h = shown(); return h && h.userData.anim ? h.userData.anim.state : "assembled"; },
+    get animated() { return holders.some((h) => h.userData.anim && h.userData.anim.apart); },
+    toggleAnimate() { const h = shown(); if (!h || phase !== "open") return null; return animOf(h).toggle(); },
+    /* quick assemble of everything (before Back / All arches) */
+    assembleNow() { return Promise.all(holders.map((h) => (h.userData.anim ? h.userData.anim.assemble(true) : null))); },
+    /* ---------- FREE SCALE ---------- */
+    /* ratio = model size ÷ real size (1 = real size); real = snapped to 1 : 1; grounded = standing on the floor */
+    scaleInfo() {
+      const h = shown(); if (!h) return null;
+      const u = h.userData;
+      return { ratio: root.scale.x * u.target.scale * u.g.zoom, real: u.g.snapped, grounded: u.grounded };
+    },
+    /* for tests */
+    animInfo() { const h = shown(); return h && h.userData.anim ? { state: h.userData.anim.state, poster: h.userData.anim.posterOn, maxOffset: h.userData.anim.maxOffset(), pieces: h.userData.anim.pieceInfo() } : null; },
+    modelBottomWorld() { const h = shown(); if (!h) return null; return new THREE.Box3().setFromObject(h.userData.model).min.y; },
     /* for tests: current gesture values of the shown model, and where each model is (world) */
     gestureState() { const h = shown(); return h ? { ...h.userData.g, pan: h.userData.g.pan.toArray() } : null; },
     holderWorld() { return holders.map((h) => { const p = h.getWorldPosition(new THREE.Vector3()); const s = new THREE.Vector3(); h.getWorldScale(s); return { pos: p.toArray(), scale: s.x, visible: h.visible }; }); },

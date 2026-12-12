@@ -12,6 +12,7 @@ import { startGyro, requestMotionPermission } from "./world-gyro.js";
 import { openElementView, LIFT } from "./element-view.js";
 import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
+import { sound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, yes = true) => ($(id).hidden = !yes);
@@ -48,15 +49,33 @@ function log(msg) {
   $("debug-log").textContent = logLines.join("\n"); show("debug-log");
 }
 
+/* scale chip: "1 : 25" … "Real size" */
+function scaleText(info) {
+  if (info.real) return "Real size";
+  const n = 1 / info.ratio;
+  const r = n < 3 ? Math.round(n * 10) / 10 : n < 20 ? Math.round(n) : n < 100 ? Math.round(n / 5) * 5 : Math.round(n / 10) * 10;
+  return `1 : ${r}`;
+}
+let chipText = "";
+function updateScaleChip() {
+  const info = elementView && elementView.phase === "open" && !$("element-ui").hidden ? elementView.scaleInfo() : null;
+  const txt = info ? scaleText(info) : "";
+  if (txt === chipText) return;
+  chipText = txt;
+  $("scale-chip").textContent = txt; show("scale-chip", !!txt);
+  $("scale-chip").classList.toggle("real", !!(info && info.real));
+}
+
 /* called every frame by room / gyro mode */
 const onFrame = (t) => {
   if (!elementView) return;
   elementView.update(t);
+  updateScaleChip();
   if (world && elementView.phase !== "idle") world.scene3d.setFade(elementView.facadeFade);   // the facade fades with the lift (0 while open, 1 once back)
 };
 /* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
 let lastLabelT = 0;
-const LABEL_AVOID = () => [document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
+const LABEL_AVOID = () => [$("scale-chip"), $("btn-mute"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
 const onAfterFrame = (t) => {
   const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
   if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
@@ -64,7 +83,7 @@ const onAfterFrame = (t) => {
 
 /* ===================== A. CARD INTRO ===================== */
 async function runIntro() {
-  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout"]
+  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout", "btn-mute"]
     .forEach((id) => show(id, false));
   if (elementView) elementView.destroy();
   elementView = null; currentEl = null; busy = false;
@@ -121,6 +140,7 @@ function enterExploreUI(mode) {
   show("loading", false);
   showExploreBar();
   updateProgress();
+  show("btn-mute");
   if (mode === "gyro" && isIOS) toast("Tip: hold your phone steady and turn around slowly", 3500);
 }
 
@@ -151,7 +171,8 @@ async function startRoomMode() {
 }
 
 $("btn-explore").addEventListener("click", async () => {
-  new Audio(INTRO.sound).play().catch(() => {});       // phones allow sound after a tap
+  sound.play("intro");                                 // phones allow sound after a tap
+  sound.preload("pop", "click");
   const motionPromise = requestMotionPermission();     // iPhone asks permission here
   clearTimeout(buttonTimer);
   show("btn-explore", false); show("lost-hint", false);
@@ -190,6 +211,8 @@ function updateElementUI() {
   const focusedName = v && v.isArches ? v.focusedName : null;
   $("element-title").textContent = focusedName ? `${currentEl.name} · ${focusedName}` : currentEl.name;
   show("btn-all-arches", !!focusedName);
+  show("btn-animate", !v || !v.isArches || !!focusedName);     // arch frame: only once an arch is chosen
+  updateAnimateButton();
   show("btn-reset-view", !v || !v.isArches || !!focusedName);
   $("element-hint").textContent = v && v.isArches && !focusedName ? "Tap an arch to explore it" : "Drag to turn · Pinch to zoom";
   show("element-hint");
@@ -207,7 +230,12 @@ async function openElement(el) {
   $("element-title").style.setProperty("--el", el.color);
   try {
     const hero = world.scene3d.heroSlots(el.id);
-    const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, labelLayer: $("labels-layer"), hero });
+    const v = await openElementView({
+      el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, labelLayer: $("labels-layer"), hero,
+      floorY: () => (world && world.floorY ? world.floorY() : null),
+      onPop: () => sound.play("pop"), onClick: () => sound.play("click"),
+      onSnap: () => { if (navigator.vibrate) navigator.vibrate(20); },     // real size reached (Android vibrates; iPhones can't)
+    });
     // LIFT-OUT: in the same frame, the facade's light piece is hidden and the full model appears in its place,
     // then the model glides forward and grows while the rest of the facade fades out
     world.scene.add(v.root);
@@ -219,7 +247,7 @@ async function openElement(el) {
     updateElementUI();
     log(`element view: ${el.name}`);
   } catch (err) {
-    console.error("Could not open element view", err);
+    console.error("Could not open element view", err && err.stack ? err.stack : err);
     toast("Sorry, this model could not load");
     await closeElement(false);
   }
@@ -229,27 +257,47 @@ async function openElement(el) {
 async function closeElement(markDone = true) {
   if (busy && elementView) return;
   busy = true;
-  const v = elementView;
-  show("element-ui", false); show("gesture-layer", false);
+  const v = elementView, el = currentEl;                   // keep them: nothing may change them while we wait
+  show("element-ui", false); show("gesture-layer", false); show("scale-chip", false); chipText = "";
+  if (v && v.animated) await v.assembleNow();            // animated: fly back together first (quick), then put back
   if (v) {
     // PUT-BACK: the model shrinks back into its place while the facade fades in; then the light piece returns
     const t = world.time();
     world.scene3d.fadeIn(t, LIFT);
     await v.close(t);
     world.scene3d.setFade(1);
-    world.scene3d.setHeroVisible(currentEl.id, true);
+    if (el) world.scene3d.setHeroVisible(el.id, true);
     world.scene.remove(v.root);
   } else world.scene3d.fadeIn(world.time());
   elementView = null;
   world.setElementMode(false);
-  if (markDone && currentEl) markExplored(currentEl.id);
-  currentEl = null;
+  if (markDone && el) markExplored(el.id);
+  if (currentEl === el) currentEl = null;
   showExploreBar();
   busy = false;
 }
 
 $("btn-back").addEventListener("click", () => closeElement(true));
-$("btn-all-arches").addEventListener("click", () => { if (elementView) { elementView.unfocus(); updateElementUI(); } });
+$("btn-all-arches").addEventListener("click", async () => {
+  if (!elementView) return;
+  const v = elementView;
+  if (v.animated) { await v.assembleNow(); if (v !== elementView) return; }
+  v.unfocus(); updateElementUI();
+});
+/* ANIMATE / ASSEMBLE */
+function updateAnimateButton() {
+  const apart = !!elementView && ["exploding", "exploded"].includes(elementView.animState);
+  $("btn-animate").textContent = apart ? "Assemble" : "Animate";
+  $("btn-animate").classList.toggle("active", apart);
+}
+$("btn-animate").addEventListener("click", () => {
+  if (!elementView || !elementView.canAnimate) return;
+  elementView.toggleAnimate(); updateAnimateButton();
+  show("element-hint", false);
+});
+/* sound on / off */
+sound.onChange((m) => { $("btn-mute").classList.toggle("muted", m); $("btn-mute").setAttribute("aria-label", m ? "Sound on" : "Sound off"); });
+$("btn-mute").addEventListener("click", () => sound.toggle());
 $("btn-reset-view").addEventListener("click", () => elementView && elementView.resetView());
 
 /* gestures on the model (element view only) */
@@ -283,7 +331,8 @@ $("btn-arcore-retry").addEventListener("click", async () => {
 $("btn-retry").addEventListener("click", () => { if (intro) intro.stop(); runIntro(); });
 
 /* testing helpers (only with ?debug in the address) */
-if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement };
+if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound,
+  focusArch(i) { if (elementView) { elementView.focus(i); updateElementUI(); } } };
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */
 if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = "Getting ready…"; startGyroMode(Promise.resolve(true)); }

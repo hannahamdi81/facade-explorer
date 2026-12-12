@@ -224,7 +224,7 @@ body.preview { background: var(--navy); touch-action: none; }
 .ar-btn-primary::before, .ar-btn-primary-flat::before { content: ""; position: absolute; left: -10px; bottom: -12px; width: 30px; height: 30px;
   border-radius: 50%; background: var(--yellow); pointer-events: none; }
 .ar-btn.active::after { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--navy) 3px 6px); }
-#element-ui .ar-btn-small { padding-left: 14px; padding-right: 30px; }
+#element-ui .ar-btn-small { padding-left: 12px; padding-right: 27px; font-size: 14.5px; }
 
 /* app title chip: half-sun in the bottom-left corner, sparkles at the right */
 .chip-title { position: relative; overflow: hidden; padding: 8px 32px 7px 26px; }
@@ -279,3 +279,35 @@ body.preview { background: var(--navy); touch-action: none; }
 .pv-tab.on, .pv-btn.on { box-shadow: 3px 3px 0 var(--navy); }
 .pv-tab:active, .pv-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
 .pv-tabs { padding: 0 3px 5px 0; }
+
+/* =========================================================
+   PHASE D1: Animate, scale chip, mute (A+ Sunburst)
+   ========================================================= */
+/* Animate / Assemble: orange like a main button, yellow stripes; navy while apart */
+.ar-btn-animate { background: var(--orange); color: var(--cream); }
+.ar-btn-animate::after { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--orange) 3px 6px); }
+.ar-btn-animate.active { background: var(--yellow); color: var(--navy); }
+.ar-btn-animate.active::after { background: repeating-linear-gradient(-45deg, var(--navy) 0 3px, var(--yellow) 3px 6px); }
+/* the bar with 4 buttons (Back · Animate · All arches · Reset) on narrow phones */
+#element-ui .bottom-bar { flex-wrap: wrap; row-gap: 10px; }
+@media (max-width: 380px) { #element-ui .ar-btn-small { font-size: 14px; padding-left: 11px; padding-right: 26px; } #element-ui .bottom-bar { gap: 6px; padding: 0 8px; } }
+
+/* scale chip under the element title: Space Mono, small sun at the left */
+.scale-chip { position: absolute; left: 50%; transform: translateX(-50%); top: max(112px, calc(env(safe-area-inset-top) + 100px));
+  margin: 0; width: max-content; overflow: hidden; padding: 5px 10px 4px 22px; font: 400 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.scale-chip::before { content: ""; position: absolute; left: -8px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%;
+  background: radial-gradient(circle, var(--teal) 0 46%, transparent 47% 62%, var(--yellow) 63% 74%, transparent 75%); }
+.scale-chip.real { background: var(--yellow); font-weight: 700; }
+.scale-chip.real::before { background: radial-gradient(circle, var(--orange) 0 46%, transparent 47% 62%, var(--navy) 63% 74%, transparent 75%); }
+
+/* round icon button: mute (top right) */
+.icon-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--cream); border: var(--line) solid var(--navy); border-radius: 50%; box-shadow: var(--shadow); }
+.icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .spk { fill: var(--orange); }
+.btn-mute { position: absolute; top: max(10px, calc(env(safe-area-inset-top) - 4px)); right: 12px; }
+.btn-mute .off { display: none; }
+.btn-mute.muted .on { display: none; }
+.btn-mute.muted .off { display: inline; stroke: var(--orange); }
+.btn-mute.muted .spk { fill: var(--cream); }
