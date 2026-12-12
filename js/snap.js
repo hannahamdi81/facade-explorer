@@ -64,6 +64,7 @@ export function createSnap(hooks) {
   let open = false, timerOn = false, busy = false, countdown = false;
   let photoPending = null, rec = null, recStart = 0, lastComp = 0, recFrames = 0, held = false, holdT = null, recByTimer = false;
   let preview = null, sessionLost = false;
+  let failedWorld = null, compMs = 0, recType = "";   // room AR capture failed in THIS world → fallback panel
   const ring = $("shutter-ring"), RING = 2 * Math.PI * 34;
 
   /* capture size: the screen's shape, W pixels wide (even numbers for video) */
@@ -80,27 +81,50 @@ export function createSnap(hooks) {
   }
   /* the frame on the screen (same drawing, screen size) */
   function drawScreenFrame() {
+    const w = hooks.getWorld();
+    document.body.classList.toggle("snap-xr", !!w && w.mode === "room");   // room AR: the phone's status bar sits over the page
     const cv = $("snap-frame"), dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(window.innerWidth * dpr); cv.height = Math.round(window.innerHeight * dpr);
+    cv.width = Math.round((cv.clientWidth || window.innerWidth) * dpr); cv.height = Math.round((cv.clientHeight || window.innerHeight) * dpr);
     const c = hooks.getContext(), fg = cv.getContext("2d");
     fg.clearRect(0, 0, cv.width, cv.height);
     drawFrame(fg, cv.width, cv.height, { title: c.title, color: c.color });
   }
   /* one composed picture: camera + 3D (from the world) + frame. false = the world can't give the camera picture */
-  function compose(W, H) {
+  const pathOf = (w) => (!w ? "none" : w.mode === "room" ? `room offscreen (camera-access ${w.cameraAccess && w.cameraAccess() ? "yes" : "no"})` : w.fake ? "fake room" : "camera mode (video + 3D)");
+  function compose(W, H, what) {
     const w = hooks.getWorld();
     if (!w || !w.capture) return false;
     if (cap.width !== W || cap.height !== H) { cap.width = W; cap.height = H; }
-    if (!w.capture(g, W, H)) return false;
+    const t = performance.now();
+    try {
+      if (!w.capture(g, W, H)) throw new Error("capture returned false");
+    } catch (err) {
+      const msg = `${err && err.name || "Error"}: ${err && err.message || err}`;
+      hooks.log && hooks.log(`${what} failed · ${pathOf(w)} · ${msg}`);
+      if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push({ fail: what, path: pathOf(w), msg });
+      if (w.mode === "room") { failedWorld = w; updateUI(); }
+      return false;
+    }
     g.drawImage(frameFor(W, H), 0, 0);
+    const ms = performance.now() - t; compMs = compMs ? compMs * 0.8 + ms * 0.2 : ms;
     return true;
   }
 
-  function roomNeedsFallback() { const w = hooks.getWorld(); return !!w && w.mode === "room" && !(w.hasCameraPicture && w.hasCameraPicture()); }
+  /* room AR: no camera picture, or a capture already failed → offer "Switch to camera mode" + screenshot tip */
+  function roomNeedsFallback() {
+    const w = hooks.getWorld();
+    if (!w || w.mode !== "room") return false;
+    return failedWorld === w || !(w.hasCameraPicture && w.hasCameraPicture());
+  }
   function updateUI() {
     if (!open) return;
+    const xr = !!hooks.getWorld() && hooks.getWorld().mode === "room";
+    if (xr !== document.body.classList.contains("snap-xr")) drawScreenFrame();
     const fb = roomNeedsFallback() && !sessionLost, w = hooks.getWorld();
     show("snap-room", fb);
+    if (fb) $("snap-room-text").innerHTML = failedWorld === w
+      ? "<b>Photo tip:</b> the photo could not be made in room AR on this phone."
+      : "<b>Photo tip:</b> in room AR this phone can't add the camera picture to a photo.";
     show("btn-shutter", !fb && !sessionLost);
     show("btn-snap-timer", !fb && !sessionLost);
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
@@ -122,21 +146,30 @@ export function createSnap(hooks) {
     busy = true;
     const blob = await takePhoto();
     busy = false;
-    if (!blob) { toastMsg("Sorry, the photo could not be made"); return; }
+    if (!blob) { if (!roomNeedsFallback()) toastMsg("Sorry, the photo could not be made"); return; }
     flash();
     showPreview(blob, "photo");
   }
 
   /* ---------- video ---------- */
   function startRecording(byTimer) {
-    const type = pickVideoType();
-    if (!type || !cap.captureStream) { toastMsg("Video is not possible on this phone: here is a photo"); photoNow(); return; }
+    const type = pickVideoType(), w = hooks.getWorld();
+    if (!type || !cap.captureStream) {
+      hooks.log && hooks.log(`video: no recorder (MediaRecorder ${typeof MediaRecorder !== "undefined" ? "yes" : "no"}, type ${type || "none"})`);
+      if (w && w.mode === "room") { failedWorld = w; updateUI(); return; }
+      toastMsg("Video is not possible on this phone: here is a photo"); photoNow(); return;
+    }
     const [W, H] = sizeFor(SNAP.videoWidth);
-    if (!compose(W, H)) { toastMsg("Sorry, the video could not start"); return; }
+    compMs = 0;
+    if (!compose(W, H, "video")) { if (!roomNeedsFallback()) toastMsg("Sorry, the video could not start"); return; }
     const stream = cap.captureStream(SNAP.fps);
     const chunks = [];
     try { rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 }); }
-    catch (e) { rec = null; toastMsg("Sorry, the video could not start"); return; }
+    catch (e) {
+      rec = null; hooks.log && hooks.log(`video recorder failed · ${type} · ${e.name}: ${e.message}`);
+      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else toastMsg("Sorry, the video could not start");
+      return;
+    }
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const size = [W, H];
     rec.onstop = async () => {
@@ -145,14 +178,15 @@ export function createSnap(hooks) {
       if (blob.type === "video/webm") blob = await fixWebmDuration(blob, ms);
       stream.getTracks().forEach((t) => t.stop());
       const fps = Math.round(recFrames / (ms / 1000) * 10) / 10;
-      hooks.log && hooks.log(`video: ${(ms / 1000).toFixed(1)} s, ${fps} fps`);
+      hooks.log && hooks.log(`video: ${(ms / 1000).toFixed(1)} s · ${fps} fps · ${Math.round(compMs)} ms per frame · ${recType}`);
       if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push({ video: true, ms, fps, type: blob.type, size: blob.size, W: size[0], H: size[1] });
       showPreview(blob, "video");
     };
     recByTimer = byTimer; recStart = performance.now(); lastComp = 0; recFrames = 1;
     rec.start(250);
     $("btn-shutter").classList.add("recording");
-    hooks.log && hooks.log(`recording ${type} ${W}×${H}`);
+    recType = type;
+    hooks.log && hooks.log(`recording ${type} ${W}×${H} · ${pathOf(w)}`);
     updateUI();
   }
   function stopRecording() {
@@ -263,8 +297,8 @@ export function createSnap(hooks) {
       open = true; sessionLost = false; frameKey = "";
       document.body.classList.add("snapping");
       hooks.onOpen && hooks.onOpen();
-      drawScreenFrame();
       show("snap-ui"); show("snap-bar");
+      drawScreenFrame();
       updateUI();
     },
     close() {
@@ -286,13 +320,20 @@ export function createSnap(hooks) {
       if (photoPending) {
         const done = photoPending; photoPending = null;
         const [W, H] = sizeFor(SNAP.photoWidth);
-        if (!compose(W, H)) { done(null); return; }
+        if (!compose(W, H, "photo")) { done(null); return; }
+        hooks.log && hooks.log(`photo ${W}×${H} · ${pathOf(hooks.getWorld())} · ${Math.round(compMs)} ms`);
         cap.toBlob((b) => { if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push({ photo: true, W, H, size: b && b.size }); done(b); }, "image/jpeg", 0.92);
         return;
       }
       if (rec) {
         const now = performance.now(), el = (now - recStart) / 1000;
-        if (now - lastComp >= 1000 / SNAP.fps - 4) { lastComp = now; if (compose(cap.width, cap.height)) recFrames++; }
+        // slow phone: copy frames less often (down to about 12 fps) so the AR view stays smooth
+        const gap = Math.min(1000 / 12, Math.max(1000 / SNAP.fps, compMs * 1.6));
+        if (now - lastComp >= gap - 4) {
+          lastComp = now;
+          if (compose(cap.width, cap.height, "video frame")) recFrames++;
+          else { stopRecording(); return; }
+        }
         ring.style.strokeDashoffset = RING * (1 - Math.min(1, el / SNAP.maxVideo));
         if (el >= SNAP.maxVideo) stopRecording();
       }

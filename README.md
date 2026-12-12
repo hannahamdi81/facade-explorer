@@ -29,6 +29,7 @@ facade-explorer/
 ├── js/sound.js         ← D: sound effects + the mute button (remembered)
 ├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
 ├── js/snap-frame.js    ← D: draws the A+ photo frame (caption: element name, museum, date)
+├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
 ├── assets/
 │   ├── images/         ← card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
@@ -60,7 +61,7 @@ facade-explorer/
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
 - `?style`: style preview page (the 2 style options to choose from)
 - `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video fps) for testing on a real phone
-- `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer) · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
+- `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
 ## Card design tips (for MindAR scanning)
 A6 or bigger at 300 dpi · lots of small details and sharp edges · high contrast · asymmetric (no mirror symmetry or repeating patterns) · matte paper · keep it flat and well lit.

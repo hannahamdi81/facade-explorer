@@ -113,6 +113,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   return {
     mode: "gyro",
     camera,
+    renderer,
     scene,
     setElementMode(on) { elementMode = on; },
     hasSensors: () => !!latest,

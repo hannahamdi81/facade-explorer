@@ -2,6 +2,9 @@
 // Part 1 (gyro, ?skip): Snap mode hides the UI and dots; photo = cream frame edges + camera picture + model, no dots;
 //   timer → photo ~3 s later; hold → video (MP4 here), auto-stop at 15 s, plays back; Save = download; Share = File;
 //   Animate toggle inside Snap (element view), name tags hidden, labels hidden.
+// Part 0: the offscreen copy path gives the same picture as the screen (way up + colours).
+// Part 3 (?fakeroom=cam): room AR with camera-access through the offscreen copy path: photo + short video, frame below the status bar.
+// Part 4 (?fakeroom=fail): every capture throws → fallback panel at once, error in the ?debug log, Switch works.
 // Part 2 (?fakeroom = pretend room AR without camera-access): fallback panel, Switch → camera mode (same pose) → photo
 //   → Back to room; AR session ends while Snap is open → no intro restart, "Back to AR" shown → back in room AR.
 // Usage: S=<folder with card.y4m, screenshots go there too> node tools/test-snap.js "Pixel 7" pixel [skipvideo]
@@ -51,6 +54,26 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
   {
     const p = await page('http://localhost:8080/?debug&skip');
     const r = {};
+    // the room-AR copy path (offscreen render target + readPixels) must give the SAME picture as the screen:
+    // same way up, same colours (sRGB). Compared right after a frame, 3D only.
+    r.offscreen = await p.evaluate(() => new Promise((res) => {
+      window.FE_AFTER = (w) => {
+        const src = w.renderer.domElement, W = Math.round(src.width / 2 / 2) * 2, H = Math.round(src.height / 2 / 2) * 2;
+        const a = document.createElement('canvas'); a.width = W; a.height = H; const ga = a.getContext('2d');
+        const b = document.createElement('canvas'); b.width = W; b.height = H; const gb = b.getContext('2d');
+        ga.fillStyle = '#000'; ga.fillRect(0, 0, W, H); ga.drawImage(src, 0, 0, W, H);          // what the screen shows
+        let err = null;
+        try { FE.createOffscreen(w.renderer).capture(gb, W, H, { scene: w.scene, camera: w.camera }); } catch (e) { err = e.message; }
+        const da = ga.getImageData(0, 0, W, H).data, db = gb.getImageData(0, 0, W, H).data;
+        let d = 0, n = 0, dFlip = 0;
+        for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
+          const i = (y * W + x) * 4, j = ((H - 1 - y) * W + x) * 4;
+          d += Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+          dFlip += Math.abs(da[i] - db[j]) + Math.abs(da[i + 1] - db[j + 1]) + Math.abs(da[i + 2] - db[j + 2]); n++;
+        }
+        res({ err, meanDiff: +(d / n / 3).toFixed(2), meanDiffIfFlipped: +(dFlip / n / 3).toFixed(2) });
+      };
+    }));
     r.snapBtn = await visible(p, '#btn-snap');
     await tap(p, '#btn-snap');
     await p.waitForFunction(() => FE.snap.isOpen, null, { timeout: 10000 });
@@ -118,7 +141,7 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     r.el.keptExploded = await p.evaluate(() => FE.view.animState === 'exploded');
     r.el.mainAnimBtn = await p.textContent('#btn-animate');
     await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 });
-    r.ok = r.snapBtn && Object.values(r.hidden).every(Boolean) && r.photo.edgesCream && r.photo.midRange > 40 && r.photo.dotDiff > 15 && r.photo.shareShown &&
+    r.ok = !r.offscreen.err && r.offscreen.meanDiff < 4 && r.offscreen.meanDiffIfFlipped > r.offscreen.meanDiff * 3 && r.snapBtn && Object.values(r.hidden).every(Boolean) && r.photo.edgesCream && r.photo.midRange > 40 && r.photo.dotDiff > 15 && r.photo.shareShown &&
       /^muzium-tekstil-the-facade-\d{4}-\d\d-\d\d\.jpg$/.test(r.save) && r.share && r.share.type === 'image/jpeg' &&
       r.countVisible && r.timerDelayS >= 2.8 && r.timerDelayS < 6 &&
       (SKIP_VIDEO || (r.recordingWhileHeld && r.video.type === 'video/mp4' && r.video.ms > 14500 && r.video.ms < 16500 && r.video.meta.dur > 1)) &&
@@ -172,8 +195,64 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     R.fakeroom = r;
     await p.close();
   }
+
+  /* ---------------- Part 3: pretend room AR WITH camera-access (offscreen copy path) ---------------- */
+  {
+    const p = await page('http://localhost:8080/?debug&skip&fakeroom=cam');
+    const r = {};
+    await tap(p, '#btn-snap'); await p.waitForFunction(() => FE.snap.isOpen, null, { timeout: 10000 }); await p.waitForTimeout(500);
+    r.noFallback = !(await visible(p, '#snap-room')); r.shutter = await visible(p, '#btn-shutter');
+    r.frameBelowStatusBar = await p.evaluate(() => document.getElementById('snap-frame').getBoundingClientRect().top >= 30);
+    await tap(p, '#btn-shutter'); await lastPhoto(p);
+    const a = await analyse(p, []); r.photoCream = a.edgesCream; r.photoMid = a.midRange;
+    r.logPath = await p.evaluate(() => document.getElementById('debug-log').textContent.includes('room offscreen (camera-access yes)'));
+    await p.screenshot({ path: `${pre}-snap-7-room-cam-photo.png` });
+    await p.click('#btn-snap-retake');
+    // a short video (3 s): records through the same copy path
+    const bb = await p.locator('#btn-shutter').boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(3500); await p.mouse.up();
+    await p.waitForFunction(() => FE.snap.state().preview === 'video', null, { timeout: 30000 });
+    const v = await p.evaluate(() => FE_SNAP_LOG.find((x) => x.video));
+    r.video = { ms: Math.round(v.ms), fps: v.fps, type: v.type, sizeKB: Math.round(v.size / 1024) };
+    r.fpsLogged = await p.evaluate(() => /video: .* fps .* ms per frame/.test(document.getElementById('debug-log').textContent));
+    await p.click('#btn-snap-retake'); await p.click('#btn-snap-close');
+    r.ok = r.noFallback && r.shutter && r.frameBelowStatusBar && r.photoCream && r.photoMid > 40 && r.logPath && r.video.ms > 2500 && r.video.sizeKB > 5 && r.fpsLogged;
+    R.roomCam = r;
+    await p.close();
+  }
+
+  /* ---------------- Part 4: room AR, capture throws → the fallback panel right away (no "Sorry") ---------------- */
+  {
+    const p = await page('http://localhost:8080/?debug&skip&fakeroom=fail');
+    const r = {};
+    await tap(p, '#btn-snap'); await p.waitForFunction(() => FE.snap.isOpen, null, { timeout: 10000 }); await p.waitForTimeout(500);
+    r.shutterFirst = await visible(p, '#btn-shutter');
+    await tap(p, '#btn-shutter'); await p.waitForTimeout(1500);
+    r.fallbackAfterPhoto = await visible(p, '#snap-room');
+    r.text = await p.textContent('#snap-room-text');
+    r.orTip = await visible(p, '.snap-room-or');
+    r.noSorry = !(await visible(p, '#snap-msg'));
+    r.errorLogged = await p.evaluate(() => document.getElementById('debug-log').textContent.includes('photo failed') && document.getElementById('debug-log').textContent.includes('forced test error'));
+    r.shutterHidden = !(await visible(p, '#btn-shutter'));
+    await p.screenshot({ path: `${pre}-snap-8-room-fail.png` });
+    await p.click('#btn-snap-switch');
+    await p.waitForFunction(() => FE.world && FE.world.mode === 'gyro', null, { timeout: 60000 }); await p.waitForTimeout(1000);
+    await tap(p, '#btn-shutter'); await lastPhoto(p);
+    r.photoAfterSwitch = true;
+    await p.click('#btn-snap-retake');
+    await p.click('#btn-back-room'); await p.waitForFunction(() => FE.world && FE.world.mode === 'room', null, { timeout: 60000 }); await p.waitForTimeout(800);
+    // video in a fresh room world: the shutter is back; holding it fails → fallback again
+    r.shutterInNewRoom = await visible(p, '#btn-shutter');
+    const bb = await p.locator('#btn-shutter').boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(500);
+    r.fallbackAfterVideo = await visible(p, '#snap-room'); r.noSorryVideo = !(await visible(p, '#snap-msg'));
+    r.ok = r.shutterFirst && r.fallbackAfterPhoto && /could not be made/.test(r.text) && r.orTip && r.noSorry && r.errorLogged && r.shutterHidden &&
+      r.photoAfterSwitch && r.shutterInNewRoom && r.fallbackAfterVideo && r.noSorryVideo;
+    R.roomFail = r;
+    await p.close();
+  }
   R.errors = errs;
-  R.allOK = R.gyro.ok && R.fakeroom.ok && !errs.length;
+  R.allOK = R.gyro.ok && R.fakeroom.ok && R.roomCam.ok && R.roomFail.ok && !errs.length;
   console.log(JSON.stringify(R, null, 1));
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

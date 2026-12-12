@@ -14,12 +14,15 @@ import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
 import { sound } from "./sound.js";
 import { createSnap } from "./snap.js";
+import { createOffscreen } from "./offscreen-capture.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, yes = true) => ($(id).hidden = !yes);
 const params = new URLSearchParams(location.search);
 const EDIT = params.has("edit"), DEBUG = params.has("debug");
-const FAKE_ROOM = DEBUG && params.has("fakeroom");   // tests: pretend to be room AR (without camera-access) on a desktop browser
+// tests: pretend to be room AR on a desktop browser. ?fakeroom = no camera-access · =cam = camera-access (offscreen capture
+// path, the camera video as the "camera image") · =fail = camera-access, but every capture throws
+const FAKE_ROOM = DEBUG && params.has("fakeroom") ? (params.get("fakeroom") || "none") : null;
 
 /* progress: which elements the visitor has explored */
 const explored = new Set();
@@ -47,7 +50,7 @@ function toast(msg, ms = 2600) {
 const logLines = [];
 function log(msg) {
   if (!DEBUG) return;
-  logLines.push(`${new Date().toLocaleTimeString()}  ${msg}`); while (logLines.length > 7) logLines.shift();
+  logLines.push(`${new Date().toLocaleTimeString()}  ${msg}`); while (logLines.length > 10) logLines.shift();
   $("debug-log").textContent = logLines.join("\n"); show("debug-log");
 }
 
@@ -82,6 +85,7 @@ const onAfterFrame = (t) => {
   const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
   if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
   snap.afterFrame();                                  // SNAP: photos / video frames are made right after drawing
+  if (DEBUG && window.FE_AFTER) { const f = window.FE_AFTER; window.FE_AFTER = null; f(world); }   // tests: run code right after a frame
 };
 
 /* ===================== A. CARD INTRO ===================== */
@@ -445,8 +449,18 @@ async function fakeRoom(opts) {
     onFrame: opts.onFrame, onAfterFrame: opts.onAfterFrame, place: opts.place, t0: opts.t0 || 0 });
   let ended = opts.onEnded;
   opts.onFloorFound && opts.onFloorFound();
+  const cam = FAKE_ROOM === "cam" || FAKE_ROOM === "fail";
+  const off = createOffscreen(ctrl.renderer);
+  const vid = opts.container.querySelector("video");
+  const vt = vid ? new THREE.VideoTexture(vid) : null;
+  opts.log && opts.log(`camera-access: ${cam ? "yes" : "no"} (fake)`);
   return { ...ctrl, mode: "room", scene3d: s3, fake: true,
-    cameraAccess: () => false, hasCameraPicture: () => false, capture: () => false,
+    cameraAccess: () => cam, hasCameraPicture: () => cam,
+    capture(g, W, H) {
+      if (!cam) throw new Error("no camera-access");
+      if (FAKE_ROOM === "fail") throw new Error("forced test error");
+      return off.capture(g, W, H, { scene: ctrl.scene, camera: ctrl.camera, bgTexture: vt });
+    },
     setMoveMode() {}, placeAtRing: () => true, floorFound: () => true,
     stop() { ended = null; ctrl.stop(); },
     simulateEnd() { const cb = ended; ended = null; ctrl.stop(); cb && cb(); } };
@@ -468,7 +482,7 @@ $("btn-arcore-retry").addEventListener("click", async () => {
 $("btn-retry").addEventListener("click", () => { if (intro) intro.stop(); runIntro(); });
 
 /* testing helpers (only with ?debug in the address) */
-if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap,
+if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, createOffscreen,
   focusArch(i) { if (elementView) { elementView.focus(i); updateElementUI(); } } };
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */

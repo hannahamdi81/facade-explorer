@@ -51,6 +51,17 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Snap fix: photo + video in room AR (your Oppo test)
+- **Your test:** camera-access said **yes**, but tap → "photo could not be made", hold → "video could not start", and no fallback.
+- **Why (simple words):** in room AR the picture goes straight to the AR screen, so the old code (drawing once more on the page canvas and copying it) got nothing back. Now, **inside each AR frame**, the camera picture + the 3D are drawn into a hidden picture, the pixels are read back and copied into the photo/video canvas (that's the only moment the camera picture exists). While building it the test also found a second bug: the smooth-edges (anti-aliasing) setting made the copy fail. Fixed too.
+- **If it still fails for any reason:** no more "Sorry". The panel appears at once: "Switch to camera mode for the photo" + "Or use your phone's screenshot / screen recorder". Without camera-access you get the same panel (no photo on a plain background).
+- **Video:** about 720 px wide; on a slow phone it copies fewer frames by itself (down to about 12 fps) so AR stays smooth.
+- **`?debug` log:** the path used (room offscreen / camera mode), camera-access yes/no, the real error name + message, recorder type, fps and time per frame. In Snap mode the log sits at the top now.
+- **Small UI fix:** in room AR the screen frame (top stripe, half-suns) and the ✕ start below the phone's status bar.
+- **Files:** new `js/offscreen-capture.js`; changed `js/world-room.js`, `js/snap.js`, `js/main.js`, `js/world-gyro.js`, `index.html`, `css/style.css`, `tools/test-snap.js`.
+- **Tested:** emulated Pixel 7 + iPhone SE: the new copy path gives the same picture as the screen (same way up, same colours); pretend room AR **with** camera-access → photo + video work through the new path, no fallback, frame below the status bar; pretend room AR **without** camera-access → panel + Switch + Back to room AR; **forced capture error** → panel at once, no "Sorry", error in the log, Switch works, video failure → panel too. Snap in camera mode (photo, timer, 15 s video, Save, Share, Animate) still passes. Labels 32 / 32 on 3 phones, element + explore (all variants) pass. No errors.
+- **Not testable here:** the real camera image on your Oppo (does it now appear in the photo, the right way up?), the real fps.
+
 ### 2026-12-12 – Phase D2: Snap photo + video
 - **Built:** a round **camera button** (bottom right) in Explore and in the element view → **Snap mode**: the A+ Sunburst frame (cream border, striped top band, half-suns, sparkles, caption with the element name in its colour, "Muzium Tekstil Negara", the date). All other UI, the dots, dot names, labels and arch name tags hide; the songket arch frame stays. Gestures still work, so you can pose the model.
 - **Shutter:** tap = photo (1080 px wide JPEG); press and hold = silent video (720 px wide, 30 fps, MP4 if the phone can, else WebM with its length added), up to 15 s with a filling ring; let go to stop. **3 s timer** (tap → 3-2-1 → photo; hold → 3-2-1 → video, tap to stop). **Animate / Assemble** toggle inside Snap (your addition): the animate state is kept when you open or close Snap.
@@ -211,7 +222,7 @@
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- Snap in room AR is untested on a real phone: camera-access, video speed (it may record below 30 fps), softer picture, share sheet ending AR. **Snap.** Fix: you test on your Oppo with `?debug` (shows "camera-access: yes/no" + fps).
+- Snap in room AR: fixed after your test, but not yet re-tested on a real phone (camera picture in the photo, way up, video fps, share sheet ending AR). **Snap.** Fix: you retest on your Oppo with `?debug`; if the camera picture is upside down, add `&camflip` to the link and tell me.
 - After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR places it in front of you again (floor found again). **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - At real size the model stays where it was (about 2 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).

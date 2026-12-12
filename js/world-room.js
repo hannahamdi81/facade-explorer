@@ -4,6 +4,7 @@
    Buttons float on top using WebXR "DOM overlay".
    ========================================================= */
 import * as THREE from "three";
+import { createOffscreen } from "./offscreen-capture.js";
 
 export const PLAY_STORE_AR = "https://play.google.com/store/apps/details?id=com.google.ar.core";
 
@@ -82,18 +83,11 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
 
   let estFloor = null, frames = 0;
   // ----- SNAP: the camera picture (WebXR raw camera access) -----
-  let camAccess = null, glBinding = null, curFrame = null;          // camAccess: null = not known yet
+  let camAccess = null, glBinding = null, curFrame = null, inFrame = false;          // camAccess: null = not known yet
   const gl = renderer.getContext();
   const FLIP = new URLSearchParams(location.search).has("camflip");  // ?camflip: if the camera picture comes out upside down
   const camTex = new THREE.Texture();                                 // version stays 0, so three.js binds the texture we hand it
-  const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { map: { value: camTex } }, depthTest: false, depthWrite: false,
-    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: "uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }",
-  }));
-  if (FLIP) bgQuad.scale.y = -1;
-  bgScene.add(bgQuad);
+  const offscreen = createOffscreen(renderer);
   const capCam = new THREE.PerspectiveCamera();
   capCam.matrixAutoUpdate = false; capCam.matrixWorldAutoUpdate = false;
   let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
@@ -186,7 +180,9 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     scene3d.update(time, camera);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
-    onAfterFrame && onAfterFrame(time);   // after drawing: the camera now has this frame's pose
+    inFrame = true;
+    try { onAfterFrame && onAfterFrame(time); }    // after drawing: the camera now has this frame's pose (Snap captures here)
+    finally { inFrame = false; }
   });
 
   return {
@@ -207,45 +203,28 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     /* SNAP: call right after a frame is drawn (onAfterFrame). Draws the camera picture + the 3D scene once more,
        into the page canvas (not the AR screen), then copies it into the 2D canvas g (W × H). false = not possible. */
     capture(g, W, H) {
-      if (!camAccess || !curFrame) return false;
-      const prevRT = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
-      try {
-        const pose = curFrame.getViewerPose(renderer.xr.getReferenceSpace());
-        const view = pose && pose.views[0];
-        if (!view || !view.camera) return false;
-        if (!glBinding) glBinding = new XRWebGLBinding(session, gl);
-        const glTex = glBinding.getCameraImage(view.camera);
-        if (!glTex) return false;
-        renderer.properties.get(camTex).__webglTexture = glTex;
-        capCam.projectionMatrix.fromArray(view.projectionMatrix); capCam.projectionMatrixInverse.copy(capCam.projectionMatrix).invert();
-        capCam.matrixWorld.fromArray(view.transform.matrix); capCam.matrixWorldInverse.copy(capCam.matrixWorld).invert();
-        const cv = renderer.domElement;
-        renderer.xr.enabled = false;
-        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-        renderer.setRenderTarget(null);
-        renderer.setViewport(0, 0, W, H);
-        renderer.autoClear = false;
-        renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true);
-        const ringOn = reticle.visible; reticle.visible = false;
-        renderer.render(bgScene, bgCam);
-        renderer.clearDepth();
-        renderer.render(scene, capCam);
-        reticle.visible = ringOn;
-        g.drawImage(cv, 0, 0, W, H);
-        return true;
-      } catch (e) {
-        log(`capture failed: ${e.message}`); camAccess = false;
-        return false;
-      } finally {
-        renderer.autoClear = prevAuto; renderer.setClearColor(0x000000, 0);
-        renderer.xr.enabled = true; renderer.setRenderTarget(prevRT);
-      }
+      // must run INSIDE the AR frame (onAfterFrame): the camera image is only valid during that frame
+      if (!camAccess) throw new Error("no camera-access");
+      if (!curFrame || !inFrame) throw new Error("not inside an AR frame");
+      const pose = curFrame.getViewerPose(renderer.xr.getReferenceSpace());
+      const view = pose && pose.views[0];
+      if (!view) throw new Error("no viewer pose this frame");
+      if (!view.camera) throw new Error("no camera image this frame");
+      if (!glBinding) glBinding = new XRWebGLBinding(session, gl);
+      const glTex = glBinding.getCameraImage(view.camera);
+      if (!glTex) throw new Error("getCameraImage gave nothing");
+      renderer.properties.get(camTex).__webglTexture = glTex;
+      capCam.projectionMatrix.fromArray(view.projectionMatrix); capCam.projectionMatrixInverse.copy(capCam.projectionMatrix).invert();
+      capCam.matrixWorld.fromArray(view.transform.matrix); capCam.matrixWorldInverse.copy(capCam.matrixWorld).invert();
+      offscreen.capture(g, W, H, { scene, camera: capCam, bgTexture: camTex, flipBg: FLIP, hide: [reticle] });
+      return true;
     },
     stop() {
       overlayRoot.removeEventListener("beforexrselect", blockSelect);
       onEnded = null;
       renderer.setAnimationLoop(null);
       session.end().catch(() => {});
+      offscreen.dispose();
       renderer.dispose();
       container.innerHTML = "";
     },
