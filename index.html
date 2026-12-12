@@ -111,6 +111,46 @@
       </div>
     </div>
 
+    <!-- SNAP button (explore + element view) -->
+    <button id="btn-snap" class="icon-btn btn-snap" aria-label="Snap a photo or video" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>
+    </button>
+
+    <!-- ===== D. SNAP MODE: the frame + shutter (everything else hidden) ===== -->
+    <div id="snap-ui" class="snap-ui" hidden>
+      <canvas id="snap-frame" class="snap-frame"></canvas>
+      <button id="btn-snap-close" class="icon-btn snap-close" aria-label="Close Snap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button id="btn-back-room" class="ar-btn ar-btn-small snap-back-room" hidden>Back to room AR</button>
+      <p id="snap-hint" class="pill snap-hint">Tap for a photo · Hold for a video</p>
+      <div id="snap-count" class="snap-count" hidden>3</div>
+      <p id="snap-msg" class="pill toast snap-msg" hidden></p>
+      <div id="snap-bar" class="snap-bar">
+        <button id="btn-snap-timer" class="icon-btn snap-side" aria-label="3 second timer"><span>3s</span></button>
+        <button id="btn-shutter" class="shutter" aria-label="Shutter: tap for a photo, hold for a video">
+          <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="track" cx="40" cy="40" r="34"/><circle id="shutter-ring" class="ring" cx="40" cy="40" r="34"/></svg>
+          <span class="dot"></span>
+        </button>
+        <button id="btn-snap-animate" class="icon-btn snap-side" aria-label="Animate or assemble the model" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13.2 10.8 22 12Q13.2 13.2 12 22Q10.8 13.2 2 12Q10.8 10.8 12 2Z"/></svg>
+        </button>
+      </div>
+      <div id="snap-room" class="panel panel-small snap-room" hidden>
+        <p><b>Photo tip:</b> in room AR your phone can't add the camera picture to a photo. Use your phone's screenshot / screen recorder, or switch to camera mode for the photo.</p>
+        <button id="btn-snap-switch" class="ar-btn ar-btn-small ar-btn-primary-flat">Switch to camera mode for the photo</button>
+      </div>
+    </div>
+    <div id="snap-flash" class="snap-flash" hidden></div>
+    <div id="snap-preview" class="panel snap-preview" hidden>
+      <div id="snap-media" class="snap-media"></div>
+      <div class="row">
+        <button id="btn-snap-save" class="ar-btn ar-btn-small ar-btn-primary-flat">Save</button>
+        <button id="btn-snap-share" class="ar-btn ar-btn-small">Share</button>
+        <button id="btn-snap-retake" class="ar-btn ar-btn-small">Retake</button>
+      </div>
+    </div>
+
     <div id="toast" class="pill toast" hidden></div>
     <p id="edit-readout" class="pill edit-readout" hidden>Edit mode: tap the facade</p>
     <pre id="debug-log" class="debug-log" hidden></pre>

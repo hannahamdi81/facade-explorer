@@ -13,11 +13,13 @@ import { openElementView, LIFT } from "./element-view.js";
 import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
 import { sound } from "./sound.js";
+import { createSnap } from "./snap.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, yes = true) => ($(id).hidden = !yes);
 const params = new URLSearchParams(location.search);
 const EDIT = params.has("edit"), DEBUG = params.has("debug");
+const FAKE_ROOM = DEBUG && params.has("fakeroom");   // tests: pretend to be room AR (without camera-access) on a desktop browser
 
 /* progress: which elements the visitor has explored */
 const explored = new Set();
@@ -75,16 +77,19 @@ const onFrame = (t) => {
 };
 /* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
 let lastLabelT = 0;
-const LABEL_AVOID = () => [$("scale-chip"), $("btn-mute"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
+const LABEL_AVOID = () => [$("scale-chip"), $("btn-mute"), $("btn-snap"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
 const onAfterFrame = (t) => {
   const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
   if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
+  snap.afterFrame();                                  // SNAP: photos / video frames are made right after drawing
 };
 
 /* ===================== A. CARD INTRO ===================== */
 async function runIntro() {
-  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout", "btn-mute"]
+  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
     .forEach((id) => show(id, false));
+  if (snap.isOpen) snap.close();
+  document.body.classList.remove("snapping");
   if (elementView) elementView.destroy();
   elementView = null; currentEl = null; busy = false;
   $("loading-text").textContent = "Starting camera…";
@@ -140,7 +145,7 @@ function enterExploreUI(mode) {
   show("loading", false);
   showExploreBar();
   updateProgress();
-  show("btn-mute");
+  show("btn-mute"); show("btn-snap");
   if (mode === "gyro" && isIOS) toast("Tip: hold your phone steady and turn around slowly", 3500);
 }
 
@@ -153,17 +158,24 @@ async function startGyroMode(motionPromise, showArcoreCard = false) {
   if (showArcoreCard && isAndroid) show("arcore-card");
 }
 
+/* room AR ended by itself (phone's Back button, or the share sheet). While Snap is open, keep the
+   photo and offer "Back to AR" instead of restarting the intro. */
+function onRoomEnded() {
+  world = null;
+  if (snap.keepAlive) { log("AR session ended (snap open)"); snap.sessionLost(); }
+  else runIntro();
+}
 async function startRoomMode() {
   // Note: AR must be requested immediately inside the tap, before any waiting.
   show("floor-hint");
-  const ctrl = await startRoom({
+  const ctrl = await roomStarter({
     container: $("ar-container"), overlayRoot: $("ui"),
     scenePromise: createExploreScene(explored),
     onFloorFound: () => show("floor-hint", false),
     onMoveDone: () => showExploreBar(),
     onMoveFail: () => toast("Point at the floor until you see the yellow ring"),
     onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
-    onEnded: () => { world = null; runIntro(); },      // visitor pressed the phone's Back button
+    onEnded: onRoomEnded,
     onFrame, onAfterFrame, log,
   });
   world = ctrl;
@@ -316,6 +328,131 @@ attachGestures($("gesture-layer"), {
   },
 });
 
+/* ===================== D2. SNAP ===================== */
+/* Pose of an object relative to the phone, turning only around the vertical axis
+   (used to keep the facade / model in the same place when switching between room AR and camera mode). */
+const _e = new THREE.Euler(0, 0, 0, "YXZ");
+function camYaw(cam) { _e.setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())); return _e.y; }
+function relPose(cam, obj) {
+  const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), yaw = camYaw(cam);
+  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
+  return { p: obj.position.clone().sub(cp).applyQuaternion(qy), q: qy.multiply(obj.quaternion.clone()) };
+}
+function applyPose(cam, obj, rel) {
+  cam.updateMatrixWorld();
+  const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), camYaw(cam));
+  obj.position.copy(rel.p).applyQuaternion(qy).add(cp);
+  obj.quaternion.copy(qy).multiply(rel.q);
+  obj.updateMatrixWorld(true);
+}
+let savedPoses = null;
+function savePoses() {
+  if (!world) return savedPoses;
+  world.camera.updateMatrixWorld();
+  savedPoses = { facade: relPose(world.camera, world.scene3d.group), view: elementView ? relPose(world.camera, elementView.root) : null, t: world.time() };
+  return savedPoses;
+}
+const placeFrom = (poses) => (cam) => {
+  applyPose(cam, scene3dRef.group, poses.facade);
+  if (poses.view && elementView) applyPose(cam, elementView.root, poses.view);
+};
+let scene3dRef = null;           // the explore scene survives switching worlds
+/* put the element view (if open) into the new world's scene */
+function adoptWorld() {
+  if (elementView) { world.scene.add(elementView.root); world.setElementMode(true); }
+  else showExploreBar();
+  if (!snap.isOpen) show("btn-snap");
+}
+/* (b) room AR has no camera picture: switch to camera mode (like iPhone) for the photo */
+async function switchRoomToCamera() {
+  if (!world || world.mode !== "room") return;
+  const w = world, poses = savePoses();
+  scene3dRef = w.scene3d;
+  world = null; w.stop(); $("ar-container").innerHTML = "";
+  log("snap: switch to camera mode");
+  const ctrl = await startGyro({ container: $("ar-container"), scene3d: scene3dRef, motionAllowed: true,
+    onTap: onTapDot, onEditTap, onFrame, onAfterFrame, place: placeFrom(poses), t0: poses.t });
+  world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
+  adoptWorld();
+}
+/* back to room AR, with everything in the same place relative to the phone. Must run inside a tap. */
+async function backToRoom() {
+  const from = world, poses = from ? savePoses() : savedPoses;
+  if (!poses) { runIntro(); return; }
+  if (from) scene3dRef = from.scene3d;
+  log("snap: back to room AR");
+  let p;
+  try {
+    p = roomStarter({                                    // requested first, still inside the tap
+      container: $("ar-container"), overlayRoot: $("ui"),
+      scenePromise: Promise.resolve(scene3dRef),
+      onFloorFound: () => show("floor-hint", false),
+      onMoveDone: () => showExploreBar(),
+      onMoveFail: () => toast("Point at the floor until you see the yellow ring"),
+      onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
+      onEnded: onRoomEnded, onFrame, onAfterFrame, log,
+      place: placeFrom(poses), t0: poses.t,
+    });
+  } catch (err) { p = Promise.reject(err); }
+  if (from) { world = null; from.stop(); }
+  $("ar-container").innerHTML = "";
+  try {
+    world = await p;
+    adoptWorld();
+  } catch (err) {                                       // room AR would not open again: stay in camera mode
+    console.warn("Room AR did not reopen", err);
+    $("ar-container").innerHTML = "";
+    const ctrl = await startGyro({ container: $("ar-container"), scene3d: scene3dRef, motionAllowed: true,
+      onTap: onTapDot, onEditTap, onFrame, onAfterFrame, place: placeFrom(poses), t0: poses.t });
+    world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
+    adoptWorld();
+    toast("Room AR could not reopen: staying in camera mode");
+  }
+}
+const snap = createSnap({
+  getWorld: () => world,
+  getContext: () => {
+    if (elementView && currentEl) {
+      const f = elementView.isArches ? elementView.focusedName : null;
+      return { title: f || currentEl.name, color: currentEl.color, view: elementView };
+    }
+    return { title: "The Facade", color: "#FF6F3C", view: null };
+  },
+  onOpen: () => { if (world) { scene3dRef = world.scene3d; if (world.mode === "room") savePoses(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
+  onClose: () => {
+    const s3 = world ? world.scene3d : scene3dRef;
+    if (s3) s3.setDotsVisible(true);
+    if (elementView) elementView.setSnapMode(false);
+    if (world) show("btn-snap");
+  },
+  onAnimate: () => updateAnimateButton(),
+  switchToCamera: switchRoomToCamera,
+  backToRoom,
+  beforeShare: () => { if (world && world.mode === "room") { scene3dRef = world.scene3d; savePoses(); } },
+  log,
+});
+$("btn-snap").addEventListener("click", () => {
+  if (!world || busy) return;
+  if (world.mode === "room" && world.cameraAccess) log(`camera-access: ${world.cameraAccess() === true ? "yes" : "no"}`);
+  snap.open();
+});
+
+/* ?debug&fakeroom: a pretend room AR (camera mode underneath, no camera-access) to test the Snap fallbacks */
+async function fakeRoom(opts) {
+  const s3 = await opts.scenePromise;
+  const ctrl = await startGyro({ container: opts.container, scene3d: s3, motionAllowed: true, onTap: opts.onTap,
+    onFrame: opts.onFrame, onAfterFrame: opts.onAfterFrame, place: opts.place, t0: opts.t0 || 0 });
+  let ended = opts.onEnded;
+  opts.onFloorFound && opts.onFloorFound();
+  return { ...ctrl, mode: "room", scene3d: s3, fake: true,
+    cameraAccess: () => false, hasCameraPicture: () => false, capture: () => false,
+    setMoveMode() {}, placeAtRing: () => true, floorFound: () => true,
+    stop() { ended = null; ctrl.stop(); },
+    simulateEnd() { const cb = ended; ended = null; ctrl.stop(); cb && cb(); } };
+}
+const roomStarter = FAKE_ROOM ? fakeRoom : startRoom;
+
 /* "Install Google Play Services for AR" card */
 $("btn-playstore").addEventListener("click", () => window.open(PLAY_STORE_AR, "_blank"));
 $("btn-arcore-close").addEventListener("click", () => show("arcore-card", false));
@@ -331,9 +468,10 @@ $("btn-arcore-retry").addEventListener("click", async () => {
 $("btn-retry").addEventListener("click", () => { if (intro) intro.stop(); runIntro(); });
 
 /* testing helpers (only with ?debug in the address) */
-if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound,
+if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap,
   focusArch(i) { if (elementView) { elementView.focus(i); updateElementUI(); } } };
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */
-if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = "Getting ready…"; startGyroMode(Promise.resolve(true)); }
+if (params.has("skip") && FAKE_ROOM) { $("ar-container").innerHTML = ""; startRoomMode(); }
+else if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = "Getting ready…"; startGyroMode(Promise.resolve(true)); }
 else runIntro();   // the camera opens straight away

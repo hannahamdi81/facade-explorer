@@ -13,13 +13,16 @@ export function startRoom(opts) {
   const { overlayRoot } = opts;
   const sessionPromise = navigator.xr.requestSession("immersive-ar", {
     requiredFeatures: [],
-    optionalFeatures: ["hit-test", "dom-overlay", "local-floor"],
+    // camera-access (Chrome Android): lets SNAP photos/videos include the camera picture. Optional: AR starts without it too.
+    optionalFeatures: ["hit-test", "dom-overlay", "local-floor", "camera-access"],
     domOverlay: { root: overlayRoot },
   });
   return setup(sessionPromise, opts);
 }
 
-async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, onAfterFrame, log = () => {} }) {
+/* place(camera, time) = optional: put the facade (and element view) back where it was relative to the phone
+   (returning from camera mode after a photo) instead of waiting for the floor; t0 = carry the clock on */
+async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, onAfterFrame, log = () => {}, place = null, t0 = 0 }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
   const scene3d = await scenePromise;        // the 3D facade, building in the meantime
 
@@ -77,7 +80,22 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel, .gesture-layer")) e.preventDefault(); };
   overlayRoot.addEventListener("beforexrselect", blockSelect);
 
-  let estFloor = null;
+  let estFloor = null, frames = 0;
+  // ----- SNAP: the camera picture (WebXR raw camera access) -----
+  let camAccess = null, glBinding = null, curFrame = null;          // camAccess: null = not known yet
+  const gl = renderer.getContext();
+  const FLIP = new URLSearchParams(location.search).has("camflip");  // ?camflip: if the camera picture comes out upside down
+  const camTex = new THREE.Texture();                                 // version stays 0, so three.js binds the texture we hand it
+  const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { map: { value: camTex } }, depthTest: false, depthWrite: false,
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: "uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }",
+  }));
+  if (FLIP) bgQuad.scale.y = -1;
+  bgScene.add(bgQuad);
+  const capCam = new THREE.PerspectiveCamera();
+  capCam.matrixAutoUpdate = false; capCam.matrixWorldAutoUpdate = false;
   let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
   const clock = new THREE.Clock();
   // MOVE FIX: remember where the floor was last seen (under the ring, and under the finger),
@@ -116,8 +134,13 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   session.addEventListener("end", () => { renderer.setAnimationLoop(null); onEnded && onEnded(); });
 
   renderer.setAnimationLoop((t, frame) => {
-    const time = clock.getElapsedTime();
+    const time = clock.getElapsedTime() + t0;
     if (startTime === null) startTime = time;
+    curFrame = frame; frames++;
+    if (camAccess === null && frame) {                     // is the camera picture available? (first frame with a pose)
+      const pose = frame.getViewerPose(renderer.xr.getReferenceSpace());
+      if (pose && pose.views.length) { camAccess = !!pose.views[0].camera && typeof XRWebGLBinding !== "undefined"; log(`camera-access: ${camAccess ? "yes" : "no"}`); }
+    }
 
     // look for the floor
     let hit = null;
@@ -141,8 +164,14 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     }
     reticle.visible = !!hit && (moveMode || !placed);
 
+    // back from camera mode: put everything where it was relative to the phone (no need to wait for the floor)
+    if (!placed && place && frames > 2) {
+      estFloor = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld).y - 1.4;
+      place(camera, time); scene3d.group.visible = true; placed = true;
+      onFloorFound && onFloorFound();
+    }
     // first placement: when the floor is found, or after a few seconds anyway
-    if (!placed && (floorY !== null || time - startTime > EXPLORE.floorTimeout)) {
+    if (!placed && !place && (floorY !== null || time - startTime > EXPLORE.floorTimeout)) {
       if (floorY === null) onFloorFound && onFloorFound();
       estFloor = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld).y - 1.4;   // until the real floor is found
       scene3d.placeInFront(camera, time, floorY);
@@ -171,7 +200,47 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     /* the floor height (world metres): the real floor, or an estimate 1.4 m below the phone */
     floorY: () => (floorY !== null ? floorY : estFloor),
     setMoveMode(on) { moveMode = on; },
-    time: () => clock.getElapsedTime(),
+    time: () => clock.getElapsedTime() + t0,
+    /* SNAP: true / false once known (null = not yet) */
+    cameraAccess: () => camAccess,
+    hasCameraPicture: () => camAccess === true,
+    /* SNAP: call right after a frame is drawn (onAfterFrame). Draws the camera picture + the 3D scene once more,
+       into the page canvas (not the AR screen), then copies it into the 2D canvas g (W × H). false = not possible. */
+    capture(g, W, H) {
+      if (!camAccess || !curFrame) return false;
+      const prevRT = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
+      try {
+        const pose = curFrame.getViewerPose(renderer.xr.getReferenceSpace());
+        const view = pose && pose.views[0];
+        if (!view || !view.camera) return false;
+        if (!glBinding) glBinding = new XRWebGLBinding(session, gl);
+        const glTex = glBinding.getCameraImage(view.camera);
+        if (!glTex) return false;
+        renderer.properties.get(camTex).__webglTexture = glTex;
+        capCam.projectionMatrix.fromArray(view.projectionMatrix); capCam.projectionMatrixInverse.copy(capCam.projectionMatrix).invert();
+        capCam.matrixWorld.fromArray(view.transform.matrix); capCam.matrixWorldInverse.copy(capCam.matrixWorld).invert();
+        const cv = renderer.domElement;
+        renderer.xr.enabled = false;
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        renderer.setRenderTarget(null);
+        renderer.setViewport(0, 0, W, H);
+        renderer.autoClear = false;
+        renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true);
+        const ringOn = reticle.visible; reticle.visible = false;
+        renderer.render(bgScene, bgCam);
+        renderer.clearDepth();
+        renderer.render(scene, capCam);
+        reticle.visible = ringOn;
+        g.drawImage(cv, 0, 0, W, H);
+        return true;
+      } catch (e) {
+        log(`capture failed: ${e.message}`); camAccess = false;
+        return false;
+      } finally {
+        renderer.autoClear = prevAuto; renderer.setClearColor(0x000000, 0);
+        renderer.xr.enabled = true; renderer.setRenderTarget(prevRT);
+      }
+    },
     stop() {
       overlayRoot.removeEventListener("beforexrselect", blockSelect);
       onEnded = null;

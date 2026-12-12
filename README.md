@@ -27,6 +27,8 @@ facade-explorer/
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
 ├── js/animate.js       ← D: Animate (poster colours, parts pop apart, spin) + Assemble
 ├── js/sound.js         ← D: sound effects + the mute button (remembered)
+├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
+├── js/snap-frame.js    ← D: draws the A+ photo frame (caption: element name, museum, date)
 ├── assets/
 │   ├── images/         ← card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
@@ -46,6 +48,7 @@ facade-explorer/
 | **Animate sounds** | Replace `assets/sounds/pop.mp3` (parts pop apart) and `click.mp3` (parts click back), or change `SOUNDS` in `js/config.js` |
 | **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
+| **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
 | **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically so labels never overlap; with no room they become numbered markers + a list |
@@ -56,7 +59,8 @@ facade-explorer/
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
 - `?style`: style preview page (the 2 style options to choose from)
-- `?debug`: small on-screen log (taps, floor) for testing on a real phone
+- `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video fps) for testing on a real phone
+- `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer) · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
 ## Card design tips (for MindAR scanning)
 A6 or bigger at 300 dpi · lots of small details and sharp edges · high contrast · asymmetric (no mirror symmetry or repeating patterns) · matte paper · keep it flat and well lit.
@@ -80,3 +84,8 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 ## Animate + free scale (element view, Phase D1)
 - **Animate:** every part gets a flat poster colour (palette), the parts pop apart with a bounce and the model spins slowly. **Assemble** puts them back exactly with the real colours. Labels hide while animated. Sounds: pop + click; the speaker button mutes all sounds (remembered on the phone).
 - **Free scale:** pinch from very small up to **real size** (1 : 1, it snaps there and vibrates on Android). A big model stands on the floor and grows upwards (no spin while standing). The chip under the title shows the scale. Reset = start size.
+
+## Snap: photo + video (Phase D2)
+- The camera button (bottom right) opens **Snap mode**: the A+ frame shows, everything else hides. **Tap** the shutter = photo, **hold** = video (max 15 s, silent, MP4 or WebM), **3s** = timer, the sparkle button = Animate / Assemble. Preview: Save · Share · Retake.
+- The photo contains only the camera picture + the 3D model + the frame (no dots, labels or buttons).
+- Room AR (Android): uses Chrome's "camera-access" if the phone allows it. If not: use the phone's screenshot, or "Switch to camera mode for the photo" → "Back to room AR".

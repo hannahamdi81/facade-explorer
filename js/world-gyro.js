@@ -24,7 +24,15 @@ function orientationToQuaternion(q, alpha, beta, gamma, screenAngle) {
   q.multiply(new THREE.Quaternion().setFromAxisAngle(zee, -THREE.MathUtils.degToRad(screenAngle)));
 }
 
-export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame }) {
+/* draw a video "object-fit: cover" into W × H (the same crop as on the screen) */
+export function drawCover(g, src, sw, sh, W, H) {
+  const k = Math.max(W / sw, H / sh), w = sw * k, h = sh * k;
+  g.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
+}
+
+/* place(camera, time) = optional: where to put the facade (and element view) instead of "in front"
+   (used when switching from room AR for a photo); t0 = carry the clock on from the previous mode */
+export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame, place = null, t0 = 0 }) {
   // 1. camera picture in the background
   const video = document.createElement("video");
   video.setAttribute("playsinline", ""); video.muted = true; video.autoplay = true;
@@ -82,17 +90,19 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
 
   // 5. place the facade in front, then run
   const clock = new THREE.Clock();
+  const now = () => clock.getElapsedTime() + t0;
+  const doPlace = (time) => (place ? place(camera, time) : scene3d.placeInFront(camera, time));
   camera.updateMatrixWorld();
-  scene3d.placeInFront(camera, 0);
+  doPlace(now());
   let placedWithSensors = false;
 
   renderer.setAnimationLoop(() => {
-    const time = clock.getElapsedTime();
+    const time = now();
     if (latest) {
       orientationToQuaternion(target, latest.alpha || 0, latest.beta || 0, latest.gamma || 0, screenAngle());
       camera.quaternion.slerp(target, placedWithSensors ? 0.5 : 1);   // smooth out shaky sensors
       camera.updateMatrixWorld();
-      if (!placedWithSensors) { placedWithSensors = true; scene3d.placeInFront(camera, time); }
+      if (!placedWithSensors) { placedWithSensors = true; doPlace(time); }
     }
     scene3d.update(time, camera);
     onFrame && onFrame(time);
@@ -108,8 +118,16 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     hasSensors: () => !!latest,
     /* a "virtual floor" 1.5 m below the phone (gyro mode can't see the real floor) */
     floorY: () => 0,
-    recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, clock.getElapsedTime()); },
-    time: () => clock.getElapsedTime(),
+    recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, now()); },
+    time: now,
+    /* SNAP: call right after a frame is drawn (onAfterFrame): camera picture + 3D into a 2D canvas of W × H */
+    hasCameraPicture: () => !!(stream && video.videoWidth),
+    capture(g, W, H) {
+      g.fillStyle = "#0D1B2A"; g.fillRect(0, 0, W, H);
+      if (stream && video.videoWidth) drawCover(g, video, video.videoWidth, video.videoHeight, W, H);
+      g.drawImage(renderer.domElement, 0, 0, W, H);       // the 3D canvas has the screen's shape
+      return true;
+    },
     stop() {
       renderer.setAnimationLoop(null);
       window.removeEventListener("deviceorientation", onOrient);

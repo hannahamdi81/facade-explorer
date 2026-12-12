@@ -55,3 +55,12 @@ const SOUNDS = {
   click: "assets/sounds/click.mp3",   // ASSEMBLE: the parts click back together
   volume: 0.8,
 };
+
+/* ---------- 5. SNAP: photo + video (Phase D2) ---------- */
+const SNAP = {
+  maxVideo: 15,      // seconds: the longest video
+  timer: 3,          // seconds: the self-timer countdown
+  photoWidth: 1080,  // photo width in pixels (height follows the screen's shape)
+  videoWidth: 720,   // video width in pixels (about 720p)
+  fps: 30,           // video frames per second
+};

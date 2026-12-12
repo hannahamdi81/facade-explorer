@@ -311,3 +311,58 @@ body.preview { background: var(--navy); touch-action: none; }
 .btn-mute.muted .on { display: none; }
 .btn-mute.muted .off { display: inline; stroke: var(--orange); }
 .btn-mute.muted .spk { fill: var(--cream); }
+
+/* =========================================================
+   PHASE D2: SNAP (A+ Sunburst)
+   ========================================================= */
+/* Snap button: round, orange camera, bottom right above the bar */
+.btn-snap { position: absolute; right: 14px; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 62px); width: 50px; height: 50px; background: var(--orange); }
+.btn-snap svg { width: 26px; height: 26px; stroke: var(--navy); }
+.btn-snap .body { fill: var(--cream); }
+/* Snap mode: everything else hides */
+body.snapping #explore-ui, body.snapping #element-ui, body.snapping #labels-layer, body.snapping #btn-mute, body.snapping #btn-snap,
+body.snapping #toast, body.snapping #arcore-card, body.snapping #move-hint, body.snapping #move-bar, body.snapping #floor-hint,
+body.snapping #edit-readout, body.snapping #scale-chip { display: none !important; }
+.snap-ui { position: absolute; inset: 0; pointer-events: none; }
+.snap-ui button, .snap-ui .panel { pointer-events: auto; }
+.snap-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.snap-close { position: absolute; top: max(16px, calc(env(safe-area-inset-top) + 6px)); right: 16px; }
+.snap-close svg { stroke-width: 2.6; }
+.snap-back-room { position: absolute; top: max(16px, calc(env(safe-area-inset-top) + 6px)); left: 16px; }
+.snap-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(15vh + 112px); width: max-content; margin: 0; padding-left: 24px; }
+.snap-hint::before { content: ""; position: absolute; left: 7px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; background: var(--sparkle1) center/contain no-repeat; }
+.snap-msg { bottom: calc(15vh + 150px); }
+/* the bar sits just above the frame's caption band */
+.snap-bar { position: absolute; left: 0; right: 0; bottom: calc(max(10.5vh, 15vmin) + 18px); display: flex; justify-content: center; align-items: center; gap: 34px; }
+.snap-side { width: 46px; height: 46px; }
+.snap-side span { font: 700 13px/1 var(--mono); color: var(--navy); }
+.snap-side.active { background: var(--yellow); }
+.snap-side svg { fill: var(--orange); stroke: var(--navy); stroke-width: 1.5; }
+.snap-side.active svg { fill: var(--navy); }
+/* shutter: cream ring + orange centre; navy progress ring while recording */
+.shutter { position: relative; width: 80px; height: 80px; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; }
+.shutter svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.shutter .track { fill: var(--cream); stroke: var(--navy); stroke-width: 3; }
+.shutter .ring { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; }
+.shutter .dot { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: var(--orange); border: 2px solid var(--navy); box-shadow: 3px 3px 0 var(--navy); transition: all .15s; }
+.shutter:active .dot { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.shutter.recording .dot { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 6px; background: #d9342b; }
+/* 3-2-1 */
+.snap-count { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 120px; height: 120px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--cream); border: 2px solid var(--navy); box-shadow: 5px 5px 0 var(--navy);
+  font: 700 72px/1 var(--head); color: var(--orange); text-shadow: 2px 2px 0 var(--navy); }
+.snap-count.pop { animation: count-pop .9s ease-out; }
+@keyframes count-pop { 0% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.9); } }
+.snap-flash { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; }
+.snap-flash.go { animation: flash .45s ease-out; }
+@keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+/* room AR fallback card */
+.snap-room { bottom: calc(max(10.5vh, 15vmin) + 24px); }
+.snap-room p { margin-right: 0; }
+.snap-room .ar-btn { width: 100%; white-space: normal; min-height: 50px; line-height: 1.1; }
+/* preview */
+.snap-preview { top: 50%; max-width: 380px; padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100% - 40px); }
+.snap-media { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
+.snap-media img, .snap-media video { max-width: 100%; max-height: calc(100vh - 190px); border: var(--line) solid var(--navy); border-radius: 4px; box-shadow: var(--shadow); background: var(--navy); }
+.snap-preview .row { justify-content: center; }

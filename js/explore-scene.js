@@ -66,6 +66,7 @@ export async function createExploreScene(explored) {
     }
   }
 
+  let dotsHidden = false;
   const api = {
     group, width: W, height: H, depth: D, scale: S,
 
@@ -77,7 +78,7 @@ export async function createExploreScene(explored) {
       fade = fadeFrom + (fadeTo - fadeFrom) * smooth((time - fadeStart) / fadeDur);   // fading out/in
       fac.visible = fade > 0.01;
       setOpacity(fade);
-      dots.update(time, lastCamera, fade);
+      dots.update(time, lastCamera, dotsHidden ? 0 : fade);   // SNAP: no dots in photos
     },
 
     /* restart the pop-up animation (when the facade is (re)placed) */
@@ -97,6 +98,8 @@ export async function createExploreScene(explored) {
       return [p.x, p.y, p.z].map((v) => +v.toFixed(2));
     },
 
+    /* SNAP mode: hide the dots (and their names) so they are not in the photo */
+    setDotsVisible(on) { dotsHidden = !on; if (!on) dots.hideLabel(); },
     showLabel(el, time) { dots.showLabel(el, time); },
     hideLabel() { dots.hideLabel(); },
 

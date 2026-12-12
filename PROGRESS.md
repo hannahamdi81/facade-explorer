@@ -9,9 +9,9 @@
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
-  - **D. ANIMATE + SNAP photo** (20%): **D1 (Animate + free scale) ✅ done**, to confirm on your Oppo · D2 (Snap photo/video) next
+  - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 88% done.**
+- **Overall: about 92% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -47,9 +47,19 @@
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
 - ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. Pop + click sounds; a mute button (remembered).
 - ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). A big model stands on the floor and grows upwards; no spin while it stands on the floor. A chip shows the scale ("1 : 20" … "Real size").
+- ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Phase D2: Snap photo + video
+- **Built:** a round **camera button** (bottom right) in Explore and in the element view → **Snap mode**: the A+ Sunburst frame (cream border, striped top band, half-suns, sparkles, caption with the element name in its colour, "Muzium Tekstil Negara", the date). All other UI, the dots, dot names, labels and arch name tags hide; the songket arch frame stays. Gestures still work, so you can pose the model.
+- **Shutter:** tap = photo (1080 px wide JPEG); press and hold = silent video (720 px wide, 30 fps, MP4 if the phone can, else WebM with its length added), up to 15 s with a filling ring; let go to stop. **3 s timer** (tap → 3-2-1 → photo; hold → 3-2-1 → video, tap to stop). **Animate / Assemble** toggle inside Snap (your addition): the animate state is kept when you open or close Snap.
+- **Preview:** Save (download), Share (the phone's share sheet with the file; hidden if the phone can't share files), Retake. File names like `muzium-tekstil-the-facade-2026-12-12.jpg`.
+- **Room AR (Android):** Chrome's "camera-access" is asked for (optional); if given, the camera picture goes into the photo/video with one extra drawing pass, only while capturing. If not: a screenshot tip + **"Switch to camera mode for the photo"**: room AR closes, camera mode opens with the facade/model in the same place in front of you; **"Back to room AR"** (or closing Snap) reopens room AR in the same place. If room AR ends while Snap is open (e.g. by the share sheet), the intro does NOT restart: "Back to room AR" appears instead. `?debug` shows "camera-access: yes/no" and the video fps.
+- **Files:** new `js/snap.js`, `js/snap-frame.js`, `tools/test-snap.js`; changed `js/main.js`, `js/world-room.js`, `js/world-gyro.js`, `js/element-view.js`, `js/explore-scene.js`, `js/config.js` (`SNAP`), `index.html`, `css/style.css`, `tools/test-labels.js`.
+- **Tested:** emulated Pixel 7 + iPhone SE (camera mode with a fake camera): Snap hides all UI and dots; photo has the cream frame on its edges, the camera picture + 3D facade in the middle and no dots (checked against a photo with dots); timer photo comes after the 3-2-1; video records MP4 and stops by itself at 15.0 s, plays back (14.9 s); Save downloads, Share gets a JPEG file; Animate toggle works inside Snap and the model stays apart after closing. Pretend room AR without camera-access (`?debug&skip&fakeroom`): tip + Switch shown, switch keeps the facade in exactly the same place, photo OK, Back to room AR OK, AR ending while Snap is open → no intro restart + Back button, closing Snap returns to room AR. Labels 32 / 32 on 3 phones; element, explore (all variants), intro, facade, models, animate and scale tests pass. No errors.
+- **Not testable here (only on your Oppo):** whether camera-access works (camera picture in room-AR photos), video speed (fps) in room AR, whether the share sheet keeps the AR session, how fast Switch / Back to room AR feels. Real iPhone Safari recording + sharing are untested.
+
 ### 2026-12-12 – Phase D1: Animate + free scale
 - **Built:** the **Animate / Assemble** button (in the arch frame once an arch is chosen): poster colours from your palette, parts pop apart one after another with a bounce, slow spin (stops while you touch the screen, and never while the model stands on the floor), Assemble = parts fly back + small squash + real colours. Labels hide while animated. Back or All arches while animated: quick assemble first.
 - **Free scale:** no size buttons. Pinch range from 0.15 × the start size up to real size (1 : 1, never bigger), with a gentle snap and a short vibration. A big model settles onto the floor (room AR: the real floor; iPhone: a "virtual floor" 1.5 m below the phone) and grows upwards; tilting is turned off while it stands. Scale chip under the title (turns yellow at "Real size"). Reset = start size.
@@ -201,7 +211,9 @@
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- No SNAP photo/video yet. **Snap.** Fix: Phase D2.
+- Snap in room AR is untested on a real phone: camera-access, video speed (it may record below 30 fps), softer picture, share sheet ending AR. **Snap.** Fix: you test on your Oppo with `?debug` (shows "camera-access: yes/no" + fps).
+- After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR places it in front of you again (floor found again). **Snap.** Fix: by design.
+- iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - At real size the model stays where it was (about 2 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
 - iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so a real-size model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
 - On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen. **Element view.** Fix: OK for now.
@@ -221,11 +233,13 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK? Then I start **D2 (Snap photo/video)**.
-2. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
-3. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
-4. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
-5. I refine the models (v2, v3…) until you're happy.
+1. You try **Snap** on your Oppo (open the link with `?debug` once): photo + video in room AR, does the camera picture show (camera-access yes/no), is the video smooth, does Share keep AR open? If not, try "Switch to camera mode".
+2. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
+3. Then **Phase E**: real content, exhibition readiness, printable QR.
+4. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
+5. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
+6. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
+7. I refine the models (v2, v3…) until you're happy.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.

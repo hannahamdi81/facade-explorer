@@ -201,7 +201,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   let fade = 0, fadeTarget = 1, fadeFrom = 0, fadeStart = 0;
   let appear = 0;                                               // frame + name tags (arches)
   const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
-  let lastTouch = -99;
+  let lastTouch = -99, snapMode = false;
   const touch = () => { lastTouch = nowS(); };
   const animOf = (h) => {
     const u = h.userData;
@@ -295,7 +295,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       appear = phase === "lift" ? smooth((k - 0.55) / 0.45) : phase === "back" ? (focused >= 0 ? 0 : 1 - smooth(k / 0.3)) : phase === "open" ? 1 : 0;
       frameFade += ((focused >= 0 ? 0 : 1) - frameFade) * 0.2;
       if (frame) { frame.material.opacity = appear * frameFade; frame.visible = frame.material.opacity > 0.01; }
-      names.forEach((n) => { n.material.opacity = appear * frameFade; n.visible = n.material.opacity > 0.01; });
+      names.forEach((n) => { n.material.opacity = snapMode ? 0 : appear * frameFade; n.visible = n.material.opacity > 0.01; });   // SNAP: no name tags in photos
       if (phase !== "open") return;
       // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
       const sh = shown(), fy = floorY();
@@ -338,7 +338,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
         const info = h.userData.info;
         if (!info) continue;
         // only the shown model has labels, once it has arrived (after the lift)
-        const on = h === sh && phase === "open" && h.userData.cur.fade > 0.9 && !(h.userData.anim && h.userData.anim.apart);
+        const on = h === sh && phase === "open" && h.userData.cur.fade > 0.9 && !(h.userData.anim && h.userData.anim.apart) && !snapMode;
         info.setVisible(on);
         info.update(camera, dt, avoid);
       }
@@ -429,6 +429,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       const h = shown(); if (!h) return;
       Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1, zoomRaw: 1, snapped: false }); h.userData.g.pan.set(0, 0, 0);
     },
+    /* SNAP mode: no labels, no arch name tags (they are not part of the photo) */
+    setSnapMode(on) { snapMode = on; },
     /* ---------- ANIMATE ---------- */
     get canAnimate() { return phase === "open" && !!shown(); },
     get animState() { const h = shown(); return h && h.userData.anim ? h.userData.anim.state : "assembled"; },
