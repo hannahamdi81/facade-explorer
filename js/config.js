@@ -27,7 +27,7 @@ const INTRO = {
     "assets/intro/motif-5-clove-star.png",
     "assets/intro/motif-6-awan-larat.png",
   ],
-  colors: ["#FFC93C", "#8FD3F4", "#9B7BEA", "#FF7A6B", "#4CC38A"], // confetti colours
+  colors: ["#FF6F3C", "#F2EBD7", "#5D8A8A", "#B39ACD", "#F2B705"], // confetti colours
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
   buttonDelay: 2.2,                 // seconds after the card is found before the button appears
 };

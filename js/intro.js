@@ -37,7 +37,7 @@ function buildAlive() {
   const parts = { motifs: [], confetti: [], ring: null, card: null, glow: null };
 
   // glow behind the card
-  parts.glow = flat(2.6, 2.6, glowTexture("#FFC93C"), { blending: THREE.AdditiveBlending, opacity: 0 });
+  parts.glow = flat(2.6, 2.6, glowTexture("#F2EBD7"), { blending: THREE.AdditiveBlending, opacity: 0 });
   parts.glow.position.z = 0.02; root.add(parts.glow);
 
   // ring of small songket diamonds spinning behind the card

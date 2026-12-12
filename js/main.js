@@ -28,7 +28,7 @@ function markExplored(id) {
   const isNew = !explored.has(id);
   explored.add(id); updateProgress();
   if (world) world.scene3d.refreshDots();
-  if (isNew && explored.size === ELEMENTS.length) toast("🎉 You explored the whole facade!", 4000);
+  if (isNew && explored.size === ELEMENTS.length) toast("You explored the whole facade!", 4000);
 }
 
 let intro = null, world = null, buttonTimer = null;
@@ -109,7 +109,7 @@ function enterExploreUI(mode) {
   show("loading", false);
   showExploreBar();
   updateProgress();
-  if (mode === "gyro" && isIOS) toast("Tip: hold your phone steady and turn around slowly 🙂", 3500);
+  if (mode === "gyro" && isIOS) toast("Tip: hold your phone steady and turn around slowly", 3500);
 }
 
 async function startGyroMode(motionPromise, showArcoreCard = false) {
@@ -193,6 +193,7 @@ async function openElement(el) {
   show("explore-bar", false); show("move-bar", false); show("move-hint", false); show("edit-readout", false);
   show("element-ui"); show("gesture-layer");
   $("element-title").textContent = el.name;
+  $("element-title").style.setProperty("--el", el.color);
   try {
     const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: world.scene3d.width, time: world.time(), labelLayer: $("labels-layer") });
     world.scene.add(v.root);

@@ -15,35 +15,42 @@ function canvasTexture(w, h, draw) {
   return t;
 }
 
-/* numbered dot: coloured circle, white border (green + tick when explored) */
+/* numbered dot: flat colour circle with a navy line and a cream ring (navy + cream tick when explored) */
 function dotTexture(num, color, done) {
   return canvasTexture(128, 128, (g) => {
-    g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2);
-    g.fillStyle = done ? "#4CC38A" : color; g.fill();
-    g.lineWidth = 10; g.strokeStyle = "#fff"; g.stroke();
-    g.fillStyle = done ? "#fff" : "#2D2540";
-    g.font = '800 64px "Baloo 2", system-ui, sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(done ? "✓" : String(num), 64, 70);
+    g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fillStyle = "#F2EBD7"; g.fill();
+    g.beginPath(); g.arc(64, 64, 47, 0, Math.PI * 2);
+    g.fillStyle = done ? "#0D1B2A" : color; g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#0D1B2A"; g.stroke();
+    if (done) {                                            // tick drawn as lines (no emoji)
+      g.beginPath(); g.moveTo(42, 66); g.lineTo(58, 82); g.lineTo(88, 48);
+      g.lineWidth = 10; g.lineCap = "square"; g.strokeStyle = "#F2EBD7"; g.stroke();
+    } else {
+      g.fillStyle = "#0D1B2A";
+      g.font = '700 54px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(String(num), 64, 68);
+    }
   });
 }
 
 function ringTexture(color) {
   return canvasTexture(128, 128, (g) => {
     g.beginPath(); g.arc(64, 64, 54, 0, Math.PI * 2);
-    g.lineWidth = 9; g.strokeStyle = color; g.stroke();
+    g.lineWidth = 6; g.strokeStyle = color; g.stroke();
   });
 }
 
-/* floating name label (rounded pill) */
+/* floating name label: cream block, navy line, coloured square, condensed uppercase */
 function labelTexture(text, color) {
   return canvasTexture(640, 140, (g, w, h) => {
-    g.font = '800 64px "Baloo 2", system-ui, sans-serif';
-    const tw = Math.min(w - 40, g.measureText(text).width + 110), x0 = (w - tw) / 2;
-    g.fillStyle = "rgba(45,37,64,0.88)";
-    g.beginPath(); g.roundRect(x0, 14, tw, h - 28, (h - 28) / 2); g.fill();
-    g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,0.8)"; g.stroke();
-    g.beginPath(); g.arc(x0 + 48, h / 2, 16, 0, Math.PI * 2); g.fillStyle = color; g.fill();
-    g.fillStyle = "#fff"; g.textBaseline = "middle"; g.fillText(text, x0 + 78, h / 2 + 4);
+    g.font = '700 60px "Barlow Condensed", "Arial Narrow", sans-serif';
+    const T = text.toUpperCase();
+    const tw = Math.min(w - 20, g.measureText(T).width + 104), x0 = (w - tw) / 2, y0 = 22, bh = h - 44;
+    g.fillStyle = "#F2EBD7"; g.beginPath(); g.roundRect(x0, y0, tw, bh, 10); g.fill();
+    g.lineWidth = 5; g.strokeStyle = "#0D1B2A"; g.stroke();
+    g.fillStyle = color; g.fillRect(x0 + 28, h / 2 - 12, 24, 24);
+    g.lineWidth = 3; g.strokeRect(x0 + 28, h / 2 - 12, 24, 24);
+    g.fillStyle = "#0D1B2A"; g.textBaseline = "middle"; g.fillText(T, x0 + 72, h / 2 + 3);
   });
 }
 
@@ -55,7 +62,8 @@ function sprite(map, size, extra = {}) {
 
 /* ---------- build ---------- */
 export async function createExploreScene(explored) {
-  await document.fonts.ready.catch(() => {});
+  // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
+  await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
   const group = new THREE.Group();        // move/turn this to place the whole facade
   const inner = new THREE.Group();        // used for the "pop up" animation
   group.add(inner);

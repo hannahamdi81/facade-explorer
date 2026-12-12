@@ -39,7 +39,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   // floor finder ring
   const reticle = new THREE.Mesh(
     new THREE.RingGeometry(0.12, 0.16, 40).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.9 }));
+    new THREE.MeshBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.95 }));
   reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
 
   // soft shadow on the floor under the facade

@@ -4,7 +4,7 @@
    reference photos side by side. No camera, no card.
    - Tabs: one per model (with its version number)
    - Drag = turn · pinch / wheel = zoom · two fingers = move
-   - Labels: shows the infographic arrows from js/elements.js
+   - Labels: the same flat labels as in AR, from js/elements.js
    - Parts: list of the named parts; tap one to highlight it
    - Person: a 1.7 m figure for scale
    ?models=tower opens one model straight away.
@@ -24,7 +24,7 @@ function labelsFor(id) {
     if (E.types) { const t = E.types.find((t) => t.model === id); if (t) return { labels: t.labels, color: E.color }; }
     else if (E.model === id) return { labels: E.labels, color: E.color };
   }
-  return { labels: [], color: "#FFC93C" };
+  return { labels: [], color: "#FF6F3C" };
 }
 
 /* a simple 1.7 m person, for scale */
@@ -53,7 +53,7 @@ export async function startPreview() {
   const ref = el("div", "pv-ref");
   const img = el("img"); img.alt = "Reference photo";
   const cap = el("div", "pv-cap");
-  const prev = el("button", "pv-arrow pv-prev", "◀"), next = el("button", "pv-arrow pv-next", "▶");
+  const prev = el("button", "pv-arrow pv-prev", "‹"), next = el("button", "pv-arrow pv-next", "›");
   ref.append(img, prev, next, cap);
   view.append(info, tools, partsBox);
   main.append(view, ref);
@@ -61,7 +61,7 @@ export async function startPreview() {
   document.body.append(root);
 
   const btn = (label, cls = "") => { const b = el("button", "pv-btn " + cls, label); tools.append(b); return b; };
-  const bLabels = btn("Labels"), bParts = btn("Parts"), bPerson = btn("Person 1.7 m"), bReset = btn("↺ Reset");
+  const bLabels = btn("Labels"), bParts = btn("Parts"), bPerson = btn("Person 1.7 m"), bReset = btn("Reset");
 
   // ---------- 3D ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -71,7 +71,7 @@ export async function startPreview() {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 2.4));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 500);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xd9d4ca }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xd8cfb5 }));
   ground.rotation.x = -Math.PI / 2; scene.add(ground);
   const man = person(); man.visible = false; scene.add(man);
 

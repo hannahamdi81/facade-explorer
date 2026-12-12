@@ -34,34 +34,32 @@ function canvasTex(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/* decorative frame for the arch grid: cream panel with a songket-diamond border */
+/* frame for the arch grid: a flat cream poster panel with a thin navy double line
+   and small songket diamonds in the corners */
 function frameTexture() {
   return canvasTex(1024, 1024, (g, W, H) => {
-    g.fillStyle = "rgba(255,246,229,0.93)";
-    g.beginPath(); g.roundRect(8, 8, W - 16, H - 16, 60); g.fill();
-    g.lineWidth = 10; g.strokeStyle = "#2D2540"; g.stroke();
-    const cols = ["#FFC93C", "#FF7A6B", "#9B7BEA", "#8FD3F4"];
-    const s = 30, step = 64;
-    const diamond = (x, y, i) => {
-      g.fillStyle = cols[i % 4]; g.beginPath();
-      g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); g.fill();
-      g.lineWidth = 4; g.strokeStyle = "#2D2540"; g.stroke();
-      g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(242,235,215,0.94)";
+    g.beginPath(); g.roundRect(6, 6, W - 12, H - 12, 18); g.fill();
+    g.lineWidth = 6; g.strokeStyle = "#0D1B2A"; g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.roundRect(34, 34, W - 68, H - 68, 10); g.stroke();
+    const diamond = (x, y, s, fill) => {
+      g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath();
+      g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = "#0D1B2A"; g.stroke();
     };
-    let i = 0;
-    for (let x = 80; x <= W - 80; x += step) { diamond(x, 62, i++); diamond(x, H - 62, i++); }
-    for (let y = 80 + step; y <= H - 80 - step; y += step) { diamond(62, y, i++); diamond(W - 62, y, i++); }
-    g.lineWidth = 5; g.strokeStyle = "#DEAA28";
-    g.beginPath(); g.roundRect(112, 112, W - 224, H - 224, 30); g.stroke();
+    for (const [x, y] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) { diamond(x, y, 22, "#FF6F3C"); diamond(x, y, 8, "#F2B705"); }
+    for (const [x, y] of [[W / 2, 34], [W / 2, H - 34]]) diamond(x, y, 14, "#5D8A8A");
   });
 }
 
+/* name tag under each arch: cream block, navy line, condensed uppercase */
 function nameTexture(text) {
   return canvasTex(512, 110, (g, W, H) => {
-    g.font = '800 50px "Baloo 2", system-ui, sans-serif';
-    const tw = Math.min(W - 10, g.measureText(text).width + 60);
-    g.fillStyle = "#2D2540"; g.beginPath(); g.roundRect((W - tw) / 2, 8, tw, H - 16, (H - 16) / 2); g.fill();
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, H / 2 + 3);
+    g.font = '700 50px "Barlow Condensed", "Arial Narrow", sans-serif';
+    const T = text.toUpperCase();
+    const tw = Math.min(W - 10, g.measureText(T).width + 50);
+    g.fillStyle = "#F2EBD7"; g.beginPath(); g.roundRect((W - tw) / 2, 14, tw, H - 28, 8); g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#0D1B2A"; g.stroke();
+    g.fillStyle = "#0D1B2A"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(T, W / 2, H / 2 + 3);
   });
 }
 
@@ -93,7 +91,8 @@ function fitScale(size, w, h) { return Math.min(w / size.x, h / size.y); }
 
 /* ---------------- public ---------------- */
 export async function openElementView({ el, anchor, facadeWidth, time, labelLayer }) {
-  await document.fonts.ready.catch(() => {});
+  // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
+  await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
   const root = new THREE.Group();
   anchor.updateMatrixWorld();
   anchor.matrixWorld.decompose(root.position, root.quaternion, new THREE.Vector3());

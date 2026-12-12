@@ -7,7 +7,8 @@ Live: https://hannahamdi81.github.io/facade-explorer/
 ```
 facade-explorer/
 ├── index.html          ← the camera screen + floating buttons
-├── css/style.css       ← colours, fonts, glowing AR buttons
+├── css/style.css       ← ✏️ the look (Option A "Cream poster"): palette + fonts at the top
+├── css/fonts.css       ← the fonts stored in assets/fonts/ (free, open licence)
 ├── js/config.js        ← ✏️ CARD (scan target), intro motifs, sounds
 ├── js/elements.js      ← ✏️ the 5 elements: info text (DRAFT), dot positions, models
 ├── js/main.js          ← the order of the experience + buttons

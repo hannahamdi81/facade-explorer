@@ -6,15 +6,15 @@
   - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; Move fixed in Phase C, to confirm)
   - **C. Element view + 3D infographic + gestures** (25%): ✅ done (to confirm on your Oppo)
   - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
-  - **Feedback part 1** (UI style, labels, Pilaster): labels ✅ · Pilaster v2 ✅ · new UI style ⏳ **waiting for you to pick Option A or B** on `?style`
+  - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **D. ANIMATE + SNAP photo** (20%): next
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 78% done.**
+- **Overall: about 80% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v1** · Pointed Arch **v1** · Rounded Arch **v1**
   - Octagonal Corner Tower **v1** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
-- **Style preview page (pick one):** https://hannahamdi81.github.io/facade-explorer/?style
+- **Style:** Option A "Cream poster" (both options still visible at https://hannahamdi81.github.io/facade-explorer/?style)
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
@@ -31,7 +31,7 @@
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, the others fade → tap another to swap → ▦ All back to the frame.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
 - ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
-- ✅ **Fonts stored in the project** (free, open licence) and a **style preview page** (`?style`) with 2 options.
+- ✅ **New look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
@@ -39,6 +39,12 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – New style applied: Option A "Cream poster"
+- **Changed:** you picked Option A, so the whole app now uses it: buttons, title chip, progress bar, element title (with a small square in the element's colour), hints, panels, toast, the scan frame, the floor hint, dots + dot names, the arch frame + name tags, the `?models` page and the labels. Button texts are plain words now (no emojis). Element colours are from your palette: Arches yellow, Tower teal, Dome lavender, Pilaster + Brick burnt orange. The floor ring is sunburst yellow. Intro confetti uses the palette.
+- **Files changed:** `css/style.css` (rewritten), `index.html` (Google Fonts removed, plain button texts), `js/explore-scene.js` (dots, names), `js/element-view.js` (frame, name tags), `js/elements.js` (colours), `js/main.js`, `js/model-preview.js`, `js/world-room.js` (ring colour), `js/intro.js`, `js/config.js` (confetti colours), `README.md`, `CLAUDE.md`.
+- **Tested:** emulated Pixel 7 + iPhone 14: intro, explore, element view (all 5 + arches), labels (also iPhone SE), `?models`: all pass, no errors. The site makes no requests to outside websites any more.
+- **Not testable here:** how the colours look over your real camera picture outdoors.
+
 ### 2026-12-12 – Feedback part 1: labels that never overlap, Pilaster v2, style preview
 - **Labels:** the old 3D label cards (stacked above/below, could overlap) are replaced by flat labels on the screen that follow the model every frame. Left/right columns beside the model, sorted by height so lines don't cross, kept clear of the title, hint, progress bar and buttons. If there's no room: numbered markers + a list. Side changes wait a moment and use a short fade/slide, with a "dead zone" near the middle, so nothing flickers when you walk round the model. Label texts shortened to about 35 characters. Models are now a bit bigger, with room for the labels.
 - **Pilaster v2:** full entrance bay + pier openings, windows and balconies (see Done so far). The museum sign is left out on purpose. New numbers added to `reference/measurements.txt` (numbers only). Labels: Chhatri, Crown arch, Stepped pier, Entrance arch (Plinth and Wide eave removed; the eave is now in the Chhatri text).
@@ -134,8 +140,7 @@
 ## Not working yet / known issues
 - The Move fix and gestures in room AR are untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
-- The new UI style is only on the `?style` page so far; the app still has the old cartoon buttons (the new labels are already cream). **All.** Fix: you pick A or B, then I apply it everywhere.
-- The site still loads the old fonts from Google Fonts (for the old buttons). **All.** Fix: removed when the new style is applied.
+- Pilaster and Brick share the same orange (your palette has 4 accent colours for 5 elements). **Explore.** Fix: tell me if you want a different pairing.
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Models v1 are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
 - No ANIMATE button yet. **Animate.** Fix: Phase D.
@@ -147,7 +152,6 @@
 
 ## Files I still need to provide
 - Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
-- **Your style choice:** Option A or Option B on `?style` (or changes to one of them)
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
 - A clearer facade photo, or a **cut-out PNG** (about 2048 px wide, transparent background, under 1.5 MB)
@@ -155,7 +159,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You pick a style on `?style` (A or B) → I apply it everywhere (buttons, title, progress, dots, arch frame, `?models`) and remove Google Fonts.
+1. You check the new look on your Oppo (buttons, labels, dots) and tell me what to adjust.
 2. You check the labels and Pilaster v2 on your Oppo, then send Feedback part 2.
 3. I refine the models (v2, v3…) until you're happy.
 4. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
@@ -164,7 +168,7 @@
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- Option A "Cream poster" or Option B "Navy night"?
+- Is the new look readable over the camera outdoors (bright light)?
 - In room AR, do the labels stay calm when you walk round the model?
 - Pilaster v2: is anything missing on the entrance bay?
 - Does 📍 Move work now (tapping the floor, and ✓ Place here)?

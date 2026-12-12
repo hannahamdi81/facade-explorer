@@ -37,7 +37,7 @@ const ELEMENTS = [
     id: "arch",
     name: "Arches",
     hotspot: { x: 50, y: 82 },
-    color: "#FFC93C",
+    color: "#F2B705",
     // 3 arch types in a frame: [top-left, top-right, bottom-centre]
     types: [
       {
@@ -77,7 +77,7 @@ const ELEMENTS = [
     name: "Octagonal Corner Tower",
     model: "tower",
     hotspot: { x: 33, y: 12 },
-    color: "#8FD3F4",
+    color: "#5D8A8A",
     // DRAFT labels
     labels: [
       { title: "Top cornice", text: "Deep ledge that carries the dome.", point: [0, 16.6, 3.53] },
@@ -91,7 +91,7 @@ const ELEMENTS = [
     name: "Dome",
     model: "dome",
     hotspot: { x: 50, y: 12 },
-    color: "#9B7BEA",
+    color: "#B39ACD",
     // DRAFT labels (check the dome material in the Measured Drawing Report)
     labels: [
       { title: "Stepped finial", text: "Stacked rings and a tall spire.", point: [0, 7.6, 1.1] },
@@ -105,7 +105,7 @@ const ELEMENTS = [
     name: "Pilaster",
     model: "pilaster",
     hotspot: { x: 28.5, y: 45 },
-    color: "#FF7A6B",
+    color: "#FF6F3C",
     // DRAFT labels
     labels: [
       { title: "Chhatri", text: "Domed pavilion with a wide eave.", point: [4.34, 16.2, 0.24] },
@@ -119,7 +119,7 @@ const ELEMENTS = [
     name: "Red & White Brick",
     model: "brick",
     hotspot: { x: 71.5, y: 47 },
-    color: "#FFA94D",
+    color: "#FF6F3C",
     // DRAFT labels
     labels: [
       { title: "Brick bond", text: "Bricks overlap row by row.", point: [1.1, 2.19, 0.17] },
