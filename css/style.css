@@ -181,6 +181,7 @@ body.preview { background: var(--navy); touch-action: none; }
 .l2-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .l2-lines line { stroke: var(--l2-line); stroke-width: 1.5; }
 .l2-lines circle { fill: var(--el); stroke: var(--l2-edge); stroke-width: 1; }
+.l2-lines .l2-mline { stroke: var(--l2-line); stroke-width: 1.5; }
 .l2-label { position: absolute; left: 0; top: 0; box-sizing: border-box; will-change: transform, opacity;
   background: var(--l2-panel); color: var(--l2-text); border: 1.5px solid var(--l2-edge); border-left: 4px solid var(--el);
   border-radius: 6px; padding: 5px 8px 6px; }

@@ -82,7 +82,7 @@ const ELEMENTS = [
     labels: [
       { title: "Top cornice", text: "Deep ledge that carries the dome.", point: [0, 16.6, 3.53] },
       { title: "Jali windows", text: "Lattice heads over louvred shutters.", point: [0, 14.2, 2.97] },
-      { title: "Round-headed openings", text: "An arch on each of the 8 sides.", point: [0, 8.2, 3.18] },
+      { title: "Round-headed openings", text: "Some step up with the spiral stair.", point: [0, 8.2, 3.18] },
       { title: "Blind arches", text: "Pointed arches set into the wall.", point: [0, 4.3, 3.18] },
     ],
   },

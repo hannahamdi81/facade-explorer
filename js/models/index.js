@@ -8,7 +8,7 @@ export const MODELS = {
   horseshoe: { name: "Horseshoe Arch", file: "./arch-horseshoe.js", refs: ["horseshoe_arch.jpg", "pilaster_6.jpg", "pilaster_5.jpg"] },
   pointed: { name: "Pointed Arch", file: "./arch-pointed.js", refs: ["pointed_arches.jpg", "tower_5.jpg"] },
   rounded: { name: "Rounded Arch", file: "./arch-rounded.js", refs: ["rounded_arch.jpg"] },
-  tower: { name: "Octagonal Corner Tower", file: "./tower.js", refs: ["tower_5.jpg", "tower_3.jpg", "tower_1.jpg", "tower_2.jpg"] },
+  tower: { name: "Octagonal Corner Tower", file: "./tower.js", refs: ["tower_5.jpg", "tower_3.jpg", "tower_1.jpg", "tower_2.jpg", "tower_6.jpg", "tower_7.jpg"] },
   dome: { name: "Dome", file: "./dome.js", refs: ["dome_4.jpg", "dome_3.jpg", "dome_1.jpg", "dome_2.jpg"] },
   pilaster: { name: "Pilaster", file: "./pilaster.js", refs: ["pilaster_4.jpg", "pilaster_7.jpg", "pilaster_5.jpg", "pilaster_1.jpg", "pilaster_2.jpg", "pilaster_3.jpg"] },
   brick: { name: "Red & White Brick", file: "./brick.js", refs: ["red_brick_and_white_band.jpg"] },

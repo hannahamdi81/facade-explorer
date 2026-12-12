@@ -11,7 +11,7 @@ import {
   COLORS, makeMaterials, ModelBuilder, shape, extrude, box, archCurve, archRingOutline, wallOutline, column, balustrade,
 } from "./common.js";
 
-export const VERSION = "v1";
+export const VERSION = "v2";
 
 /* ====== EDIT HERE: sizes in metres, colours ====== */
 export const PARAMS = {
@@ -68,9 +68,6 @@ export function build(P = PARAMS) {
   for (const cx of xs) M.add("balustrade", "plaster",
     balustrade(cx - bw / 2 + 0.14, cx + bw / 2 - 0.14, { h: P.balustrade.height, depth: P.balustrade.depth, z: -T / 2, spacing: 0.2 }));
 
-  // ---------- the verandah behind, in shadow ----------
-  M.add("interior", "shade", box(2 * x1 - 0.4, P.wallTop, 0.05, [0, -0.12, -2.4]));
-  M.add("interior", "shade", box(2 * x1 - 0.4, 0.05, 2.4, [0, -0.05, -1.2]));
 
   const m = M.build("Pointed Arch");
   m.userData.height = P.wallTop;

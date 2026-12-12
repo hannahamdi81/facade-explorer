@@ -104,7 +104,7 @@ export async function openElementView({ el, anchor, facadeWidth, time, labelLaye
   const W = facadeWidth;   // the element view uses the same width as the facade (metres)
   const isArches = !!el.types;
   const holders = [], names = [], hits = [];
-  let focused = -1, frame = null;
+  let focused = -1, frame = null, frameFade = 1;
 
   if (isArches) {
     const gw = W * 0.95, gh = gw;
@@ -166,8 +166,10 @@ export async function openElementView({ el, anchor, facadeWidth, time, labelLaye
       const k = ease((t - fadeStart) / 0.4);
       fade = fadeFrom + (fadeTarget - fadeFrom) * k;
       if (k >= 1 && onFaded) { const f = onFaded; onFaded = null; f(); }
-      if (frame) frame.material.opacity = fade * (focused >= 0 ? 0.5 : 1);
-      names.forEach((n, i) => (n.material.opacity = fade * (focused === -1 ? 1 : i === focused ? 0 : 0.35)));
+      // one arch chosen → the frame, the other arches and all name tags fade away completely
+      frameFade += ((focused >= 0 ? 0 : 1) - frameFade) * 0.2;
+      if (frame) { frame.material.opacity = fade * frameFade; frame.visible = frame.material.opacity > 0.01; }
+      names.forEach((n) => { n.material.opacity = fade * frameFade; n.visible = n.material.opacity > 0.01; });
       // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
       for (const h of holders) {
         const u = h.userData, c = u.cur, g = u.g;
@@ -179,6 +181,7 @@ export async function openElementView({ el, anchor, facadeWidth, time, labelLaye
         c.fade += (u.target.fade - c.fade) * 0.2;
         c.dim += (u.target.dim - c.dim) * 0.2;
         setLook(h, fade * c.fade, c.dim);
+        h.visible = fade * c.fade > 0.01;
       }
     },
 
@@ -206,10 +209,8 @@ export async function openElementView({ el, anchor, facadeWidth, time, labelLaye
 
     /* arches: what was tapped? returns the arch index, or -1 */
     pick(origin, dir) {
-      if (!isArches) return -1;
+      if (!isArches || focused >= 0) return -1;          // one arch chosen: the others are hidden, "All arches" brings them back
       const ray = new THREE.Raycaster(origin, dir);
-      const sh = shown();
-      if (sh && ray.intersectObject(sh.children[0].children[0], true).length) return -1;   // tapped the focused arch itself
       const hit = ray.intersectObjects(hits, false)[0];
       return hit ? hit.object.userData.index : -1;
     },
@@ -221,7 +222,7 @@ export async function openElementView({ el, anchor, facadeWidth, time, labelLaye
       holders.forEach((h, j) => {
         const u = h.userData;
         if (j === i) { u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale; u.target.fade = 1; u.target.dim = 1; }
-        else { u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 0.35; u.target.dim = 0.55; }
+        else { u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 0; u.target.dim = 1; }
       });
     },
 

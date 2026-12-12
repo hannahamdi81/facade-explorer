@@ -1,61 +1,136 @@
 /* =========================================================
-   UI THEMES: the two style options for the new flat, poster-like look.
-   Every piece of the UI uses these variables, so switching the theme
-   (class theme-a / theme-b) restyles everything at once.
+   UI THEMES for the ?style preview page only (the real app uses css/style.css).
+   theme-a   = Option A "Cream poster" as it is now (for comparison)
+   theme-ap  = A+  "Sunburst":      Option A + hard offset shadows, half-suns, stripes, sparkles
+   theme-app = A++ "Colour blocks": Option A + coloured top strips, two-tone blocks, spirals,
+                                     label titles on a navy strip
    Palette: burnt orange #FF6F3C · space cream #F2EBD7 · retro teal #5D8A8A ·
             cosmic navy #0D1B2A · vintage lavender #B39ACD · sunburst yellow #F2B705
+   RULE: every decoration is drawn INSIDE its own box (or as a 3 px hard shadow right next to it),
+   so it can never cover the model, the labels, the leader lines or the dots.
    ========================================================= */
-.theme-a, .theme-b {
+.theme-a, .theme-ap, .theme-app {
   --orange: #FF6F3C; --cream: #F2EBD7; --teal: #5D8A8A; --navy: #0D1B2A; --lavender: #B39ACD; --yellow: #F2B705;
   --radius: 6px; --line: 1.5px;
-}
-/* Option A: "Cream poster" — cream panels, navy text and lines */
-.theme-a {
-  --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(13,27,42,.7); --edge: var(--navy);
+  --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(13,27,42,.75); --edge: var(--navy);
   --btn: var(--cream); --btn-text: var(--navy); --primary: var(--orange); --primary-text: var(--cream);
   --fill: var(--teal); --track: rgba(13,27,42,.15); --leader: var(--navy); --accent: var(--yellow);
   --head: "Barlow Condensed", "Arial Narrow", sans-serif; --head-w: 700; --head-track: .02em;
   --body: "Inter", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
+  --shadow: none;
 }
-/* Option B: "Navy night" — navy panels, cream text, teal / lavender accents */
-.theme-b {
-  --panel: var(--navy); --panel-text: var(--cream); --panel-soft: rgba(242,235,215,.72); --edge: rgba(242,235,215,.55);
-  --btn: var(--navy); --btn-text: var(--cream); --primary: var(--orange); --primary-text: var(--navy);
-  --fill: var(--orange); --track: rgba(242,235,215,.2); --leader: var(--cream); --accent: var(--lavender);
-  --head: "Oswald", "Arial Narrow", sans-serif; --head-w: 600; --head-track: .04em;
-  --body: "DM Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
-}
+.theme-ap  { --shadow: 3px 3px 0 var(--navy); }
+.theme-app { --shadow: 3px 3px 0 var(--navy); }
 
-/* ---------- components ---------- */
-.ui-btn { font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+/* ---------- base components (all themes) ---------- */
+.ui-btn { position: relative; overflow: hidden; font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
   color: var(--btn-text); background: var(--btn); border: var(--line) solid var(--edge); border-radius: var(--radius);
-  min-height: 46px; padding: 0 18px; cursor: pointer; }
-.ui-btn:active { transform: translateY(1px); }
-.ui-btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-.ui-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); color: var(--panel-text);
-  border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 7px 10px; }
+  min-height: 46px; padding: 0 18px; cursor: pointer; box-shadow: var(--shadow); }
+.ui-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.ui-btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--navy); }
+.theme-a .ui-btn-primary { border-color: var(--primary); }
+.ui-btn > span { position: relative; z-index: 1; }
+.ui-chip { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; background: var(--panel); color: var(--panel-text);
+  border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 7px 10px; box-shadow: var(--shadow); }
 .ui-caption { font: 400 10.5px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.ui-progress { width: 64px; height: 6px; background: var(--track); border-radius: 0; overflow: hidden; }
+.ui-progress { width: 64px; height: 6px; background: var(--track); overflow: hidden; display: flex; gap: 2px; }
 .ui-progress > i { display: block; height: 100%; background: var(--fill); }
-.ui-title { font: var(--head-w) 18px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+.ui-title { position: relative; overflow: hidden; font: var(--head-w) 18px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
   background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius);
-  padding: 8px 14px 7px; display: inline-flex; align-items: center; gap: 8px; }
-.ui-title::before { content: ""; width: 8px; height: 8px; background: var(--el, var(--orange)); }
+  padding: 8px 14px 7px; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+.ui-title > span { position: relative; z-index: 1; }
+.theme-a .ui-title::before { content: ""; width: 8px; height: 8px; background: var(--el, var(--orange)); }
 .ui-hint { font: 400 12px/1.3 var(--body); background: var(--panel); color: var(--panel-text);
   border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 6px 10px; }
-.ui-label { position: absolute; width: 132px; background: var(--panel); color: var(--panel-text);
-  border: var(--line) solid var(--edge); border-left: 4px solid var(--el, var(--orange)); border-radius: var(--radius); padding: 6px 8px 7px; }
-.ui-label b { display: block; font: var(--head-w) 14px/1.05 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; }
-.ui-label span { display: block; font: 400 11.5px/1.3 var(--body); color: var(--panel-soft); margin-top: 2px; }
+.ui-label { position: absolute; overflow: hidden; width: 132px; background: var(--panel); color: var(--panel-text);
+  border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 6px 8px 7px; box-shadow: var(--shadow); }
+.theme-a .ui-label { border-left: 4px solid var(--el, var(--orange)); }
+.ui-label b { position: relative; display: block; font: var(--head-w) 14px/1.05 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; }
+.ui-label span { position: relative; display: block; font: 400 11.5px/1.3 var(--body); color: var(--panel-soft); margin-top: 2px; }
 .ui-num { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none;
-  background: var(--el, var(--orange)); color: var(--navy); font: 700 10.5px/1 var(--mono); }
-.ui-list { background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius);
-  padding: 6px 10px; display: grid; gap: 5px; }
-.ui-list div { display: flex; gap: 8px; align-items: baseline; font: 400 11.5px/1.3 var(--body); }
+  background: var(--el, var(--orange)); color: var(--navy); font: 700 10.5px/1 var(--mono); border: 1.5px solid var(--navy); }
+.theme-a .ui-num { border: 0; }
+.ui-list { position: relative; overflow: hidden; background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius);
+  padding: 6px 10px; display: grid; gap: 5px; box-shadow: var(--shadow); }
+.ui-list div { position: relative; display: flex; gap: 8px; align-items: baseline; font: 400 11.5px/1.3 var(--body); }
 .ui-list b { font: var(--head-w) 13px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; margin-right: 4px; }
 .ui-dot { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--primary); color: var(--primary-text); border: 2px solid var(--cream); font: 700 13px/1 var(--mono); }
+  background: var(--el, var(--primary)); color: var(--navy); border: 2px solid var(--cream); font: 700 13px/1 var(--mono); }
 .ui-dot.done { background: var(--teal); color: var(--cream); }
-.ui-dotname { font: var(--head-w) 12px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
-  background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 4px 7px; }
+.ui-dotname { position: relative; overflow: hidden; font: var(--head-w) 12px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+  background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 4px 7px; box-shadow: var(--shadow); }
 .ui-accent { display: inline-block; width: 22px; height: 4px; background: var(--accent); }
+
+/* =========================================================
+   A+  SUNBURST
+   ========================================================= */
+/* coloured titles: element colour with a hard 1 px navy print offset, so even yellow reads on cream */
+.theme-ap .ui-label b, .theme-ap .ui-list b, .theme-ap .ui-title > span, .theme-ap .ui-dotname > span {
+  color: var(--el, var(--orange)); text-shadow: 1px 1px 0 var(--navy); }
+/* half-sun rising from the bottom-left corner of the title, sparkles at its right end */
+.theme-ap .ui-title { padding: 9px 34px 8px 30px; }
+.theme-ap .ui-title::before { content: ""; position: absolute; left: -12px; bottom: -14px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow) 0 44%, transparent 45% 58%, var(--orange) 59% 70%, transparent 71%); }
+.theme-ap .ui-title::after { content: ""; position: absolute; right: 7px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  background: var(--sparkles) center/contain no-repeat; }
+/* label: quarter-sun in the top-right corner in the element colour */
+.theme-ap .ui-label { padding-right: 18px; }
+.theme-ap .ui-label::before { content: ""; position: absolute; right: -12px; top: -12px; width: 28px; height: 28px; border-radius: 50%;
+  background: radial-gradient(circle, var(--el, var(--orange)) 0 50%, transparent 51% 64%, var(--navy) 65% 72%, transparent 73%); }
+/* progress: diagonal stripes in the bar, a small sun in the chip's corner */
+.theme-ap .ui-progress > i { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #3f6b6b 4px 7px); }
+.theme-ap .ui-chip { padding-left: 22px; }
+.theme-ap .ui-chip::before { content: ""; position: absolute; left: -9px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(circle, var(--orange) 0 48%, transparent 49% 62%, var(--yellow) 63% 74%, transparent 75%); }
+/* buttons: two-tone (a striped block at the right end) */
+.theme-ap .ui-btn { padding-right: 30px; }
+.theme-ap .ui-btn::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 16px; border-left: var(--line) solid var(--navy);
+  background: repeating-linear-gradient(-45deg, var(--orange) 0 3px, var(--cream) 3px 6px); }
+.theme-ap .ui-btn-primary::after { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--orange) 3px 6px); }
+.theme-ap .ui-btn-primary::before { content: ""; position: absolute; left: -10px; bottom: -12px; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow) 0 46%, transparent 47%); }
+/* list: a striped strip down the left edge */
+.theme-ap .ui-list { padding-left: 18px; }
+.theme-ap .ui-list::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; border-right: var(--line) solid var(--navy);
+  background: repeating-linear-gradient(-45deg, var(--el, var(--orange)) 0 3px, var(--cream) 3px 6px); }
+.theme-ap .ui-dot { box-shadow: 2px 2px 0 var(--navy); }
+.theme-ap .ui-dotname::after { content: ""; position: absolute; right: 2px; top: 2px; width: 7px; height: 7px; background: var(--sparkle1) center/contain no-repeat; }
+.theme-ap .ui-dotname { padding-right: 11px; }
+
+/* =========================================================
+   A++  COLOUR BLOCKS
+   ========================================================= */
+/* label: navy header strip with the title in the element colour, cream body, dark text, spiral in the corner */
+.theme-app .ui-label { padding: 0; }
+.theme-app .ui-label b { background: var(--navy); color: var(--el, var(--orange)); padding: 5px 8px 4px; }
+.theme-app .ui-label span { padding: 5px 22px 7px 8px; margin: 0; }
+.theme-app .ui-label::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 15px; height: 15px; background: var(--spiral) center/contain no-repeat; opacity: .8; }
+/* title: two-tone block, element-colour square on the left with a spiral, cream name panel */
+.theme-app .ui-title { padding: 0 14px 0 0; gap: 10px; min-height: 34px; align-items: stretch; }
+.theme-app .ui-title::before { content: ""; width: 32px; border-right: var(--line) solid var(--navy);
+  background: var(--spiral) center/18px no-repeat, var(--el, var(--orange)); }
+.theme-app .ui-title > span { align-self: center; }
+.theme-app .ui-title::after { content: ""; position: absolute; left: 32px; right: 0; top: 0; height: 4px; background: var(--el, var(--orange)); }
+/* chip: navy caption block + cream bar block; the bar has 5 segments in the element colours */
+.theme-app .ui-chip { padding: 0; gap: 0; align-items: stretch; }
+.theme-app .ui-chip .ui-caption { background: var(--navy); color: var(--cream); padding: 8px 10px; }
+.theme-app .ui-chip .ui-progress { width: 78px; height: auto; background: none; padding: 7px 8px; gap: 3px; }
+.theme-app .ui-progress > i { flex: 1; width: auto !important; background: var(--track); border: 1px solid var(--navy); }
+.theme-app .ui-progress > i.on { background: var(--seg); }
+/* buttons: solid colour blocks, each a different palette colour, cream text bar on top */
+.theme-app .ui-btn { border-top: 5px solid var(--navy); }
+.theme-app .ui-btn.c-teal { background: var(--teal); color: var(--cream); }
+.theme-app .ui-btn.c-lav { background: var(--lavender); color: var(--navy); }
+.theme-app .ui-btn-primary::after { content: ""; position: absolute; right: 6px; top: 50%; margin-top: -9px; width: 18px; height: 18px; background: var(--spiral-cream) center/contain no-repeat; }
+.theme-app .ui-btn-primary { padding-right: 32px; }
+/* list: navy header strip, titles in the element colour on navy chips */
+.theme-app .ui-list { padding: 0 0 6px; }
+.theme-app .ui-list::before { content: "Parts"; display: block; background: var(--navy); color: var(--cream); font: 400 10px/1 var(--mono);
+  letter-spacing: .14em; text-transform: uppercase; padding: 5px 10px; }
+.theme-app .ui-list div { padding: 0 10px; }
+.theme-app .ui-list b { background: var(--navy); color: var(--el, var(--orange)); padding: 2px 5px 1px; border-radius: 3px; }
+.theme-app .ui-dotname { padding: 0 7px 0 0; display: inline-flex; align-items: stretch; gap: 6px; }
+.theme-app .ui-dotname::before { content: ""; width: 8px; background: var(--el, var(--orange)); border-right: var(--line) solid var(--navy); }
+.theme-app .ui-dotname > span { padding: 4px 0; }
+.theme-app .ui-dot { box-shadow: 2px 2px 0 var(--navy); }
+.theme-app .ui-hint { border-left: 6px solid var(--lavender); }

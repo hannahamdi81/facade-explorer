@@ -51,6 +51,11 @@ const S = process.env.S || '/tmp';
   await tapAt(cx + vp.width * 0.2, cy - vp.height * 0.08); await p.waitForTimeout(1500);   // top-right = Pointed
   R.focused1 = await p.textContent('#element-title');
   await p.screenshot({ path: pre + '-c5-arch-pointed.png' });
+  R.othersHidden = await p.evaluate(() => FE.world.scene.children.some((o) => o.isGroup) && FE.view.root.children.filter((o) => o.isGroup && o.visible).length === 1);
+  await tapAt(cx, cy + vp.height * 0.12); await p.waitForTimeout(800);    // tapping where Rounded was: nothing happens (hidden)
+  R.stillPointed = await p.textContent('#element-title');
+  await p.click('#btn-all-arches'); await p.waitForTimeout(1200);         // all 3 + frame come back
+  R.allBack = await p.evaluate(() => FE.view.root.children.filter((o) => o.isGroup && o.visible).length);
   await tapAt(cx, cy + vp.height * 0.12); await p.waitForTimeout(1500);   // bottom-centre = Rounded
   R.focused2 = await p.textContent('#element-title');
   await drag1(-90, 30); R.archGesture = await g();

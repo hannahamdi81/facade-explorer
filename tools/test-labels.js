@@ -29,9 +29,10 @@ const SNAP = (avoidSel) => {
   const labels = [...document.querySelectorAll('.l2-label')].filter((e) => vis(e) && +e.style.opacity > 0.5).map((e) => ({ t: e.querySelector('b').textContent, r: r(e) }));
   const lines = [...document.querySelectorAll('.l2-lines line')].filter((l) => +l.style.opacity > 0.5 && l.closest('.l2').style.display !== 'none')
     .map((l) => { const o = l.ownerSVGElement.getBoundingClientRect(); return ['x1', 'y1', 'x2', 'y2'].map((k, i) => +l.getAttribute(k) + (i % 2 ? o.y : o.x)); });
-  const list = document.querySelector('.l2-list');
+  const markers = [...document.querySelectorAll('.l2-marker')].filter((e) => vis(e) && +e.style.opacity > 0.5 && e.closest('.l2').style.display !== 'none').map((e) => ({ t: e.textContent, r: r(e) }));
+  const list = [...document.querySelectorAll('.l2')].filter((e) => e.style.display !== 'none').map((e) => e.querySelector('.l2-list')).find(vis) || null;
   const avoid = avoidSel.map((s) => document.querySelector(s)).filter(vis).map((e) => ({ s: e.id || e.className, r: r(e) }));
-  return { labels, lines, list: vis(list) && +list.style.opacity > 0.5 ? r(list) : null, avoid };
+  return { labels, lines, markers, list: vis(list) && +list.style.opacity > 0.5 ? r(list) : null, avoid };
 };
 
 function check(name, snap, modelRect, R) {
@@ -51,7 +52,11 @@ function check(name, snap, modelRect, R) {
     if (!own && segHitsRect(s.slice(0, 2), s.slice(2), l.b)) bad.push(`line ${i} through ${l.t}`);
   }));
   if (snap.list) for (const a of snap.avoid) if (hit(rect(snap.list), rect(a.r))) bad.push(`list/${a.s}`);
-  const mode = snap.list ? 'list' : `cols(${L.length})`;
+  // numbered markers must never overlap each other (nor the list or the UI pieces)
+  const mk = snap.markers.map((m) => ({ ...m, b: rect(m.r) }));
+  for (let i = 0; i < mk.length; i++) for (let j = i + 1; j < mk.length; j++) if (hit(mk[i].b, mk[j].b)) bad.push(`marker/marker ${mk[i].t} × ${mk[j].t}`);
+  for (const m of mk) { if (snap.list && hit(m.b, rect(snap.list))) bad.push(`marker/list ${m.t}`); for (const a of snap.avoid) if (hit(m.b, rect(a.r))) bad.push(`marker/${a.s} ${m.t}`); }
+  const mode = snap.list ? `list(${mk.length} markers)` : `cols(${L.length})`;
   R.push({ name, mode, ok: !bad.length, bad });
 }
 
@@ -87,6 +92,10 @@ function check(name, snap, modelRect, R) {
     await p.evaluate(() => FE.view.pinch(2.6)); await p.waitForTimeout(1800);
     check(`AR ${name} zoomed`, await p.evaluate(SNAP, avoid), null, R);   // model may fill the screen: no model check
     await p.screenshot({ path: `${pre}-L-${name}-zoom.png` });
+    // the user's Oppo case: model turned about 70° and zoomed in → markers bunch up, must still not overlap
+    await p.evaluate(() => { FE.view.rotate(120, 0); FE.view.pinch(1.6); }); await p.waitForTimeout(2200);
+    check(`AR ${name} turned+zoomed`, await p.evaluate(SNAP, avoid), null, R);
+    await p.screenshot({ path: `${pre}-L-${name}-edge.png` });
     await p.evaluate(() => FE.view.resetView()); await p.waitForTimeout(1500);
     // turning slowly all the way round: count side changes (calm = few), and check a few moments
     if (['pilaster', 'dome', 'horseshoe'].includes(name)) {
@@ -117,6 +126,31 @@ function check(name, snap, modelRect, R) {
       return s && s.model && { x0: s.model.x0 + o.x, y0: s.model.y0 + o.y, x1: s.model.x1 + o.x, y1: s.model.y1 + o.y }; });
     check(`models ${id}`, await p.evaluate(SNAP, ['.pv-tools', '.pv-tabs']), mr, R);
     await p.screenshot({ path: `${pre}-M-${id}.png` });
+  }
+
+  // ---------- fixed case: 4 points almost on top of each other, model fills the screen ----------
+  // (like markers 2 + 4 on the turned Pointed Arch): list mode, and the markers must be spread apart
+  {
+    const res = await p.evaluate(async () => {
+      const THREE = await import('three'); const { createLabels2D } = await import('./js/labels2d.js');
+      const layer = document.createElement('div'); layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99';
+      document.body.append(layer);
+      const model = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 1)); model.updateMatrixWorld(true);
+      const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100); camera.position.set(0, 0, 7); camera.updateMatrixWorld();
+      const pts = [[0, 0, 0.5], [0.02, 0.01, 0.5], [0.05, -0.02, 0.5], [-0.03, 0.03, 0.5]];
+      const L = createLabels2D({ layer, labels: pts.map((point, i) => ({ title: 'Part ' + (i + 1), text: 'Short line.', point })) });
+      L.setModel(model);
+      for (let f = 0; f < 150; f++) { L.update(camera, 1 / 30, []); await new Promise((r) => requestAnimationFrame(r)); }
+      const st = L.state();
+      const rects = [...layer.querySelectorAll('.l2-marker')].map((e) => e.getBoundingClientRect());
+      return { mode: st.mode, rects: rects.map((b) => [b.x, b.y, b.width, b.height]) };
+    });
+    const bad = [];
+    const rs = res.rects.map(([x, y, w, h]) => ({ x0: x, y0: y, x1: x + w, y1: y + h }));
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (hit(rs[i], rs[j])) bad.push(`marker ${i + 1} × ${j + 1}`);
+    if (res.mode !== 'list') bad.push('expected list mode, got ' + res.mode);
+    R.push({ name: 'bunched markers', mode: res.mode, ok: !bad.length, bad });
+    await p.screenshot({ path: `${pre}-L-bunched-markers.png` });
   }
 
   for (const r of R) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.name.padEnd(24)} ${r.mode}${r.sideChanges != null ? ' sideChanges=' + r.sideChanges : ''} ${r.bad.join('; ')}`);

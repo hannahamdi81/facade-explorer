@@ -2,6 +2,9 @@
    OCTAGONAL CORNER TOWER: street level → top cornice (no dome).
    3 tiers: pointed horseshoe blind arches · round-headed openings ·
    cusped windows with lattice (jali) heads and louvred shutters.
+   v2: the spiral staircase inside shows on the middle tier: on the
+   faces away from the main wing two short openings step up with the
+   stair, and a sloping white band runs diagonally below them.
    References: reference/tower_1/2/3/5.jpg, measured drawing (numbers in
    reference/measurements.txt).
    ========================================================= */
@@ -11,7 +14,7 @@ import {
   cuspedOutline, octPath, sweep, panel, box, slot, grow,
 } from "./common.js";
 
-export const VERSION = "v1";
+export const VERSION = "v2";
 
 /* ====== EDIT HERE: sizes in metres (heights from the street), colours ====== */
 export const PARAMS = {
@@ -27,6 +30,13 @@ export const PARAMS = {
   tier1: { top: 5.19, arch: { span: 1.0, centreY: 3.45, point: 0.32, curl: 22 }, ring: 0.24, sill: 2.95, recess: 0.12 },
   stringCourse: [5.19, 5.41],
   tier2: { top: 11.07, arch: { span: 0.93, centreY: 7.67, point: 0, curl: 0 }, ring: 0.2, sill: 5.41, balustrade: 0.84 },
+  // spiral stair (v2). Faces: 0 = front, 1 = front-left, 2 = left, 3 = back-left (going round to the left)
+  stair: {
+    openings: { 2: 7.6, 1: 9.25 },          // face → sill height of its short stepped opening
+    openingHeight: 1.6, balustrade: 0.6,     // short openings: sill → top of the arch
+    // sloping band, measured along the faces unfolded flat from the left edge of face 3 (back-left)
+    band: { faces: [3, 2, 1], from: [1.82, 6.0], to: [7.35, 9.55], height: 0.3, out: 0.08 },
+  },
   roofCornice: [11.07, 12.03],
   tier3: { top: 15.94, shutterW: 1.6, shutterBottom: 12.06, shutterTop: 13.46, headTop: 15.09, headTopW: 0.45 },
   topCornice: [15.94, 16.92], topCorniceOut: 0.4,
@@ -70,17 +80,32 @@ export function build(P = PARAMS) {
   ]));
 
   // ---------- TIER 2: round-headed openings with small balustrades ----------
-  const t2 = P.tier2, a2 = t2.arch;
+  const t2 = P.tier2, st = P.stair;
   for (let k = 0; k < 8; k++) {
-    const hole = archOpening(a2, t2.sill);
+    // a normal opening, or a short one stepped up with the stair (same width, same details)
+    const stepSill = st.openings[k];
+    const sill = stepSill ?? t2.sill, balH = stepSill ? st.balustrade : t2.balustrade;
+    const a2 = stepSill ? { ...t2.arch, centreY: stepSill + st.openingHeight - t2.arch.span / 2 } : t2.arch;
+    const part = stepSill ? "tier2/stairOpenings" : "tier2/openings";
+    const hole = archOpening(a2, sill);
     M.add("tier2/wall", "banded", onFace(faceSlab(P.stringCourse[1], t2.top, [hole], P.wall), k));
-    M.add("tier2/openings", "plaster", onFace(extrude(shape(archRingOutline(a2, t2.ring)), 0.06, 0), k));
+    M.add(part, "plaster", onFace(extrude(shape(archRingOutline(a2, t2.ring)), 0.06, 0), k));
     // balustrade: a low panel with round-topped slots
-    const slots = [0, 1, 2, 3].map((i) => slot(-0.27 + i * 0.18, t2.sill + 0.16, t2.sill + t2.balustrade - 0.14, 0.09));
+    const slots = [0, 1, 2, 3].map((i) => slot(-0.27 + i * 0.18, sill + 0.16, sill + balH - 0.14, 0.09));
     const bw = a2.span;
-    M.add("tier2/balustrades", "plaster", onFace(extrude(shape(rect(-bw / 2, t2.sill, bw / 2, t2.sill + t2.balustrade), slots), 0.08, -0.14), k));
-    M.add("tier2/balustrades", "plaster", onFace(box(bw + 0.16, 0.07, 0.24, [0, t2.sill + t2.balustrade, -0.1]), k));
+    M.add(stepSill ? part : "tier2/balustrades", "plaster", onFace(extrude(shape(rect(-bw / 2, sill, bw / 2, sill + balH), slots), 0.08, -0.14), k));
+    M.add(stepSill ? part : "tier2/balustrades", "plaster", onFace(box(bw + 0.16, 0.07, 0.24, [0, sill + balH, -0.1]), k));
+    if (stepSill) M.add(part, "plaster", onFace(box(bw + 0.2, 0.08, P.wall + 0.06, [0, sill - 0.08, -P.wall / 2 + 0.04]), k));   // sill
   }
+  // the sloping white band that follows the stair, face by face
+  const b = st.band, slope = (b.to[1] - b.from[1]) / (b.to[0] - b.from[0]);
+  b.faces.forEach((k, i) => {
+    const u0 = Math.max(b.from[0], i * face), u1 = Math.min(b.to[0], (i + 1) * face);
+    if (u1 <= u0) return;
+    const yAt = (u) => b.from[1] + (u - b.from[0]) * slope, x = (u) => u - i * face - face / 2;
+    const strip = [[x(u0), yAt(u0) - b.height / 2], [x(u1), yAt(u1) - b.height / 2], [x(u1), yAt(u1) + b.height / 2], [x(u0), yAt(u0) + b.height / 2]];
+    M.add("tier2/stairBand", "plaster", onFace(extrude(shape(strip), b.out, 0), k));
+  });
   const rc = P.roofCornice;
   M.add("roofCornice", "plaster", sweep(path, [
     [0, rc[0]], [0.05, rc[0] + 0.05], [0.05, rc[0] + 0.2], [0.1, rc[0] + 0.24], [0.1, rc[0] + 0.42], [0.16, rc[0] + 0.48],

@@ -32,7 +32,9 @@ const DEAD = 0.18;       // dead zone: ±18 % of the model's half-width around i
 const SWITCH_DELAY = 0.28;   // s a side change must be wanted before it happens
 const FADE = 0.16;       // s for a fade out (and again for the fade in)
 const SLIDE = 14;        // px slide during a side change
-const GLIDE = 0.09;      // s smoothing time for positions
+const GLIDE = 0.09;
+const MARK_R = 10;       // numbered marker radius (px), see .l2-marker
+const MARK_GAP = 26;     // markers' centres at least this far apart → they never touch      // s smoothing time for positions
 
 const v = new THREE.Vector3();
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -84,12 +86,15 @@ export function createLabels2D({ layer, labels, color = "#FF6F3C" }) {
   const items = labels.map((L, i) => {
     const line = document.createElementNS(SVGNS, "line");
     const dot = document.createElementNS(SVGNS, "circle"); dot.setAttribute("r", "3");
-    svg.append(line, dot);
+    // list mode: a marker pushed away from its point gets a short line + dot to the part
+    const mline = document.createElementNS(SVGNS, "line"), mdot = document.createElementNS(SVGNS, "circle");
+    mdot.setAttribute("r", "2.5"); mline.setAttribute("class", "l2-mline"); mdot.setAttribute("class", "l2-mdot");
+    svg.append(line, dot, mline, mdot);
     const box = el("div", "l2-label", root, `<b>${esc(L.title)}</b><span>${esc(L.text)}</span>`);
     const marker = el("div", "l2-marker", root, String(i + 1));
     const row = el("div", "l2-row", list, `<span class="l2-num">${i + 1}</span><span><b>${esc(L.title)}</b> ${esc(L.text)}</span>`);
     return {
-      L, i, line, dot, box, marker, row,
+      L, i, line, dot, box, marker, row, mline, mdot, mx: null, my: null, mtx: 0, mty: 0,
       p: new THREE.Vector3(...L.point), sx: 0, sy: 0, behind: false,
       side: null, want: null, wantSince: 0,        // committed side, wished side
       tx: 0, ty: 0, x: 0, y: 0, op: 0, shown: null, // target + current position (px), opacity
@@ -225,6 +230,49 @@ export function createLabels2D({ layer, labels, color = "#FF6F3C" }) {
     return null;
   }
 
+  /* list mode: markers start on their points; any two closer than MARK_GAP are pushed apart
+     (equally, along the line between them) until none touch. They stay between the top pieces
+     and the list. A marker that had to move shows a short line back to its point. */
+  function spreadMarkers(lim, vw, listTop) {
+    const top = lim.top + MARK_R, bottom = Math.min(lim.bottom, listTop - GAP) - MARK_R;
+    const P = items.map((it) => ({ it, x: it.sx, y: it.sy }));
+    // keep inside the free band FIRST (points behind the list are lifted onto its edge), then push apart
+    const clamp = () => { for (const Q of P) { Q.x = Math.min(vw - MARGIN - MARK_R, Math.max(MARGIN + MARK_R, Q.x)); Q.y = Math.min(bottom, Math.max(top, Q.y)); } };
+    clamp();
+    for (let pass = 0; pass < 80; pass++) {
+      let moved = false;
+      for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+        const A = P[a], B = P[b];
+        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+        if (d >= MARK_GAP) continue;
+        if (d < 0.01) { const ang = (a * 2.4 + b) % (2 * Math.PI); dx = Math.cos(ang); dy = Math.sin(ang); d = 1; } else { dx /= d; dy /= d; }
+        // both pinned at the top or bottom edge (e.g. points hidden behind the list) → push sideways only
+        const pinned = (Q) => Q.y <= top + 0.5 || Q.y >= bottom - 0.5;
+        if (pinned(A) && pinned(B) && Math.abs(A.y - B.y) < MARK_GAP) {
+          dx = Math.abs(dx) > 0.05 ? Math.sign(dx) : (a % 2 ? -1 : 1); dy = 0;
+          d = Math.abs(B.x - A.x);
+        }
+        const push = (MARK_GAP - Math.min(d, MARK_GAP)) / 2 + 0.5;
+        A.x -= dx * push; A.y -= dy * push; B.x += dx * push; B.y += dy * push;
+        moved = true;
+      }
+      clamp();
+      if (!moved) break;
+    }
+    // two short lines crossing → swap those markers' places (each line still ends at its own point)
+    for (let pass = 0; pass < 6; pass++) {
+      let swapped = false;
+      for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+        const A = P[a], B = P[b];
+        if (segCross({ x: A.it.sx, y: A.it.sy }, A, { x: B.it.sx, y: B.it.sy }, B)) {
+          [A.x, B.x] = [B.x, A.x]; [A.y, B.y] = [B.y, A.y]; swapped = true;
+        }
+      }
+      if (!swapped) break;
+    }
+    for (const Q of P) { Q.it.mtx = Q.x; Q.it.mty = Q.y; }
+  }
+
   const api = {
     setModel(m) { model = m; boxes = m ? modelBoxes(m) : []; for (const it of items) { it.side = null; it.op = 0; } colsOp = listOp = 0; },
     setVisible(b) { visible = b; if (!b) for (const it of items) { it.side = null; it.op = 0; } },
@@ -259,10 +307,18 @@ export function createLabels2D({ layer, labels, color = "#FF6F3C" }) {
       list.style.opacity = listOp;
       list.style.visibility = listOp > 0 ? "visible" : "hidden";
 
+      if (listOp > 0 || mode === "list") spreadMarkers(lim, vw, list.getBoundingClientRect().top - layer.getBoundingClientRect().top);
       for (const it of items) {
-        // markers (list mode)
+        // markers (list mode): at their point, or pushed apart with a short line back to it
+        if (it.mx === null) { it.mx = it.mtx; it.my = it.mty; }
+        it.mx += (it.mtx - it.mx) * k; it.my += (it.mty - it.my) * k;
         it.marker.style.opacity = listOp;
-        it.marker.style.transform = `translate(${it.sx}px, ${it.sy}px) translate(-50%, -50%)`;
+        it.marker.style.transform = `translate(${it.mx}px, ${it.my}px) translate(-50%, -50%)`;
+        const moved = Math.hypot(it.mx - it.sx, it.my - it.sy) > MARK_R;
+        it.mline.setAttribute("x1", it.sx); it.mline.setAttribute("y1", it.sy);
+        it.mline.setAttribute("x2", it.mx); it.mline.setAttribute("y2", it.my);
+        it.mdot.setAttribute("cx", it.sx); it.mdot.setAttribute("cy", it.sy);
+        it.mline.style.opacity = it.mdot.style.opacity = moved ? listOp : 0;
 
         if (mode === "cols" && cols) {
           if (it.side === null) { it.side = it.cand; it.x = it.tx + (it.side === "L" ? -SLIDE : SLIDE); it.y = it.ty; }
@@ -303,6 +359,7 @@ export function createLabels2D({ layer, labels, color = "#FF6F3C" }) {
           line: it.side ? [it.side === "L" ? it.x + it.w : it.x, it.y + it.h / 2, it.sx, it.sy] : null,
         })),
         list: listOp > 0 ? list.getBoundingClientRect().toJSON() : null,
+        markers: listOp > 0 ? items.map((it) => [it.mx, it.my]) : null,
       };
     },
 

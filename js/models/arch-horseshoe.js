@@ -13,7 +13,7 @@ import {
   wallOutline, sweep, rectPath, cylinder,
 } from "./common.js";
 
-export const VERSION = "v1";
+export const VERSION = "v2";
 
 /* ====== EDIT HERE: sizes in metres, colours ====== */
 export const PARAMS = {
@@ -95,9 +95,6 @@ export function build(P = PARAMS) {
     M.add("grille", "iron", box(0.022, 1.65 - 0.1, 0.022, [x - gw / 6 * 0.35, P.floor + 0.1, gz]), box(0.022, 1.65 - 0.1, 0.022, [x + gw / 6 * 0.35, P.floor + 0.1, gz]));
   }
 
-  // ---------- the verandah behind, in shadow ----------
-  M.add("interior", "shade", box(2 * footX + 0.6, P.wallTop, 0.05, [0, 0, -2.0]));
-  M.add("interior", "shade", box(2 * footX + 0.6, 0.05, 2.0, [0, P.floor - 0.05, -1.0]));
 
   const m = M.build("Horseshoe Arch");
   m.userData.height = sc[1];
