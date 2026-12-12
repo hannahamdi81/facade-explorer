@@ -33,6 +33,24 @@ OCTAGONAL CORNER TOWER
   13.46–15.09, narrowing from 1.6 to ≈ 0.45 at the top
 - Top cornice 15.94–16.92, outer width 7.05 across flats (projects ≈ 0.4)
 
+OCTAGONAL CORNER TOWER, v3 (faces, from the front/rear + left/right elevations and photos)
+- Face names (right-hand tower, street to the north): N front · NW front diagonal · NE outer corner
+  (sign) · E right side · SE back-right diagonal · S joined to side wing · SW inner corner · W joined
+  to the front wing (opens onto the front verandah)
+- Tier heights on the drawing: ground floor 5.013 · first floor 5.844 · roof tier 3.965 · peak 14.215
+- Totals: front elevation 29.433, side elevation 29.037 (difference ≈ 0.40 = the plinth)
+- Ground tier: blind pointed arches on NW, N, NE, E, SE only (same level)
+- First floor: round arches on N, NW, NE at the same level (N largest: opening ≈ 1.05, NW/NE ≈ 0.85),
+  deep recesses with a small round-arched lattice window at the back (≈ 0.42 wide, 6.3–7.0)
+- Spiral stair openings (open, small balustrades; the drawing shows them blind, the photos open):
+  SE medium, E highest. Sloping band: level ≈ 9.4 across NE, then down across E and SE to ≈ 5.6
+  at the SE/S corner (≈ 36°); each opening sits just above it (estimated from photos)
+- Face W (plain white plaster, ground + first floor only):
+  ground gate: pointed horseshoe arch ≈ 1.1 wide, 0.40 → apex ≈ 3.5, iron gate to ≈ 2.45 (estimated)
+  first-floor door: round-arched recess ≈ 1.25 × 3.0, door ≈ 0.85 × 2.05, keyhole fanlight r ≈ 0.3
+  (estimated from photos)
+- Top tier: jali windows on all 8 faces
+
 DOME (on top of the tower cornice, 16.92 → 29.43)
 - Serrated parapet (petals) 16.95–17.30, petal ≈ 0.5 wide, on the 7.05 cornice edge
 - Small domes: 8 around (drawing shows 4 across the front), bulb 1.4 wide × 1.0 tall
@@ -88,5 +106,5 @@ ARCHES (one bay each)
 
 NOT IN THE DRAWING (estimated from the photos and SketchUp screenshots)
 - Depths: wall thickness, how far piers/blocks/cornices project, recess depths
-- The back of the tower (all 8 faces modelled the same)
+- The tower doors and stair openings (sizes estimated from the photos)
 - Lattice (jali) patterns, roof brackets, iron grilles: simplified

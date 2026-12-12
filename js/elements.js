@@ -80,10 +80,12 @@ const ELEMENTS = [
     color: "#5D8A8A",
     // DRAFT labels
     labels: [
-      { title: "Top cornice", text: "Deep ledge that carries the dome.", point: [0, 16.6, 3.53] },
-      { title: "Jali windows", text: "Lattice heads over louvred shutters.", point: [0, 14.2, 2.97] },
-      { title: "Round-headed openings", text: "Some step up with the spiral stair.", point: [0, 8.2, 3.18] },
-      { title: "Blind arches", text: "Pointed arches set into the wall.", point: [0, 4.3, 3.18] },
+      // Tower v3 faces: N = +z (street), E = +x (outer side), W = −x (front wing / verandah)
+      { title: "Jali windows", text: "Lattice crowns on all 8 faces.", point: [0, 14.2, 2.97] },
+      { title: "Front arches", text: "3 round arches at one level.", point: [0, 7.7, 2.9] },
+      { title: "Stair openings", text: "Two step up with the spiral stair.", point: [3.05, 9.6, 0] },
+      { title: "Verandah doors", text: "Ground + first floor.", point: [-3.0, 6.6, 0] },
+      { title: "Blind arches", text: "5 pointed arches on the outer faces.", point: [2.22, 4.2, 2.22] },
     ],
   },
   {

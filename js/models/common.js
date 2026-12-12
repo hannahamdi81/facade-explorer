@@ -21,6 +21,7 @@ export const COLORS = {
   shutter: "#e6e3dc",      // louvred timber shutters (painted)
   glass: "#3c4650",
   shade: "#8a847b",        // the verandah / corridor wall seen through the arches (in shadow)
+  door: "#9c9474",         // painted timber doors (khaki / olive)
 };
 
 /* ---------------- painted textures ---------------- */
@@ -174,6 +175,7 @@ export function makeMaterials(colors = COLORS, bands = []) {
     shutter: std({ map: louvreTexture(colors) }),
     glass: std({ color: colors.glass, roughness: 0.2, metalness: 0.3 }),
     shade: std({ color: colors.shade, roughness: 1 }),
+    door: std({ color: colors.door, roughness: 0.7 }),
     lattice: std({ color: colors.plaster, map: latticeTexture(6), alphaTest: 0.5, side: THREE.DoubleSide }),
     dotLattice: std({ color: colors.plaster, map: dotLatticeTexture(), alphaTest: 0.5, side: THREE.DoubleSide }),
   };
@@ -363,7 +365,7 @@ export const rectPath = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, 
 /* MOULDING sweep: runs a profile around a closed plan path (octagon, rectangle…).
    profile = list of [out, y]: how far OUT from the path (metres) at each height, bottom → top.
    Corners are mitred, so cornices, plinths and string courses wrap neatly. */
-export function sweep(path, profile, { capTop = true, capBottom = false } = {}) {
+export function sweep(path, profile, { capTop = true, capBottom = false, skip = [] } = {}) {
   const n = path.length, cxz = path.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
   // outward normal of each edge
   const en = path.map((p, i) => {
@@ -389,6 +391,7 @@ export function sweep(path, profile, { capTop = true, capBottom = false } = {}) 
     const no = y1 - y0, ny = -(o1 - o0);                  // outward normal of this profile step
     if (Math.abs(no) < 1e-9 && Math.abs(ny) < 1e-9) continue;
     for (let i = 0; i < n; i++) {
+      if (skip.includes(i)) continue;                     // leave this side out (e.g. inside a verandah)
       const j = (i + 1) % n, want = new THREE.Vector3(en[i][0] * no, ny, en[i][1] * no);
       tri(rings[k][i], rings[k][j], rings[k + 1][j], want);
       tri(rings[k][i], rings[k + 1][j], rings[k + 1][i], want);
@@ -502,4 +505,29 @@ export function stats(obj) {
   let tris = 0, meshes = 0;
   obj.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
   return { triangles: Math.round(tris), meshes };
+}
+
+/* MIRROR a built model left ↔ right (x → −x), e.g. the left corner tower is a mirror copy of the
+   right one. Flips every mesh's geometry and fixes the triangle order, so faces still point outwards. */
+export function mirrorX(object) {
+  object.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry;
+    g.scale(-1, 1, 1);                                     // positions + normals
+    if (g.index) {
+      const a = g.index.array;
+      for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; }
+      g.index.needsUpdate = true;
+    } else {
+      for (const attr of Object.values(g.attributes)) {
+        const a = attr.array, n = attr.itemSize;
+        for (let i = 0; i < attr.count; i += 3) for (let k = 0; k < n; k++) {
+          const p = (i + 1) * n + k, q = (i + 2) * n + k, t = a[p]; a[p] = a[q]; a[q] = t;
+        }
+        attr.needsUpdate = true;
+      }
+    }
+    g.computeBoundingBox(); g.computeBoundingSphere();
+  });
+  return object;
 }

@@ -13,7 +13,7 @@
 - **Overall: about 80% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
-  - Octagonal Corner Tower **v2** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
+  - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
 - **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
@@ -31,7 +31,8 @@
 - ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with **flat labels** in a left and a right column (title + one short line, DRAFT text) and thin lines to the parts. Labels never cover each other, the title, the buttons or the model, and the lines never cross. No room (zoomed in, narrow screen) → numbered markers on the model + a numbered list. When you walk round the model, a label changes side calmly (short fade + slide, no flicker near the middle). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, and the other 2 arches, their name tags and the frame disappear → All arches brings them back.
 - ✅ **Arches v2:** the grey floor slab and grey back wall are gone; the back is open, like Pilaster and Brick.
-- ✅ **Tower v2:** the spiral stair shows on the middle tier: on the left and front-left faces the openings are short and step up (with small balustrades), and a sloping white band rises between them, as in your photos. 2 new tower photos on `?models`.
+- ✅ **Tower v3:** openings face by face, as on the real tower. Only the 5 free faces have arches: ground tier = 5 blind pointed arches; first floor = 3 round arches at one level on the front faces (deep recesses with a small lattice window at the back) + 2 open spiral-stair openings on the outer side that step up above the sloping white band; the 2 faces joined to the building are plain; the verandah face (W) is white plaster with the ground-floor gate (star grille) and the first-floor door (4 panels, keyhole fanlight). Jali windows on all 8 faces. The stair was on the wrong (mirrored) side in v2: fixed. A `mirror` option makes the left tower.
+- ✅ (old) **Tower v2:** the spiral stair shows on the middle tier: on the left and front-left faces the openings are short and step up (with small balustrades), and a sloping white band rises between them, as in your photos. 2 new tower photos on `?models`.
 - ✅ **Numbered markers never overlap:** when they bunch up they are pushed apart, with a short line back to their point.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
 - ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
@@ -44,6 +45,14 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Tower v3: correct openings face by face
+- **Changed:** the tower now follows your face list (N, NW, NE, E, SE free; S, SW joined; W verandah). v2 had arches on all 8 faces and the stair mirrored onto the front-wing side; v3 fixes both. New: the 2 verandah doors on W (ground gate with an 8-point star grille + bar grille in the arch head; first-floor round-arched recess with a 4-panel door and keyhole fanlight), small lattice windows at the back of the 3 front arches, `mirror` option for the left tower (stair on its west side). Overall height still 16.92 m.
+- **Photos:** `reference/tower_8.jpg` (first-floor door), `tower_9.jpg` (ground gate), `tower_10.jpg` (corner). Your spiral_1 photo was already in the project as `tower_6.jpg`, so it was not added twice. The 2 drawing PDFs were only read, not saved; only numbers went into `reference/measurements.txt`.
+- **Labels (DRAFT):** Jali windows, Front arches, Stair openings, Verandah doors, Blind arches ("Top cornice" removed: the Dome shows it).
+- **Files changed:** `js/models/tower.js` (v3), `js/models/common.js` (`mirrorX`, plinth `skip`, door colour), `js/models/index.js` (build options, photos), `js/elements.js` (tower labels), `reference/measurements.txt`, `reference/tower_8/9/10.jpg`, `tools/test-models.js` (faces + mirror check, 4 views).
+- **Tested:** emulated Pixel 7, iPhone 14 and iPhone SE. Tower: right parts on the right faces (5 blind arches, 3 level + 2 stair openings, 8 jali, 2 doors on W), 16.92 m tall, about 26,000 triangles / 29 pieces (budget OK); the mirrored tower has the same size with the stair and doors on the other side. 4 views checked (front, right side, corner, verandah side). Labels: no overlaps, no crossing lines on all 3 phones. Element view, all models, explore and intro tests pass. No errors.
+- **Not testable here:** real phone speed; how it compares with the real tower in AR.
+
 ### 2026-12-12 – A+ Sunburst applied everywhere
 - **Changed:** you picked A+, so the whole app now has the graphic layer (see Done so far): buttons, title chip, progress bar, element title (in the element colour), hints, toast, panels, labels + numbered list + markers, facade dots + dot names, arch frame + arch name tags, and the `?models` page.
 - **Files changed:** `css/style.css` (A+ layer at the end), `js/ui-paint.js` (new: the same decorations for canvas-drawn pieces), `js/explore-scene.js` (dots, dot names), `js/element-view.js` (arch frame, name tags), `PROGRESS.md`, `CLAUDE.md`, `README.md`.
@@ -163,6 +172,7 @@
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
 - Pilaster and Brick share the same orange (your palette has 4 accent colours for 5 elements). **Explore.** Fix: tell me if you want a different pairing.
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
+- Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
 - No ANIMATE button yet. **Animate.** Fix: Phase D.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
@@ -190,7 +200,7 @@
 
 ## Questions for me
 - Is A+ readable over the camera outdoors? Too busy, or just right?
-- Tower v2: do the stair openings and band match the real tower?
+- Tower v3: do the stair openings, band and the 2 doors match the real tower?
 - In room AR, do the labels stay calm when you walk round the model?
 - Pilaster v2: is anything missing on the entrance bay?
 - Does 📍 Move work now (tapping the floor, and ✓ Place here)?

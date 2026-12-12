@@ -68,4 +68,5 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - Shared colours (brick mix, mortar, plaster, white dome…) are in `COLORS` in `js/models/common.js`.
 - Every model is split into **named parts** (e.g. `drum`, `onionDome`, `pierLeft/chhatri/roof`). Open `?models` → **Parts** to see them.
 - Sizes come from the measured drawing: `reference/measurements.txt` (numbers only; the drawing itself is not in this project).
+- The tower (`tower.js`, v3) uses face names N, NW, NE, E, SE, S, SW, W (N = street, E = outer side, W = front wing / verandah). `build(PARAMS, { mirror: true })` gives the left tower (or `buildModel("tower", { mirror: true })`).
 - Real size in metres, so human scale in Phase D is correct. Each model stays well under 2 MB (they are a few KB of code) and under 30,000 triangles.
