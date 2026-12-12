@@ -12,7 +12,7 @@ const EXPECT = {
   rounded: { parts: ['archRing', 'columns', 'capitals', 'balustrade'] },
   tower: { height: [16.8, 17.0], parts: ['plinth', 'tier1', 'tier2', 'tier3', 'roofCornice', 'topCornice'] },
   dome: { height: [12.3, 12.7], parts: ['serratedParapet', 'smallDomes', 'drum', 'onionDome', 'finial', 'spire'] },
-  pilaster: { parts: ['pierLeft', 'pierRight', 'wall', 'pierLeft/chhatri', 'pierRight/chhatri'] },
+  pilaster: { parts: ['pierLeft', 'pierRight', 'pierLeft/chhatri', 'pierRight/chhatri', 'pierLeft/balcony', 'entranceBay/wall', 'entranceBay/mainArch', 'entranceBay/fanGrille', 'entranceBay/gate', 'entranceBay/archWindow', 'entranceBay/tracery', 'entranceBay/crownArch'] },
   brick: { parts: ['redBrick', 'whiteBand', 'plinth'] },
 };
 const BUDGET = { triangles: 60000, meshes: 60 };

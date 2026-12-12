@@ -50,11 +50,19 @@ function log(msg) {
 
 /* called every frame by room / gyro mode */
 const onFrame = (t) => { if (elementView) elementView.update(t); };
+/* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
+let lastLabelT = 0;
+const LABEL_AVOID = () => [document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
+const onAfterFrame = (t) => {
+  const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
+  if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
+};
 
 /* ===================== A. CARD INTRO ===================== */
 async function runIntro() {
   ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout"]
     .forEach((id) => show(id, false));
+  if (elementView) elementView.destroy();
   elementView = null; currentEl = null; busy = false;
   $("loading-text").textContent = "Starting camera…";
   show("loading"); show("scan-hint", false); show("lost-hint", false); show("btn-explore", false);
@@ -107,7 +115,7 @@ function enterExploreUI(mode) {
 async function startGyroMode(motionPromise, showArcoreCard = false) {
   const motionAllowed = await motionPromise;
   const scene3d = await createExploreScene(explored);
-  const ctrl = await startGyro({ container: $("ar-container"), scene3d, motionAllowed, onTap: onTapDot, onEditTap, onFrame });
+  const ctrl = await startGyro({ container: $("ar-container"), scene3d, motionAllowed, onTap: onTapDot, onEditTap, onFrame, onAfterFrame });
   world = { ...ctrl, scene3d };
   enterExploreUI("gyro");
   if (showArcoreCard && isAndroid) show("arcore-card");
@@ -124,7 +132,7 @@ async function startRoomMode() {
     onMoveFail: () => toast("Point at the floor until you see the yellow ring"),
     onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
     onEnded: () => { world = null; runIntro(); },      // visitor pressed the phone's Back button
-    onFrame, log,
+    onFrame, onAfterFrame, log,
   });
   world = ctrl;
   enterExploreUI("room");
@@ -186,7 +194,7 @@ async function openElement(el) {
   show("element-ui"); show("gesture-layer");
   $("element-title").textContent = el.name;
   try {
-    const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: world.scene3d.width, time: world.time() });
+    const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: world.scene3d.width, time: world.time(), labelLayer: $("labels-layer") });
     world.scene.add(v.root);
     elementView = v;
     updateElementUI();

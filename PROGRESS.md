@@ -5,14 +5,16 @@
   - **A. Card intro** (20%): ✅ done
   - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; Move fixed in Phase C, to confirm)
   - **C. Element view + 3D infographic + gestures** (25%): ✅ done (to confirm on your Oppo)
-  - **C2. Real models, built in code** (part of C): ✅ v1 done, waiting for your feedback
+  - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
+  - **Feedback part 1** (UI style, labels, Pilaster): labels ✅ · Pilaster v2 ✅ · new UI style ⏳ **waiting for you to pick Option A or B** on `?style`
   - **D. ANIMATE + SNAP photo** (20%): next
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 75% done.**
+- **Overall: about 78% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v1** · Pointed Arch **v1** · Rounded Arch **v1**
-  - Octagonal Corner Tower **v1** · Dome **v1** · Pilaster **v1** · Red & White Brick **v1**
+  - Octagonal Corner Tower **v1** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
+- **Style preview page (pick one):** https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
@@ -25,9 +27,11 @@
   - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
   - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
 - ✅ 5 numbered pulsing dots with big, easy tap areas.
-- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with a **3D infographic** (3–4 labels with arrows to the parts, DRAFT text). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
+- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with **flat labels** in a left and a right column (title + one short line, DRAFT text) and thin lines to the parts. Labels never cover each other, the title, the buttons or the model, and the lines never cross. No room (zoomed in, narrow screen) → numbered markers on the model + a numbered list. When you walk round the model, a label changes side calmly (short fade + slide, no flicker near the middle). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, the others fade → tap another to swap → ▦ All back to the frame.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
+- ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
+- ✅ **Fonts stored in the project** (free, open licence) and a **style preview page** (`?style`) with 2 options.
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
@@ -35,6 +39,21 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Feedback part 1: labels that never overlap, Pilaster v2, style preview
+- **Labels:** the old 3D label cards (stacked above/below, could overlap) are replaced by flat labels on the screen that follow the model every frame. Left/right columns beside the model, sorted by height so lines don't cross, kept clear of the title, hint, progress bar and buttons. If there's no room: numbered markers + a list. Side changes wait a moment and use a short fade/slide, with a "dead zone" near the middle, so nothing flickers when you walk round the model. Label texts shortened to about 35 characters. Models are now a bit bigger, with room for the labels.
+- **Pilaster v2:** full entrance bay + pier openings, windows and balconies (see Done so far). The museum sign is left out on purpose. New numbers added to `reference/measurements.txt` (numbers only). Labels: Chhatri, Crown arch, Stepped pier, Entrance arch (Plinth and Wide eave removed; the eave is now in the Chhatri text).
+- **Style:** fonts are now inside the project (Barlow Condensed, Inter, Space Mono, Oswald, DM Sans, IBM Plex Mono). `?style` shows the same screen in **Option A "Cream poster"** and **Option B "Navy night"**. The new style is NOT applied everywhere yet: **pick one first**. Until then the app still has the old buttons, and the new labels use cream colours.
+- **Files added/changed:**
+  - `js/labels2d.js` (new): the flat label system; `js/infographic.js` removed
+  - `js/style-preview.js`, `css/ui-themes.css`, `css/fonts.css` (new), `assets/fonts/` (new, 284 KB, with licence files)
+  - `js/element-view.js`, `js/main.js`, `js/world-room.js`, `js/world-gyro.js`: labels drawn after each frame
+  - `js/model-preview.js`: same labels on `?models`
+  - `js/models/pilaster.js` (v2), `js/elements.js` (short texts, auto sides, Pilaster labels), `reference/measurements.txt`
+  - `index.html` (`?style`, labels layer, local fonts), `css/style.css` (label style)
+  - `tools/test-labels.js` (new), `tools/test-models.js` (Pilaster v2 parts)
+- **Tested:** emulated Pixel 7, iPhone 14 and the short iPhone SE: all 7 models in the AR view (gyro) and on `?models`, also zoomed in and turned all the way round: no overlaps, no crossing lines (24 / 24 checks on each phone), only 3–4 side changes per full turn. Models, element view, explore and intro tests all pass on Pixel 7 + iPhone 14. Pilaster v2: about 25,600 triangles, 52 pieces (budget OK). No errors.
+- **Not testable here:** real room AR (walking round the model with the labels), real speed on your Oppo.
+
 ### 2026-12-11 – Phase C2: real models, built in code
 - **Change of plan:** no SketchUp models. I built all the models in code from your measured drawing (sizes) and your photos (colours, details). Only the measurements were saved (`reference/measurements.txt`); your drawing, the entrance crop and the entrance photo are NOT in the project.
 - **Built (all v1):** Horseshoe Arch (ground-floor bay with fan grille + gate), Pointed Arch (3 verandah bays, curving inward at the springing), Rounded Arch (side bay, also curving inward), Octagonal Corner Tower (3 tiers up to the top cornice, no dome), Dome (serrated parapet, 8 small domes, drum, onion dome, stepped finial, spire), Pilaster (both piers + chhatris + plain wall between), Red & White Brick (wall section with a toothed end). Arches now sit in a 3-arch frame. Label arrows moved onto the new parts (texts still DRAFT). New `?models` preview page.
@@ -115,8 +134,9 @@
 ## Not working yet / known issues
 - The Move fix and gestures in room AR are untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
-- On small screens the 4th label can sit behind the hint for the first 4.5 s. **Element view.** Fix: the hint disappears by itself (or pinch to zoom).
-- Tall models (Tower, Pilaster, Dome) look small at first, because the labels take space above and below. **Element view.** Fix: pinch to zoom; tell me if you want them bigger.
+- The new UI style is only on the `?style` page so far; the app still has the old cartoon buttons (the new labels are already cream). **All.** Fix: you pick A or B, then I apply it everywhere.
+- The site still loads the old fonts from Google Fonts (for the old buttons). **All.** Fix: removed when the new style is applied.
+- Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Models v1 are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
 - No ANIMATE button yet. **Animate.** Fix: Phase D.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
@@ -127,6 +147,7 @@
 
 ## Files I still need to provide
 - Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
+- **Your style choice:** Option A or Option B on `?style` (or changes to one of them)
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
 - A clearer facade photo, or a **cut-out PNG** (about 2048 px wide, transparent background, under 1.5 MB)
@@ -134,17 +155,19 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You check the models on your Oppo (`?models`, and in AR) and send feedback with version numbers.
-2. I refine the models (v2, v3…) until you're happy.
-3. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
+1. You pick a style on `?style` (A or B) → I apply it everywhere (buttons, title, progress, dots, arch frame, `?models`) and remove Google Fonts.
+2. You check the labels and Pilaster v2 on your Oppo, then send Feedback part 2.
+3. I refine the models (v2, v3…) until you're happy.
+4. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Option A "Cream poster" or Option B "Navy night"?
+- In room AR, do the labels stay calm when you walk round the model?
+- Pilaster v2: is anything missing on the entrance bay?
 - Does 📍 Move work now (tapping the floor, and ✓ Place here)?
-- Are the labels readable on your Oppo? Too big, too small, or too many?
 - Do the gestures feel natural (turn, zoom, move, twist)?
 - Is the plinth about 0.40 m (street → ground floor level)? That makes your heights add up to 29.43 m.
 - Do the models look like the real building? What should change first?
-- Should tall models (Tower, Pilaster) be bigger in the AR view?

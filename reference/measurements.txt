@@ -48,15 +48,32 @@ ENTRANCE BAY PIERS ("Pilaster", one block on each side of the entrance)
 - Block width 3.28 (two pier strips 1.0 each + middle bay 1.25)
 - Block centres 4.34 left/right of the entrance centre line; gap between blocks 5.41
 - Plinth 0–1.0 (base step ≈ 0.1 wider each side)
-- Ground floor blind pointed niche in the middle bay: 1.1 wide, sill 3.17, springing ≈ 3.7, apex 4.64
+- Ground floor small pointed arched opening in the middle bay: ring 1.2 wide, opening ≈ 0.95,
+  sill ≈ 2.95, apex ≈ 4.6 (v1 used 1.1 / 3.17)
 - First floor string course 5.15–5.41
-- First floor cusped window in the middle bay: opening 1.0 wide, 5.41 → apex 9.4, with colonettes
+- First floor cusped window in the middle bay: opening 1.0 wide, 5.41 → apex 9.4, with colonettes;
+  small balcony: slab ≈ 5.3–5.41, railing 5.41–6.1 (projection ≈ 0.3 estimated)
 - Roof cornice stack 11.05–12.03, width 3.94 (projects ≈ 0.33 each side)
 - Parapet block 12.03–13.2, with a round-arched vent: ring 2.0 wide
 - Cornice slab at 13.2, width 3.58
 - CHHATRI: base 13.2–13.78 (3.07 wide) with lattice panel 1.3 × 0.3 · columns 13.78–14.8,
   ≈ 0.17 thick, 2.44 apart · roof/eave 14.8–15.4, 4.75 wide at the eave ·
   dome 15.4–16.95, 2.44 wide · finial 16.95–17.56
+
+ENTRANCE BAY (between the pier blocks, 5.41 wide) — Pilaster v2
+- Main entrance arch: opening ≈ 3.5 at the widest, springing ≈ 2.5, inner apex ≈ 4.3,
+  outer ring ≈ 4.4 wide, outer apex ≈ 4.7; fan grille hub at 2.92 (top of the gate), hub r ≈ 0.25;
+  gate 0.4 → 2.86, about 3.4 wide, 6 small pointed arches at ≈ 2.2–2.55
+- Big first-floor window (pointed horseshoe): outer ring ≈ 4.34 wide, outer apex ≈ 11.15;
+  opening ≈ 3.5 wide, inner apex ≈ 10.73, springing ≈ 8.1; sill 5.41; balcony slab 5.27–5.41,
+  ≈ 3.9 wide; transom 8.0–8.1; 3 casements ≈ 0.57 wide at x ≈ −0.8 / 0 / 0.8, 6.1 → 8.0;
+  4 slim columns at x ≈ ±0.42, ±1.22; balustrade 5.41–6.1
+- Tracery in the window head (rows of panes): round pane at 10.07 (r ≈ 0.2) · row 9.46–9.9 (3 panes) ·
+  row 8.9–9.38 (5 panes) · row 8.46–8.84 (7 panes) · slats 8.2–8.34
+- Crown arch (semicircle) above the bay cornice 11.05–11.3: centre ≈ 11.9, outer moulding r ≈ 1.99,
+  wide band r 1.2–1.8, inner moulding r 0.98–1.2, brick fill inside (opening ≈ 1.97 wide, top ≈ 12.9);
+  scalloped edge ≈ 17 petals at r ≈ 2.13, from ≈ 12° to 168°, top ≈ 14.2
+- Not modelled on purpose: the museum signboard and banners
 
 ARCHES (one bay each)
 - Horseshoe (ground floor arcade): bay 3.66 c/c, outer ring 3.05 wide, opening ≈ 2.56,

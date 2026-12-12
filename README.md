@@ -19,7 +19,8 @@ facade-explorer/
 ├── js/element-view.js  ← C: 3D model view, 3-arch frame, fading
 ├── js/models/          ← ✏️ the 3D models, BUILT IN CODE (one file per model, see below)
 ├── js/model-preview.js ← the ?models page: view each model next to its reference photos
-├── js/infographic.js   ← C: floating labels + arrows
+├── js/labels2d.js     ← C: flat labels + leader lines (never overlapping)
+├── js/style-preview.js ← ?style page: the 2 style options
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
 ├── assets/
 │   ├── images/         ← facade.jpg, card-placeholder.png
@@ -40,7 +41,7 @@ facade-explorer/
 | **Facade photo** | Replace `assets/images/facade.jpg` (same name), or use a cut-out PNG (below) |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the floating facade → copy the `hotspot: { x, y }` numbers into `js/elements.js` |
-| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short sentence), `point` = where the arrow touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`), `offset` = only its left/right sign is used (cards stack above/below the model automatically so they stay readable) |
+| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically so labels never overlap; with no room they become numbered markers + a list |
 | **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
 
 ## Cut-out facade PNG (transparent background)
@@ -52,7 +53,8 @@ facade-explorer/
 ## Testing links
 - `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read dot positions (dots don't open in edit mode)
-- `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the arrows
+- `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels
+- `?style`: style preview page (the 2 style options to choose from)
 - `?debug`: small on-screen log (taps, floor) for testing on a real phone
 
 ## Card design tips (for MindAR scanning)

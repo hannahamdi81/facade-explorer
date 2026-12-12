@@ -1,6 +1,6 @@
 /* =========================================================
    ELEMENT VIEW: the 3D model(s) of one element, floating in AR
-   in the same spot as the facade, with the 3D infographic.
+   in the same spot as the facade, with flat 2D labels (js/labels2d.js).
    - Arches: 3 arch types in a decorative frame (2 on top, 1 centred
      below); tap one → it comes forward and grows, the others fade.
    - Other elements: one model.
@@ -8,7 +8,7 @@
    Gestures (rotate / zoom / move / twist) act on the shown model.
    ========================================================= */
 import * as THREE from "three";
-import { createInfographic } from "./infographic.js";
+import { createLabels2D } from "./labels2d.js";
 import { buildModel } from "./models/index.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -65,19 +65,23 @@ function nameTexture(text) {
   });
 }
 
-/* a "holder" is what the gestures move: model + its labels, turning around the model's centre */
-function makeHolder(model, labels, color, W) {
+/* a "holder" is what the gestures move: the model, turning around its centre.
+   Its labels are flat 2D labels on the screen (js/labels2d.js), not part of the 3D scene. */
+function makeHolder(model, labels, color, W, layer) {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
-  const focusScale = fitScale(size, W * 0.38, W * 0.36);      // the model fills the middle of the view
+  // the model sits in the middle third of the view, leaving room for a label column on each side.
+  // Width = about its widest when turned, so turning it doesn't push the labels into the list.
+  const turnW = Math.max(size.x, size.z) * 1.08;
+  const focusScale = Math.min(W * 0.4 / turnW, W * 0.55 / size.y);
   const inner = new THREE.Group();
   inner.add(model);
-  const info = createInfographic(labels, color, { s: focusScale, W, top: box.max.y, bottom: box.min.y, cx: centre.x });
-  inner.add(info);
   inner.position.copy(centre).negate();
   const holder = new THREE.Group(); holder.add(inner);
+  const info = labels && labels.length ? createLabels2D({ layer, labels, color }) : null;
+  if (info) { info.setModel(model); info.setVisible(false); }
   holder.userData = {
-    info, size, focusScale,
+    info, size, focusScale, model,
     target: { pos: new THREE.Vector3(), scale: 1, fade: 1, dim: 1 },
     g: { yaw: 0, tilt: 0, zoom: 1, pan: new THREE.Vector3() },   // gesture values
     cur: { scale: 0.001, fade: 0, dim: 1 },
@@ -88,7 +92,7 @@ function makeHolder(model, labels, color, W) {
 function fitScale(size, w, h) { return Math.min(w / size.x, h / size.y); }
 
 /* ---------------- public ---------------- */
-export async function openElementView({ el, anchor, facadeWidth, time }) {
+export async function openElementView({ el, anchor, facadeWidth, time, labelLayer }) {
   await document.fonts.ready.catch(() => {});
   const root = new THREE.Group();
   anchor.updateMatrixWorld();
@@ -113,9 +117,8 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
     const models = await Promise.all(el.types.map((t) => loadModel(t.model)));
     el.types.forEach((t, i) => {
       const cx = cells[i][0] * gw, cy = cells[i][1] * gh;
-      const h = makeHolder(models[i], t.labels, el.color, W);
+      const h = makeHolder(models[i], t.labels, el.color, W, labelLayer);
       const u = h.userData;
-      u.info.visible = false;
       u.gridPos = new THREE.Vector3(cx, cy + gh * 0.04, 0.02);
       u.gridScale = fitScale(u.size, gw * 0.36, gh * 0.3);
       u.focusPos = new THREE.Vector3(0, W * 0.05, gw * 0.35);
@@ -135,7 +138,7 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
     });
   } else {
     const model = await loadModel(el.model);
-    const h = makeHolder(model, el.labels, el.color, W);
+    const h = makeHolder(model, el.labels, el.color, W, labelLayer);
     const u = h.userData;
     u.focusPos = new THREE.Vector3(0, W * 0.05, 0.05);   // a little higher: away from the buttons
     u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale;
@@ -180,10 +183,27 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
       }
     },
 
+    /* labels: call AFTER the frame is drawn (then the camera has this frame's pose, also in room AR).
+       avoid = the UI pieces the labels must keep clear of. */
+    updateLabels(camera, dt, avoid) {
+      const sh = shown();
+      for (const h of holders) {
+        const info = h.userData.info;
+        if (!info) continue;
+        // only the shown model has labels, once it has arrived and while the view is not fading out
+        const on = h === sh && fadeTarget === 1 && fade > 0.9 && h.userData.cur.fade > 0.9;
+        info.setVisible(on);
+        info.update(camera, dt, avoid);
+      }
+    },
+    labelsState() { const sh = shown(); return sh && sh.userData.info ? sh.userData.info.state() : null; },
+
     /* close: fade out, then call back */
     close(t) {
-      return new Promise((res) => { fadeFrom = fade; fadeTarget = 0; fadeStart = t; onFaded = res; });
+      for (const h of holders) if (h.userData.info) h.userData.info.setVisible(false);
+      return new Promise((res) => { fadeFrom = fade; fadeTarget = 0; fadeStart = t; onFaded = () => { api.destroy(); res(); }; });
     },
+    destroy() { for (const h of holders) if (h.userData.info) h.userData.info.destroy(); },
 
     /* arches: what was tapped? returns the arch index, or -1 */
     pick(origin, dir) {
@@ -201,8 +221,8 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
       focused = i;
       holders.forEach((h, j) => {
         const u = h.userData;
-        if (j === i) { u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale; u.target.fade = 1; u.target.dim = 1; u.info.visible = true; }
-        else { u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 0.35; u.target.dim = 0.55; u.info.visible = false; }
+        if (j === i) { u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale; u.target.fade = 1; u.target.dim = 1; }
+        else { u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 0.35; u.target.dim = 0.55; }
       });
     },
 
@@ -212,7 +232,7 @@ export async function openElementView({ el, anchor, facadeWidth, time }) {
       focused = -1;
       holders.forEach((h) => {
         const u = h.userData;
-        u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 1; u.target.dim = 1; u.info.visible = false;
+        u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale; u.target.fade = 1; u.target.dim = 1;
       });
     },
 

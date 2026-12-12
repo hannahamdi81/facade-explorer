@@ -1,0 +1,61 @@
+/* =========================================================
+   UI THEMES: the two style options for the new flat, poster-like look.
+   Every piece of the UI uses these variables, so switching the theme
+   (class theme-a / theme-b) restyles everything at once.
+   Palette: burnt orange #FF6F3C · space cream #F2EBD7 · retro teal #5D8A8A ·
+            cosmic navy #0D1B2A · vintage lavender #B39ACD · sunburst yellow #F2B705
+   ========================================================= */
+.theme-a, .theme-b {
+  --orange: #FF6F3C; --cream: #F2EBD7; --teal: #5D8A8A; --navy: #0D1B2A; --lavender: #B39ACD; --yellow: #F2B705;
+  --radius: 6px; --line: 1.5px;
+}
+/* Option A: "Cream poster" — cream panels, navy text and lines */
+.theme-a {
+  --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(13,27,42,.7); --edge: var(--navy);
+  --btn: var(--cream); --btn-text: var(--navy); --primary: var(--orange); --primary-text: var(--cream);
+  --fill: var(--teal); --track: rgba(13,27,42,.15); --leader: var(--navy); --accent: var(--yellow);
+  --head: "Barlow Condensed", "Arial Narrow", sans-serif; --head-w: 700; --head-track: .02em;
+  --body: "Inter", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
+}
+/* Option B: "Navy night" — navy panels, cream text, teal / lavender accents */
+.theme-b {
+  --panel: var(--navy); --panel-text: var(--cream); --panel-soft: rgba(242,235,215,.72); --edge: rgba(242,235,215,.55);
+  --btn: var(--navy); --btn-text: var(--cream); --primary: var(--orange); --primary-text: var(--navy);
+  --fill: var(--orange); --track: rgba(242,235,215,.2); --leader: var(--cream); --accent: var(--lavender);
+  --head: "Oswald", "Arial Narrow", sans-serif; --head-w: 600; --head-track: .04em;
+  --body: "DM Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ---------- components ---------- */
+.ui-btn { font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+  color: var(--btn-text); background: var(--btn); border: var(--line) solid var(--edge); border-radius: var(--radius);
+  min-height: 46px; padding: 0 18px; cursor: pointer; }
+.ui-btn:active { transform: translateY(1px); }
+.ui-btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.ui-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); color: var(--panel-text);
+  border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 7px 10px; }
+.ui-caption { font: 400 10.5px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.ui-progress { width: 64px; height: 6px; background: var(--track); border-radius: 0; overflow: hidden; }
+.ui-progress > i { display: block; height: 100%; background: var(--fill); }
+.ui-title { font: var(--head-w) 18px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+  background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius);
+  padding: 8px 14px 7px; display: inline-flex; align-items: center; gap: 8px; }
+.ui-title::before { content: ""; width: 8px; height: 8px; background: var(--el, var(--orange)); }
+.ui-hint { font: 400 12px/1.3 var(--body); background: var(--panel); color: var(--panel-text);
+  border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 6px 10px; }
+.ui-label { position: absolute; width: 132px; background: var(--panel); color: var(--panel-text);
+  border: var(--line) solid var(--edge); border-left: 4px solid var(--el, var(--orange)); border-radius: var(--radius); padding: 6px 8px 7px; }
+.ui-label b { display: block; font: var(--head-w) 14px/1.05 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; }
+.ui-label span { display: block; font: 400 11.5px/1.3 var(--body); color: var(--panel-soft); margin-top: 2px; }
+.ui-num { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none;
+  background: var(--el, var(--orange)); color: var(--navy); font: 700 10.5px/1 var(--mono); }
+.ui-list { background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius);
+  padding: 6px 10px; display: grid; gap: 5px; }
+.ui-list div { display: flex; gap: 8px; align-items: baseline; font: 400 11.5px/1.3 var(--body); }
+.ui-list b { font: var(--head-w) 13px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; margin-right: 4px; }
+.ui-dot { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-text); border: 2px solid var(--cream); font: 700 13px/1 var(--mono); }
+.ui-dot.done { background: var(--teal); color: var(--cream); }
+.ui-dotname { font: var(--head-w) 12px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
+  background: var(--panel); color: var(--panel-text); border: var(--line) solid var(--edge); border-radius: var(--radius); padding: 4px 7px; }
+.ui-accent { display: inline-block; width: 22px; height: 4px; background: var(--accent); }

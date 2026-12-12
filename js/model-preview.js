@@ -11,7 +11,7 @@
    ========================================================= */
 import * as THREE from "three";
 import { MODELS, buildModel, modelVersion } from "./models/index.js";
-import { createInfographic } from "./infographic.js";
+import { createLabels2D } from "./labels2d.js";
 import { attachGestures } from "./gestures.js";
 import { stats } from "./models/common.js";
 
@@ -77,7 +77,7 @@ export async function startPreview() {
 
   const orbit = { yaw: 0.45, pitch: 0.12, dist: 10, target: new THREE.Vector3(), pan: new THREE.Vector3() };
   let home = { dist: 10, target: new THREE.Vector3() };
-  let current = null, currentId = null, infoGroup = null, labelsOn = params.has("labels"), refIndex = 0;
+  let current = null, currentId = null, labels2d = null, labelsOn = params.has("labels"), refIndex = 0;
   const partMeshes = new Map();   // part path → meshes
 
   function resize() {
@@ -97,17 +97,17 @@ export async function startPreview() {
     orbit.dist = home.dist; orbit.target.copy(c); orbit.pan.set(0, 0, 0);
   }
 
+  // labels: the same flat 2D labels as in the AR element view, so the model is framed with room at the sides
   function setLabels(on) {
     labelsOn = on; bLabels.classList.toggle("on", on); info.hidden = on;
-    if (infoGroup) { current.remove(infoGroup); infoGroup = null; }
+    if (on) { partsBox.hidden = true; bParts.classList.remove("on"); }
+    if (labels2d) { labels2d.destroy(); labels2d = null; }
     if (on && current) {
       const { labels, color } = labelsFor(currentId);
-      const box = new THREE.Box3().setFromObject(current), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-      const W = Math.max(size.x / 0.38, size.y / 0.36);       // same proportions as in the AR element view
-      infoGroup = createInfographic(labels, color, { s: 1, W, top: box.max.y, bottom: box.min.y, cx: c.x });
-      current.add(infoGroup);
-      frame(current);
-    } else if (current) frame(current);
+      labels2d = createLabels2D({ layer: view, labels, color });
+      labels2d.setModel(current);
+    }
+    if (current) { frame(current); if (on) { orbit.dist *= 2.1; home.dist = orbit.dist; } }
   }
 
   function highlight(path) {
@@ -123,7 +123,8 @@ export async function startPreview() {
     currentId = id;
     tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
     info.textContent = "Building…";
-    if (current) { scene.remove(current); current = null; infoGroup = null; }
+    if (current) { scene.remove(current); current = null; }
+    if (labels2d) { labels2d.destroy(); labels2d = null; }
     const proto = await buildModel(id);
     if (currentId !== id) return;
     const m = proto.clone(true);
@@ -194,8 +195,9 @@ export async function startPreview() {
   });
   renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); orbit.dist = THREE.MathUtils.clamp(orbit.dist * Math.exp(e.deltaY * 0.001), home.dist * 0.15, home.dist * 3); }, { passive: false });
 
-  window.PV = { select, setLabels, highlight, get camera() { return camera; }, orbit, stats: null, ready: false };
+  window.PV = { select, setLabels, highlight, get labels() { return labels2d; }, get camera() { return camera; }, orbit, stats: null, ready: false };
   resize();
+  let lastT = 0;
   renderer.setAnimationLoop(() => {
     const t = orbit.target.clone().add(orbit.pan);
     camera.position.set(
@@ -204,6 +206,8 @@ export async function startPreview() {
       t.z + orbit.dist * Math.cos(orbit.pitch) * Math.cos(orbit.yaw));
     camera.lookAt(t);
     renderer.render(scene, camera);
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - (lastT || now)); lastT = now;
+    if (labels2d) labels2d.update(camera, dt, [tools]);
   });
   const first = MODELS[params.get("models")] ? params.get("models") : "horseshoe";
   await select(first);

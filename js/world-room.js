@@ -19,7 +19,7 @@ export function startRoom(opts) {
   return setup(sessionPromise, opts);
 }
 
-async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, log = () => {} }) {
+async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, onAfterFrame, log = () => {} }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
   const scene3d = await scenePromise;        // the facade picture, loading in the meantime
 
@@ -154,6 +154,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     scene3d.update(time);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
+    onAfterFrame && onAfterFrame(time);   // after drawing: the camera now has this frame's pose
   });
 
   return {

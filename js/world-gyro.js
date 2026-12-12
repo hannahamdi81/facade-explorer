@@ -24,7 +24,7 @@ function orientationToQuaternion(q, alpha, beta, gamma, screenAngle) {
   q.multiply(new THREE.Quaternion().setFromAxisAngle(zee, -THREE.MathUtils.degToRad(screenAngle)));
 }
 
-export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame }) {
+export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame }) {
   // 1. camera picture in the background
   const video = document.createElement("video");
   video.setAttribute("playsinline", ""); video.muted = true; video.autoplay = true;
@@ -96,6 +96,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     scene3d.update(time);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
+    onAfterFrame && onAfterFrame(time);   // after drawing: the camera now has this frame's pose
   });
 
   return {
