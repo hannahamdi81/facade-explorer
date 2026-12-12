@@ -21,6 +21,7 @@ facade-explorer/
 ├── js/models/          ← ✏️ the 3D models, BUILT IN CODE (one file per model, see below)
 ├── js/model-preview.js ← the ?models page: view each model next to its reference photos
 ├── js/labels2d.js     ← C: flat labels + leader lines (never overlapping)
+├── js/ui-paint.js     ← A+ Sunburst decorations for canvas-drawn dots, tags, frame
 ├── js/style-preview.js ← ?style page: style variants A+ / A++ / A
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
 ├── assets/

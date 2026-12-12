@@ -4,6 +4,7 @@
    Units are metres. The facade stands upright and faces the visitor.
    ========================================================= */
 import * as THREE from "three";
+import { C, nameTag } from "./ui-paint.js";
 
 const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -15,20 +16,24 @@ function canvasTexture(w, h, draw) {
   return t;
 }
 
-/* numbered dot: flat colour circle with a navy line and a cream ring (navy + cream tick when explored) */
+/* numbered dot (A+ Sunburst): colour disc with a navy line, a cream ring and a hard navy offset shadow
+   (navy disc + cream tick when explored) */
 function dotTexture(num, color, done) {
   return canvasTexture(128, 128, (g) => {
-    g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fillStyle = "#F2EBD7"; g.fill();
-    g.beginPath(); g.arc(64, 64, 47, 0, Math.PI * 2);
-    g.fillStyle = done ? "#0D1B2A" : color; g.fill();
-    g.lineWidth = 4; g.strokeStyle = "#0D1B2A"; g.stroke();
+    const cx = 61, cy = 61;
+    g.beginPath(); g.arc(cx + 6, cy + 6, 55, 0, Math.PI * 2); g.fillStyle = C.navy; g.fill();      // hard shadow
+    g.beginPath(); g.arc(cx, cy, 55, 0, Math.PI * 2); g.fillStyle = C.cream; g.fill();
+    g.lineWidth = 3; g.strokeStyle = C.navy; g.stroke();
+    g.beginPath(); g.arc(cx, cy, 44, 0, Math.PI * 2);
+    g.fillStyle = done ? C.navy : color; g.fill();
+    g.lineWidth = 4; g.strokeStyle = C.navy; g.stroke();
     if (done) {                                            // tick drawn as lines (no emoji)
-      g.beginPath(); g.moveTo(42, 66); g.lineTo(58, 82); g.lineTo(88, 48);
-      g.lineWidth = 10; g.lineCap = "square"; g.strokeStyle = "#F2EBD7"; g.stroke();
+      g.beginPath(); g.moveTo(cx - 21, cy + 2); g.lineTo(cx - 6, cy + 17); g.lineTo(cx + 23, cy - 16);
+      g.lineWidth = 10; g.lineCap = "square"; g.strokeStyle = C.cream; g.stroke();
     } else {
-      g.fillStyle = "#0D1B2A";
-      g.font = '700 54px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(String(num), 64, 68);
+      g.fillStyle = C.navy;
+      g.font = '700 52px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(String(num), cx, cy + 4);
     }
   });
 }
@@ -40,18 +45,9 @@ function ringTexture(color) {
   });
 }
 
-/* floating name label: cream block, navy line, coloured square, condensed uppercase */
+/* floating name label (A+ Sunburst): cream tag with a navy shadow, half-sun, coloured title, sparkle */
 function labelTexture(text, color) {
-  return canvasTexture(640, 140, (g, w, h) => {
-    g.font = '700 60px "Barlow Condensed", "Arial Narrow", sans-serif';
-    const T = text.toUpperCase();
-    const tw = Math.min(w - 20, g.measureText(T).width + 104), x0 = (w - tw) / 2, y0 = 22, bh = h - 44;
-    g.fillStyle = "#F2EBD7"; g.beginPath(); g.roundRect(x0, y0, tw, bh, 10); g.fill();
-    g.lineWidth = 5; g.strokeStyle = "#0D1B2A"; g.stroke();
-    g.fillStyle = color; g.fillRect(x0 + 28, h / 2 - 12, 24, 24);
-    g.lineWidth = 3; g.strokeRect(x0 + 28, h / 2 - 12, 24, 24);
-    g.fillStyle = "#0D1B2A"; g.textBaseline = "middle"; g.fillText(T, x0 + 72, h / 2 + 3);
-  });
+  return canvasTexture(640, 140, (g, w, h) => nameTag(g, w, h, text, color, '700 60px "Barlow Condensed", "Arial Narrow", sans-serif'));
 }
 
 function sprite(map, size, extra = {}) {

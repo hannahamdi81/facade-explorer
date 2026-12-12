@@ -25,7 +25,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 
 ## Tech
 - three.js 0.160 + MindAR 1.2.5 are **stored in `/vendor`** (CDNs are blocked in the cloud workspace; this also means no CDN dependency at the exhibition). Loaded with an import map in `index.html`.
-- `js/config.js` = card target + intro motifs + sounds (classic script, globals). `js/elements.js` = element content (classic script, globals). Modules: `js/main.js`, `js/intro.js`, `js/explore-scene.js`, `js/world-room.js`, `js/world-gyro.js`, `js/device.js`, `js/element-view.js`, `js/labels2d.js`, `js/gestures.js`, `js/model-preview.js` (`?models`), `js/style-preview.js` (`?style`).
+- `js/config.js` = card target + intro motifs + sounds (classic script, globals). `js/elements.js` = element content (classic script, globals). Modules: `js/main.js`, `js/ui-paint.js`, `js/intro.js`, `js/explore-scene.js`, `js/world-room.js`, `js/world-gyro.js`, `js/device.js`, `js/element-view.js`, `js/labels2d.js`, `js/gestures.js`, `js/model-preview.js` (`?models`), `js/style-preview.js` (`?style`).
 - `tools/`: `compile-card.js` (makes the .mind file via headless Chromium), `make-fake-camera.py` + `test-intro.js` + `test-explore.js` (fake-camera tests; `test-explore.js` variants: ios, fallback, edit; it fakes motion with synthetic deviceorientation events, because headless Chrome has no sensors), `test-element.js` (Phase C: dots, gestures via CDP touch events, 3-arch frame, progress), `test-models.js` (Phase C2: builds each model on `?models`, checks parts/height/triangle budget, screenshots 3/4 + front + labels), `make-motifs.py`. Serve the site with `python3 -m http.server 8080` first.
 - Headless WebGL is software-only: be patient with timeouts. Three.js gotcha: solid planes need `depthWrite: true`.
 - Models: ≤ 2 MB each, ≤ 10 MB total, keep under ~50k triangles / 60 meshes each (phone budget).
@@ -46,7 +46,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - Arches v2 (no grey interior), Tower v2 (`PARAMS.stair`: short stepped openings on faces 2 (left) + 1 (front-left), sloping band faces 3→1; parts `tier2/stairOpenings`, `tier2/stairBand`), refs tower_6/7.jpg.
 - Element view: focusing an arch hides the others + frame + name tags (`frameFade`); pick() ignores taps while focused.
 - labels2d list mode: `spreadMarkers` (clamp into the free band first, then push apart ≥ MARK_GAP 26 px; pinned pairs push sideways); short `l2-mline` back to the point.
-- `?style` = A+ Sunburst (`theme-ap`) / A++ Colour blocks (`theme-app`) / A (`theme-a`). WAITING for the user's pick, then apply to `css/style.css` + canvas UI + `?models`; label titles in element colours.
+- User CHOSE **A+ Sunburst** (2026-12-12), applied everywhere: graphic layer at the end of `css/style.css` (`--shadow` 3px 3px 0 navy, `--sparkles`/`--sparkle1` data-URI SVGs with single quotes inside, striped `::after` button ends, half-suns as radial-gradients in `::before`, element title + label titles + list titles in `--el` with 1px navy text-shadow). Canvas pieces use `js/ui-paint.js` (`shadowBox`, `sun`, `stripes`, `sparkle`, `printText`, `nameTag`). RULE: decorations stay inside their own box (overflow hidden) or are the 3 px hard shadow. `?style` keeps A+ / A++ / A as reference.
 
 ## RULE: progress log
 - At the **END of every session** (and after every phase), update `PROGRESS.md`. Keep its exact headings, use simple English and keep it short. Newest session goes first in the Session log.

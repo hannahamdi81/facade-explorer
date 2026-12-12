@@ -10,6 +10,7 @@
 import * as THREE from "three";
 import { createLabels2D } from "./labels2d.js";
 import { buildModel } from "./models/index.js";
+import { C, sparkle, sun, stripes, nameTag } from "./ui-paint.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
@@ -34,33 +35,37 @@ function canvasTex(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/* frame for the arch grid: a flat cream poster panel with a thin navy double line
-   and small songket diamonds in the corners */
+/* frame for the arch grid (A+ Sunburst): a flat cream poster panel with a hard navy offset shadow,
+   a thin navy double line, striped bands at the top and bottom edges, songket diamonds in the corners,
+   half-suns on the side edges and sparkles. Everything stays in the border band, never behind the arches. */
 function frameTexture() {
   return canvasTex(1024, 1024, (g, W, H) => {
-    g.fillStyle = "rgba(242,235,215,0.94)";
-    g.beginPath(); g.roundRect(6, 6, W - 12, H - 12, 18); g.fill();
-    g.lineWidth = 6; g.strokeStyle = "#0D1B2A"; g.stroke();
-    g.lineWidth = 3; g.beginPath(); g.roundRect(34, 34, W - 68, H - 68, 10); g.stroke();
-    const diamond = (x, y, s, fill) => {
-      g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath();
-      g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = "#0D1B2A"; g.stroke();
+    const o = 12, x = 6, y = 6, w = W - 12 - o, h = H - 12 - o;
+    g.fillStyle = C.navy; g.beginPath(); g.roundRect(x + o, y + o, w, h, 18); g.fill();            // hard shadow
+    g.fillStyle = "rgba(242,235,215,0.94)"; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill();
+    // striped bands between the outer and inner line (top and bottom only)
+    stripes(g, x + 60, y + 6, w - 120, 22, C.orange, C.cream, 18);
+    stripes(g, x + 60, y + h - 28, w - 120, 22, C.orange, C.cream, 18);
+    // half-suns on the left and right edges (clipped to the border band)
+    g.save(); g.beginPath(); g.roundRect(x, y, w, h, 18); g.clip();
+    sun(g, x, y + h / 2, 26, C.yellow, C.orange); sun(g, x + w, y + h / 2, 26, C.yellow, C.orange);
+    g.restore();
+    g.lineWidth = 6; g.strokeStyle = C.navy; g.beginPath(); g.roundRect(x, y, w, h, 18); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.roundRect(x + 28, y + 28, w - 56, h - 56, 10); g.stroke();
+    const diamond = (cx, cy, s, fill) => {
+      g.beginPath(); g.moveTo(cx, cy - s); g.lineTo(cx + s, cy); g.lineTo(cx, cy + s); g.lineTo(cx - s, cy); g.closePath();
+      g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = C.navy; g.stroke();
     };
-    for (const [x, y] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) { diamond(x, y, 22, "#FF6F3C"); diamond(x, y, 8, "#F2B705"); }
-    for (const [x, y] of [[W / 2, 34], [W / 2, H - 34]]) diamond(x, y, 14, "#5D8A8A");
+    const L = x + 28, R = x + w - 28, T = y + 28, B = y + h - 28;
+    for (const [cx, cy] of [[L, T], [R, T], [L, B], [R, B]]) { diamond(cx, cy, 22, C.orange); diamond(cx, cy, 8, C.yellow); }
+    for (const [cx, cy] of [[(L + R) / 2, T], [(L + R) / 2, B]]) diamond(cx, cy, 14, C.teal);
+    sparkle(g, L + 52, T - 1, 13, C.navy); sparkle(g, R - 52, B + 1, 13, C.navy);
   });
 }
 
-/* name tag under each arch: cream block, navy line, condensed uppercase */
+/* name tag under each arch (A+ Sunburst): same tag as the facade dot names, in the arch colour */
 function nameTexture(text) {
-  return canvasTex(512, 110, (g, W, H) => {
-    g.font = '700 50px "Barlow Condensed", "Arial Narrow", sans-serif';
-    const T = text.toUpperCase();
-    const tw = Math.min(W - 10, g.measureText(T).width + 50);
-    g.fillStyle = "#F2EBD7"; g.beginPath(); g.roundRect((W - tw) / 2, 14, tw, H - 28, 8); g.fill();
-    g.lineWidth = 4; g.strokeStyle = "#0D1B2A"; g.stroke();
-    g.fillStyle = "#0D1B2A"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(T, W / 2, H / 2 + 3);
-  });
+  return canvasTex(512, 110, (g, W, H) => nameTag(g, W, H, text, C.yellow, '700 50px "Barlow Condensed", "Arial Narrow", sans-serif'));
 }
 
 /* a "holder" is what the gestures move: the model, turning around its centre.

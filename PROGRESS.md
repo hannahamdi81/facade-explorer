@@ -7,7 +7,7 @@
   - **C. Element view + 3D infographic + gestures** (25%): ✅ done (to confirm on your Oppo)
   - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
-  - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ models + fixes done; ⏳ **you pick A+ or A++ on `?style`**, then I apply it everywhere
+  - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **D. ANIMATE + SNAP photo** (20%): next
   - **E. Real content + exhibition ready** (10%)
 - **Overall: about 80% done.**
@@ -15,7 +15,7 @@
   - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
   - Octagonal Corner Tower **v2** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
-- **Style:** Option A "Cream poster" now. Pick the graphic version at https://hannahamdi81.github.io/facade-explorer/?style: **A+ Sunburst** or **A++ Colour blocks**
+- **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
@@ -35,7 +35,8 @@
 - ✅ **Numbered markers never overlap:** when they bunch up they are pushed apart, with a short line back to their point.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
 - ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
-- ✅ **New look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
+- ✅ **A+ Sunburst graphic layer** everywhere: hard navy offset shadows on buttons and panels, striped button ends, half-suns on the title, progress chip and panels, sparkles by the title and hints, a striped teal progress bar. Element names and label titles are in the element colour with a navy print edge; description text stays dark. Dots have a hard shadow; dot names and arch name tags have a half-sun, coloured name and sparkle; the arch frame has striped top/bottom edges, half-suns and sparkles. Decorations stay inside their own boxes, so they never cover the model, labels, lines or dots.
+- ✅ **Base look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
@@ -43,6 +44,12 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – A+ Sunburst applied everywhere
+- **Changed:** you picked A+, so the whole app now has the graphic layer (see Done so far): buttons, title chip, progress bar, element title (in the element colour), hints, toast, panels, labels + numbered list + markers, facade dots + dot names, arch frame + arch name tags, and the `?models` page.
+- **Files changed:** `css/style.css` (A+ layer at the end), `js/ui-paint.js` (new: the same decorations for canvas-drawn pieces), `js/explore-scene.js` (dots, dot names), `js/element-view.js` (arch frame, name tags), `PROGRESS.md`, `CLAUDE.md`, `README.md`.
+- **Tested:** emulated Pixel 7, iPhone 14 and iPhone SE: labels on all 7 models (no overlaps, no crossing lines, markers apart), element view + arch frame (hide / All arches, 5 / 5), all 7 models, explore (also iPhone + fallback) and intro: all pass, no errors. Screenshots checked: intro, facade dots, arch frame, labels, numbered list, `?models`.
+- **Not testable here:** how the colours look over your real camera picture outdoors, real room AR.
+
 ### 2026-12-12 – Feedback part 2: Arches v2, Tower v2, markers, style preview A+ / A++
 - **Arches v2:** grey floor slab + grey back wall removed on all 3 arches (white pier bases kept, they are part of the building).
 - **Arch frame:** tap one arch → the other 2, all name tags and the cream frame fade out completely; taps on the empty spots do nothing. "All arches" brings everything back.
@@ -173,7 +180,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You open `?style` on your Oppo and pick **A+ Sunburst** or **A++ Colour blocks** (or ask for changes). Then I apply it everywhere.
+1. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
 2. You check Arches v2, Tower v2, the arch hiding and the numbered markers on your Oppo.
 3. I refine the models (v2, v3…) until you're happy.
 4. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
@@ -182,7 +189,7 @@
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- A+ or A++ (or a mix, e.g. "A++ but with the A+ suns")?
+- Is A+ readable over the camera outdoors? Too busy, or just right?
 - Tower v2: do the stair openings and band match the real tower?
 - In room AR, do the labels stay calm when you walk round the model?
 - Pilaster v2: is anything missing on the entrance bay?

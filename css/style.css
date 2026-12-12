@@ -1,7 +1,10 @@
 /* =========================================================
-   STYLE: Option A "Cream poster" (chosen 2026-12-12)
-   Flat, poster-like: solid colour blocks, thin navy lines, small corners,
-   no glow, no blur. Change the palette here to restyle everything.
+   STYLE: A+ "Sunburst" (chosen 2026-12-12) = Option A "Cream poster" + a graphic layer
+   Flat, poster-like: solid colour blocks, thin navy lines, small corners, no glow, no blur.
+   Graphic layer (see the end of this file): hard navy offset shadows, half-suns, diagonal stripes,
+   4-point sparkles, coloured titles with a navy print edge. RULE: decorations stay INSIDE their own
+   box (or are a 3 px hard shadow right next to it), so they never cover the model, labels, lines or dots.
+   Change the palette here to restyle everything. Canvas-drawn pieces use js/ui-paint.js.
    ========================================================= */
 :root {
   --orange: #FF6F3C;      /* burnt orange: main buttons, highlights */
@@ -15,6 +18,12 @@
   --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(13,27,42,.72); --edge: var(--navy); --leader: var(--cream);
   --head: "Barlow Condensed", "Arial Narrow", sans-serif; --head-w: 700; --head-track: .02em;
   --body: "Inter", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
+  /* A+ graphic layer */
+  --shadow: 3px 3px 0 var(--navy);
+  --sparkles: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%230D1B2A' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23FF6F3C' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
+  --sparkles-cream: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23F2EBD7' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23F2B705' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
+  --sparkle1: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23FF6F3C' d='M12 0Q13.68 10.32 24 12Q13.68 13.68 12 24Q10.32 13.68 0 12Q10.32 10.32 12 0Z'/></svg>");
+  --stripes: repeating-linear-gradient(-45deg, var(--orange) 0 3px, var(--cream) 3px 6px);
 }
 
 * { box-sizing: border-box; }
@@ -197,3 +206,76 @@ body.preview { background: var(--navy); touch-action: none; }
 .l2-row b { font: var(--head-w, 700) 12.5px/1 var(--head, "Barlow Condensed", "Arial Narrow", sans-serif); letter-spacing: var(--head-track, .02em); text-transform: uppercase; }
 .l2-num { flex: none; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; align-self: center;
   background: var(--el); color: #0D1B2A; font: 700 10px/1 var(--mono, "Space Mono", monospace); }
+
+/* =========================================================
+   A+ SUNBURST: the graphic layer
+   ========================================================= */
+/* hard offset shadows on every panel-like piece */
+.chip, .pill, .panel, .l2-label, .l2-list, .pv-tab, .pv-btn, .pv-info, .pv-parts, .pv-arrow, .pv-cap, .close-x { box-shadow: var(--shadow); }
+.toast { box-shadow: 3px 3px 0 var(--orange); }
+
+/* buttons: two-tone, a striped block at the right end; the main button has a yellow half-sun */
+.ar-btn { position: relative; overflow: hidden; padding-right: 34px; box-shadow: var(--shadow); }
+.ar-btn::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 16px; border-left: var(--line) solid var(--navy);
+  background: var(--stripes); pointer-events: none; }
+.ar-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.ar-btn-primary, .ar-btn-primary-flat { padding-left: 30px; padding-right: 40px; }
+.ar-btn-primary::after, .ar-btn-primary-flat::after { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--orange) 3px 6px); }
+.ar-btn-primary::before, .ar-btn-primary-flat::before { content: ""; position: absolute; left: -10px; bottom: -12px; width: 30px; height: 30px;
+  border-radius: 50%; background: var(--yellow); pointer-events: none; }
+.ar-btn.active::after { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--navy) 3px 6px); }
+#element-ui .ar-btn-small { padding-left: 14px; padding-right: 30px; }
+
+/* app title chip: half-sun in the bottom-left corner, sparkles at the right */
+.chip-title { position: relative; overflow: hidden; padding: 8px 32px 7px 26px; }
+.chip-title::before { position: absolute; left: -11px; bottom: -13px; width: 30px; height: 30px; border-radius: 50%; align-self: auto;
+  background: radial-gradient(circle, var(--yellow) 0 44%, transparent 45% 58%, var(--orange) 59% 70%, transparent 71%); }
+.chip-title::after { content: ""; position: absolute; right: 7px; top: 50%; width: 18px; height: 18px; margin-top: -9px;
+  background: var(--sparkles) center/contain no-repeat; }
+
+/* progress: a small sun in the chip's left corner, striped teal bar */
+.progress { overflow: hidden; padding-left: 22px; }
+.progress::before { content: ""; position: absolute; left: -9px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(circle, var(--orange) 0 48%, transparent 49% 62%, var(--yellow) 63% 74%, transparent 75%); }
+#progress-fill { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #3f6b6b 4px 7px); }
+
+/* element title: name in the element colour with a navy print edge, half-sun + sparkles */
+.element-title { overflow: hidden; padding: 9px 34px 8px 30px; color: var(--el, var(--orange)); text-shadow: 1px 1px 0 var(--navy); }
+.element-title::before { position: absolute; left: -12px; bottom: -14px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow) 0 44%, transparent 45% 58%, var(--orange) 59% 70%, transparent 71%); }
+.element-title::after { content: ""; position: absolute; right: 8px; top: 50%; width: 19px; height: 19px; margin-top: -9.5px;
+  background: var(--sparkles) center/contain no-repeat; }
+
+/* hints: a small sparkle at the left */
+.pill-top:not(.element-title), .element-hint, #scan-hint .pill, #floor-hint .pill { padding-left: 24px; }
+#floor-hint .pill { position: relative; }
+.pill-top:not(.element-title)::before, .element-hint::before, #scan-hint .pill::before, #floor-hint .pill::before { content: ""; position: absolute; left: 7px; top: 50%;
+  width: 11px; height: 11px; margin-top: -5.5px; background: var(--sparkle1) center/contain no-repeat; }
+.toast { padding-left: 30px; }
+.toast::before { content: ""; position: absolute; left: 8px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  background: var(--sparkles-cream) center/contain no-repeat; }
+
+/* panels: orange top strip kept, a half-sun in the bottom-right corner */
+.panel { overflow: hidden; }
+.panel::after { content: ""; position: absolute; right: -14px; bottom: -14px; width: 34px; height: 34px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--yellow) 0 44%, transparent 45% 58%, var(--orange) 59% 70%, transparent 71%); }
+
+/* labels: title in the element colour with a navy print edge, quarter-sun in the top-right corner */
+.l2-label { overflow: hidden; border-left: 1.5px solid var(--l2-edge); padding-right: 17px; }
+.l2-label b { position: relative; color: var(--el); text-shadow: 1px 1px 0 var(--l2-edge); }
+.l2-label span { position: relative; }
+.l2-label::before { content: ""; position: absolute; right: -12px; top: -12px; width: 27px; height: 27px; border-radius: 50%;
+  background: radial-gradient(circle, var(--el) 0 50%, transparent 51% 64%, var(--l2-edge) 65% 72%, transparent 73%); }
+.l2-marker { box-shadow: 2px 2px 0 var(--l2-edge); }
+/* list: striped strip down the left edge, titles coloured */
+.l2-list { overflow: hidden; padding-left: 18px; }
+.l2-list::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; border-right: 1.5px solid var(--l2-edge);
+  background: repeating-linear-gradient(-45deg, var(--el) 0 3px, var(--l2-panel) 3px 6px); }
+.l2-row b { color: var(--el); text-shadow: 1px 1px 0 var(--l2-edge); }
+.l2-num { border: 1.5px solid var(--l2-edge); }
+
+/* ?models page */
+.pv-info b { color: var(--orange); text-shadow: 1px 1px 0 var(--navy); }
+.pv-tab.on, .pv-btn.on { box-shadow: 3px 3px 0 var(--navy); }
+.pv-tab:active, .pv-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.pv-tabs { padding: 0 3px 5px 0; }
