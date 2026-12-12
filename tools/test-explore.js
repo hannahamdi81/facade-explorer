@@ -53,7 +53,9 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   await p.click('#btn-back'); await p.waitForTimeout(1200);
   result.progressAfterBack = await p.textContent('#progress-text');
   }
-  if (variant === 'edit') { await p.mouse.click(vp.width / 2, d1.y - 40); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
+  if (variant === 'edit') {   // tap the wall just below the most central dot (the entrance bay) → 3D anchor readout
+    const dc = (await dots()).reduce((a, d) => (Math.abs(d.x - vp.width / 2) < Math.abs(a.x - vp.width / 2) ? d : a));
+    await p.mouse.click(dc.x, dc.y + 30); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
   // restart → back to the card intro
   await p.click('#btn-restart');
   result.restartShowsIntro = await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);

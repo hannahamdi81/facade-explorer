@@ -116,7 +116,7 @@ export function startPreview() {
     .sp-cap span { opacity:.75; font-size:12px; }
     .sp-pair { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
     .sp-phone { position:relative; width:300px; height:600px; border-radius:22px; overflow:hidden; outline:6px solid #000; }
-    .sp-bg { position:absolute; inset:0; background:url(assets/images/facade.jpg) center/cover; filter:saturate(.8) brightness(.8); }
+    .sp-bg { position:absolute; inset:0; background:linear-gradient(180deg,#9fb3bf 0%,#c9c2b2 55%,#8f877a 100%); }   /* camera-like backdrop (the facade photo is gone) */
     .sp-bg.dim { filter:saturate(.5) brightness(.45); }
     .sp-phone > * { position:absolute; }
     .sp-progress { top:14px; left:50%; transform:translateX(-50%); white-space:nowrap; }

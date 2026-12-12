@@ -10,7 +10,7 @@
 import * as THREE from "three";
 import {
   COLORS, makeMaterials, ModelBuilder, shape, extrude, box, rect, archCurve, archOpening, archRingOutline,
-  wallOutline, sweep, rectPath, cylinder,
+  wallOutline, sweep, rectPath, cylinder, detail, segsFor,
 } from "./common.js";
 
 export const VERSION = "v2";
@@ -68,24 +68,25 @@ export function build(P = PARAMS) {
   M.add("stringCourse", "banded", box(2 * x1, 0.01, T, [0, P.wallTop - 0.01, -T / 2]));
 
   // ---------- iron fan-light grille in the arch head ----------
-  const gz = -0.18, hub = 0.16, g = P.grille;
+  const gz = -0.18, hub = 0.16, g = P.grille, lod = detail() < 1;   // lod: lighter grille for the full facade
+  const radialBars = lod ? 7 : g.radialBars;
   const R = a.span / 2 + a.point;                                  // inner radius of the curve
-  M.add("grille", "iron", new THREE.CylinderGeometry(hub, hub, 0.04, 16, 1, false, -Math.PI / 2, Math.PI)
+  M.add("grille", "iron", new THREE.CylinderGeometry(hub, hub, 0.04, segsFor(16, 6), 1, false, -Math.PI / 2, Math.PI)
     .rotateX(-Math.PI / 2).translate(0, a.centreY, gz));
-  for (let i = 0; i < g.radialBars; i++) {
-    const ang = Math.PI * (i + 0.5) / g.radialBars, len = R * 0.98 - hub;
+  for (let i = 0; i < radialBars; i++) {
+    const ang = Math.PI * (i + 0.5) / radialBars, len = R * 0.98 - hub;
     const bar = new THREE.BoxGeometry(0.03, len, 0.03).translate(0, hub + len / 2, 0).rotateZ(ang - Math.PI / 2);
     M.add("grille", "iron", bar.translate(0, a.centreY, gz));
   }
-  for (const rr of [R * 0.55, R * 0.97]) M.add("grille", "iron", new THREE.TorusGeometry(rr, 0.018, 4, 32, Math.PI).translate(0, a.centreY, gz));
+  for (const rr of [R * 0.55, R * 0.97]) M.add("grille", "iron", new THREE.TorusGeometry(rr, 0.018, lod ? 3 : 4, segsFor(32, 8), Math.PI).translate(0, a.centreY, gz));
   // gate below: vertical bars with small pointed-arch tops, and rails
-  const gw = footX * 2 - 0.06, n = Math.round(gw / g.gateBarSpacing);
+  const gw = footX * 2 - 0.06, n = Math.round(gw / (g.gateBarSpacing * (lod ? 2 : 1)));
   for (let i = 0; i <= n; i++) {
     const x = -gw / 2 + (gw * i) / n;
     M.add("grille", "iron", cylinder(0.013, 0.013, a.centreY - P.floor, [x, P.floor, gz], 6));
   }
   for (const yy of [P.floor + 0.1, P.floor + 1.0, a.centreY - 0.02]) M.add("grille", "iron", box(gw, 0.04, 0.03, [0, yy, gz]));
-  for (let i = 0; i < 6; i++) {                                    // the little arch shapes in the gate
+  for (let i = 0; i < (lod ? 0 : 6); i++) {                        // the little arch shapes in the gate (not in the light version)
     const x = -gw / 2 + gw * (i + 0.5) / 6;
     const ac = archCurve({ span: gw / 6 * 0.7, centreY: P.floor + 1.65, point: 0.06, segs: 8 }).map(([px, py]) => [px + x, py]);
     for (let k = 0; k < ac.length - 1; k++) {

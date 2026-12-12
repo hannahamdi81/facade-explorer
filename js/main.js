@@ -6,10 +6,10 @@
    ========================================================= */
 import * as THREE from "three";
 import { startIntro } from "./intro.js";
-import { createExploreScene } from "./explore-scene.js";
+import { createExploreScene, prebuildFacade } from "./explore-scene.js";
 import { startRoom, PLAY_STORE_AR } from "./world-room.js";
 import { startGyro, requestMotionPermission } from "./world-gyro.js";
-import { openElementView } from "./element-view.js";
+import { openElementView, LIFT } from "./element-view.js";
 import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
 
@@ -49,7 +49,11 @@ function log(msg) {
 }
 
 /* called every frame by room / gyro mode */
-const onFrame = (t) => { if (elementView) elementView.update(t); };
+const onFrame = (t) => {
+  if (!elementView) return;
+  elementView.update(t);
+  if (world && elementView.phase !== "idle") world.scene3d.setFade(elementView.facadeFade);   // the facade fades with the lift (0 while open, 1 once back)
+};
 /* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
 let lastLabelT = 0;
 const LABEL_AVOID = () => [document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
@@ -74,7 +78,15 @@ async function runIntro() {
       onReady: () => { show("loading", false); show("scan-hint"); },
       onFound: () => {
         show("scan-hint", false); show("lost-hint", false);
-        if (!everFound) { everFound = true; buttonTimer = setTimeout(() => show("btn-explore"), INTRO.buttonDelay * 1000); }
+        if (!everFound) {
+          everFound = true;
+          buttonTimer = setTimeout(() => {
+            show("btn-explore");
+            // the "comes alive" animation is done: build the 3D facade now, in small steps during quiet moments,
+            // so the card animation and tracking never stutter
+            prebuildFacade().catch((e) => console.warn("Facade build failed", e));
+          }, INTRO.buttonDelay * 1000);
+        }
       },
       onLost: () => { if (everFound) show("lost-hint"); },
     });
@@ -94,8 +106,8 @@ function onTapDot(origin, dir) {
 }
 function onEditTap(origin, dir) {
   if (!EDIT || !world || elementView) return;
-  const p = world.scene3d.pickPercent(origin, dir);
-  if (p) { $("edit-readout").textContent = `hotspot: { x: ${p.x}, y: ${p.y} }`; show("edit-readout"); }
+  const p = world.scene3d.pickPoint(origin, dir);
+  if (p) { $("edit-readout").textContent = `anchor: [${p.join(", ")}]`; show("edit-readout"); }
 }
 
 function showExploreBar() {
@@ -189,14 +201,20 @@ async function openElement(el) {
   busy = true; currentEl = el;
   if (world.mode === "room") world.setMoveMode(false);
   world.setElementMode(true);
-  world.scene3d.fadeOut(world.time());
   show("explore-bar", false); show("move-bar", false); show("move-hint", false); show("edit-readout", false);
   show("element-ui"); show("gesture-layer");
   $("element-title").textContent = el.name;
   $("element-title").style.setProperty("--el", el.color);
   try {
-    const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: world.scene3d.width, time: world.time(), labelLayer: $("labels-layer") });
+    const hero = world.scene3d.heroSlots(el.id);
+    const v = await openElementView({ el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, labelLayer: $("labels-layer"), hero });
+    // LIFT-OUT: in the same frame, the facade's light piece is hidden and the full model appears in its place,
+    // then the model glides forward and grows while the rest of the facade fades out
     world.scene.add(v.root);
+    world.scene3d.setHeroVisible(el.id, false);
+    const t = world.time();
+    v.begin(t);
+    world.scene3d.fadeOut(t, LIFT);
     elementView = v;
     updateElementUI();
     log(`element view: ${el.name}`);
@@ -212,10 +230,17 @@ async function closeElement(markDone = true) {
   if (busy && elementView) return;
   busy = true;
   const v = elementView;
-  if (v) { await v.close(world.time()); world.scene.remove(v.root); }
-  elementView = null;
   show("element-ui", false); show("gesture-layer", false);
-  world.scene3d.fadeIn(world.time());
+  if (v) {
+    // PUT-BACK: the model shrinks back into its place while the facade fades in; then the light piece returns
+    const t = world.time();
+    world.scene3d.fadeIn(t, LIFT);
+    await v.close(t);
+    world.scene3d.setFade(1);
+    world.scene3d.setHeroVisible(currentEl.id, true);
+    world.scene.remove(v.root);
+  } else world.scene3d.fadeIn(world.time());
+  elementView = null;
   world.setElementMode(false);
   if (markDone && currentEl) markExplored(currentEl.id);
   currentEl = null;

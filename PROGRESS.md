@@ -8,12 +8,14 @@
   - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
+  - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
   - **D. ANIMATE + SNAP photo** (20%): next
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 80% done.**
+- **Overall: about 82% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
+  - Full facade **v1** (`?models=facade`)
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
 - **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
@@ -27,7 +29,9 @@
   - **Room AR (Android):** "Move your phone slowly to find the floor" → the facade appears in front of you (or after 8 s anyway) → 📍 Move, then tap the floor.
   - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
   - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
-- ✅ 5 numbered pulsing dots with big, easy tap areas.
+- ✅ **Full 3D facade** (replaces the photo): both towers + domes, the entrance bay, all arcades on both floors, pinnacle bays, real 3D verandahs (the tower doors sit at the end of each verandah), cornice, balustrade parapet, hip roof, stone base. 1.5 m wide in AR. Light version for phones: about 80,000 triangles, 39 draw calls.
+- ✅ 5 numbered pulsing dots ON the 3D elements, with big, easy tap areas; they keep a minimum size when the facade is far away.
+- ✅ **Lift-out:** tap a dot → that element lifts out of the facade and grows into the element view while the facade fades; Back = the exact reverse, then the dot turns green.
 - ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with **flat labels** in a left and a right column (title + one short line, DRAFT text) and thin lines to the parts. Labels never cover each other, the title, the buttons or the model, and the lines never cross. No room (zoomed in, narrow screen) → numbered markers on the model + a numbered list. When you walk round the model, a label changes side calmly (short fade + slide, no flicker near the middle). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, and the other 2 arches, their name tags and the frame disappear → All arches brings them back.
 - ✅ **Arches v2:** the grey floor slab and grey back wall are gone; the back is open, like Pilaster and Brick.
@@ -41,10 +45,21 @@
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
-- ✅ The facade auto-fits the screen width. It can be a cut-out PNG later (file name in `js/config.js`).
-- 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), dot positions, facade photo, progress logic.
+- 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-12 – Prompt 2 / Facade v1: full 3D facade replaces the photo
+- **Built:** the whole front of the museum in 3D, from tower to tower, made from the element models (2 towers with domes, Pilaster, 12 horseshoe, 6 rounded and 4 pointed arch groups) plus new simple parts (pinnacle bays, walls, verandah corridors with doors, string course, cornice, balustrade parapet, hip roof, plain sides and back, thin stone base). The photo (`facade.jpg`) is removed.
+- **Drawing check:** your grid spacings are right (all within 0.1 m; grid 1 → 11 = 73.48 m), but the facade is wider: the right tower stands past gridline 11, so tower to tower ≈ 76.9 m (77.6 m at the cornices). The model follows the drawing. Numbers only in `reference/measurements.txt`; the PDFs were only read, never saved.
+- **Estimate:** the towers stand 1.3 m in front of the wings (not in the drawings). It is ONE number: `towerForward` in `js/models/facade.js`. Send a floor plan and I will correct it.
+- **Phone speed:** light version (fewer curve segments, simpler iron work) merged into one mesh per material: **80,320 triangles, 39 draw calls** (the full models would be about 205,000 triangles and 200+ pieces). I used merging instead of instancing: same triangles, fewer draw calls. The element view still shows the full models. The facade is built in 11 small steps after the card animation (longest step under 0.1 s, about 0.2 s on a 4× slower phone), so the intro does not stutter.
+- **Dots:** on 3D points (`anchor: [x, y, z]` in `js/elements.js`): Pilaster = entrance bay, Dome = right dome, Tower = left tower, Arches = left wing arches, Brick = right wing wall. `?edit` now shows these 3D points.
+- **Lift-out / put-back:** about 0.8 s, smooth (eased, no jumps even if the phone hiccups). Arches fly into the 3-arch frame; the brick sample peels out of the wall; the left tower shows mirrored with mirrored labels.
+- **Also fixed:** numbered markers could touch at their corners when placed diagonally (seen on iPhone SE, brick view). They are now kept apart in both directions.
+- **Files:** new `js/models/facade.js`, `js/facade-dots.js`, `tools/test-facade.js`; changed `js/models/common.js` (detail level), `arch-horseshoe.js`, `pilaster.js` (simpler iron work in the light version), `js/models/index.js`, `js/explore-scene.js`, `js/element-view.js`, `js/main.js`, `js/world-room.js`, `js/world-gyro.js`, `js/elements.js`, `js/config.js`, `js/labels2d.js`, `js/model-preview.js` (Full facade tab, Dots button), `js/style-preview.js`, `tools/test-element.js`, `tools/test-explore.js`, `tools/test-intro.js`, `reference/measurements.txt`; removed `assets/images/facade.jpg`.
+- **Tested:** emulated Pixel 7, iPhone 14, iPhone SE. Facade: all pieces present, 77.65 m wide, 29.43 m tall, tower doors exactly at the corridor ends, every dot on its element, dots keep their minimum size far away, budget OK. Element view: lift-out smooth, put-back ends in the slot (within 0.2 mm), dot turns green, 5 / 5 + 🎉 (Pixel 7 + iPhone 14). Labels: 32 / 32 checks on all 3 phones. Explore (gyro, fallback card, iPhone, edit), intro (also with a 4× slower CPU) and all 7 models: pass, no errors. Front view compared with the elevation: matches.
+- **Not testable here:** real room AR on your Oppo (Move / Place here with the 3D facade), real phone speed (frame rate), real iPhone Safari.
+
 ### 2026-12-12 – Tower v3: correct openings face by face
 - **Changed:** the tower now follows your face list (N, NW, NE, E, SE free; S, SW joined; W verandah). v2 had arches on all 8 faces and the stair mirrored onto the front-wing side; v3 fixes both. New: the 2 verandah doors on W (ground gate with an 8-point star grille + bar grille in the arch head; first-floor round-arched recess with a 4-panel door and keyhole fanlight), small lattice windows at the back of the 3 front arches, `mirror` option for the left tower (stair on its west side). Overall height still 16.92 m.
 - **Photos:** `reference/tower_8.jpg` (first-floor door), `tower_9.jpg` (ground gate), `tower_10.jpg` (corner). Your spiral_1 photo was already in the project as `tower_6.jpg`, so it was not added twice. The 2 drawing PDFs were only read, not saved; only numbers went into `reference/measurements.txt`.
@@ -179,26 +194,30 @@
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
-- The photo cuts off the dome and corner towers. **Explore.** Fix: a clearer photo.
+- Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
+- The 3D facade is untested on a real phone (speed, room AR). **Explore.** Fix: you test on your Oppo.
 
 ## Files I still need to provide
 - Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
-- A clearer facade photo, or a **cut-out PNG** (about 2048 px wide, transparent background, under 1.5 MB)
+- Optional: a **floor plan** (to correct how far the towers stand forward and the verandah depth)
 - Corrected **label texts** (from your Measured Drawing Report) + which parts the arrows should point to
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
-2. You check Arches v2, Tower v2, the arch hiding and the numbered markers on your Oppo.
-3. I refine the models (v2, v3…) until you're happy.
-4. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
+1. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
+2. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
+3. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
+4. I refine the models (v2, v3…) until you're happy.
+5. Show me the Phase D plan: ANIMATE (playful colours, bounce, spin, parts separating), human scale on the floor, SNAP photo with a frame. Build it after your OK.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
+- Does the facade run smoothly on your Oppo (no stutter when you turn)?
 - Is A+ readable over the camera outdoors? Too busy, or just right?
 - Tower v3: do the stair openings, band and the 2 doors match the real tower?
 - In room AR, do the labels stay calm when you walk round the model?

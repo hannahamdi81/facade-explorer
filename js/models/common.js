@@ -10,6 +10,15 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+/* ---------------- DETAIL LEVEL (LOD) ----------------
+   1 = full detail (element view). The full facade builds its pieces with a lower level:
+   fewer segments in every curve (arches, domes, columns, mouldings), so the phone draws less.
+   Use withDetail(0.4, () => build(...)) to build something lighter. */
+let DETAIL = 1;
+export const detail = () => DETAIL;
+export function withDetail(d, fn) { const old = DETAIL; DETAIL = d; try { return fn(); } finally { DETAIL = old; } }
+export const segsFor = (n, min = 3) => (DETAIL >= 1 ? n : Math.max(min, Math.round(n * DETAIL)));
+
 /* ---------------- default colours (from the photos) ---------------- */
 export const COLORS = {
   brick: ["#a4563d", "#b0603f", "#9a4c37", "#b86b4a", "#8e4633", "#a85a44", "#c07a5a"],  // a mix, like real bricks
@@ -212,7 +221,7 @@ export function box(w, h, d, [x, y, z] = [0, 0, 0]) {
 
 /* cylinder placed by its bottom centre */
 export function cylinder(rTop, rBottom, h, [x, y, z] = [0, 0, 0], seg = 16) {
-  const g = new THREE.CylinderGeometry(rTop, rBottom, h, seg, 1, false);
+  const g = new THREE.CylinderGeometry(rTop, rBottom, h, segsFor(seg, 5), 1, false);
   g.translate(x, y + h / 2, z);
   return g;
 }
@@ -226,7 +235,7 @@ export function shape(points, holes = []) {
 
 /* extrude a front-view outline towards the viewer: from z0 to z0 + depth */
 export function extrude(shp, depth, z0 = 0, curveSegments = 12) {
-  const g = new THREE.ExtrudeGeometry(shp, { depth, bevelEnabled: false, curveSegments });
+  const g = new THREE.ExtrudeGeometry(shp, { depth, bevelEnabled: false, curveSegments: segsFor(curveSegments, 2) });
   g.translate(0, 0, z0);
   return g;
 }
@@ -252,6 +261,7 @@ export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
              the horseshoe "inward curve" (0 = none)
    grow    : draws a curve this much bigger all round (for the outside of the arch ring) */
 export function archCurve({ span, centreY, point = 0, curl = 0, grow = 0, segs = 24 }) {
+  segs = segsFor(segs, 3);
   const e = point, R = span / 2 + e + grow, c = THREE.MathUtils.degToRad(curl);
   const apexA = Math.acos(Math.min(1, -e / R));         // angle where the left arc reaches the middle
   const pts = [];
@@ -291,6 +301,7 @@ export function grow(points, [cx, cy], sx, sy = sx) {
 /* cusped ("multi-foil") head, like the tower jali windows: a stepped stack of round lobes.
    w = width at the bottom, h = height, lobes = lobes per side, top = width of the top lobe */
 export function cuspedOutline(w, h, { lobes = 3, top = 0.42, steps = 60 } = {}) {
+  steps = segsFor(steps, 14);
   const circles = [];
   for (let i = 0; i < lobes; i++) {
     const k = i / lobes;
@@ -411,7 +422,7 @@ export function sweep(path, profile, { capTop = true, capBottom = false, skip = 
 
 /* LATHE: turns a side profile [[radius, y], …] (bottom → top) around the vertical axis */
 export function lathe(profile, segs = 32, [x, y, z] = [0, 0, 0]) {
-  const g = new THREE.LatheGeometry(profile.map(([r, yy]) => new THREE.Vector2(Math.max(r, 0), yy)), segs);
+  const g = new THREE.LatheGeometry(profile.map(([r, yy]) => new THREE.Vector2(Math.max(r, 0), yy)), segsFor(segs, 6));
   g.translate(x, y, z);
   return g;
 }
@@ -419,11 +430,12 @@ export function lathe(profile, segs = 32, [x, y, z] = [0, 0, 0]) {
 /* smooth curve through a few measured points (Catmull-Rom), for domes */
 export function smoothProfile(points, samples = 40) {
   const curve = new THREE.SplineCurve(points.map(([r, y]) => new THREE.Vector2(r, y)));
-  return curve.getSpacedPoints(samples).map((v) => [v.x, v.y]);
+  return curve.getSpacedPoints(segsFor(samples, 8)).map((v) => [v.x, v.y]);
 }
 
 /* a rounded "cushion" ring for finials: bulges from rNeck out to r and back, between y0 and y1 */
 export function cushion(r, y0, y1, rNeck, segs = 10) {
+  segs = segsFor(segs, 3);
   const pts = [];
   for (let i = 0; i <= segs; i++) {
     const a = -Math.PI / 2 + (Math.PI * i) / segs;

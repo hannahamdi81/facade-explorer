@@ -17,7 +17,7 @@
 import * as THREE from "three";
 import {
   COLORS, makeMaterials, ModelBuilder, shape, extrude, box, rect, archCurve, archOpening, archRingOutline,
-  wallOutline, sweep, rectPath, lathe, column, balustrade, panel, cushion, cylinder,
+  wallOutline, sweep, rectPath, lathe, column, balustrade, panel, cushion, cylinder, detail, segsFor,
 } from "./common.js";
 
 export const VERSION = "v2";
@@ -228,20 +228,22 @@ function buildEntranceBay(M, P, gap, T) {
     }
     return 1;
   };
-  add("fanGrille", "iron", new THREE.CylinderGeometry(hub, hub, 0.04, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, hubY, gz));
-  for (let i = 0; i < 17; i++) {
-    const ang = Math.PI * (i + 0.5) / 17, len = toArch(ang) - hub;
+  add("fanGrille", "iron", new THREE.CylinderGeometry(hub, hub, 0.04, segsFor(16, 6), 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, hubY, gz));
+  const lod = detail() < 1, fanBars = lod ? 8 : 17;            // lod: lighter iron work for the full facade
+  for (let i = 0; i < fanBars; i++) {
+    const ang = Math.PI * (i + 0.5) / fanBars, len = toArch(ang) - hub;
     add("fanGrille", "iron", new THREE.BoxGeometry(0.03, len, 0.03).translate(0, hub + len / 2, 0).rotateZ(ang - Math.PI / 2).translate(0, hubY, gz));
   }
-  for (const rr of [0.55, 0.9]) add("fanGrille", "iron", new THREE.TorusGeometry(rr, 0.018, 4, 32, Math.PI).translate(0, hubY, gz));
+  for (const rr of [0.55, 0.9]) add("fanGrille", "iron", new THREE.TorusGeometry(rr, 0.018, lod ? 3 : 4, segsFor(32, 8), Math.PI).translate(0, hubY, gz));
   add("fanGrille", "iron", box(footX * 2 - 0.04, 0.06, 0.04, [0, hubY - 0.06, gz]));      // transom bar
 
   // ---------- GATE: bars with little pointed arches, rails ----------
   const gw = footX * 2 - 0.08, nb = E.gateBays, gTop = hubY - 0.06, aY = gTop - 0.65;
-  for (let i = 0; i <= nb * 4; i++) add("gate", "iron", cylinder(0.014, 0.014, gTop - E.floor, [-gw / 2 + gw * i / (nb * 4), E.floor, gz], 6));
+  const nBars = nb * (lod ? 2 : 4);
+  for (let i = 0; i <= nBars; i++) add("gate", "iron", cylinder(0.014, 0.014, gTop - E.floor, [-gw / 2 + gw * i / nBars, E.floor, gz], 6));
   for (const yy of [E.floor + 0.12, E.floor + 1.0, aY - 0.35]) add("gate", "iron", box(gw, 0.05, 0.035, [0, yy, gz]));
   add("gate", "iron", box(0.06, gTop - E.floor, 0.05, [0, E.floor, gz]));                   // the two leaves meet here
-  for (let i = 0; i < nb; i++) {
+  for (let i = 0; i < (lod ? 0 : nb); i++) {
     const x = -gw / 2 + gw * (i + 0.5) / nb, aw = gw / nb * 0.62;
     const c = archCurve({ span: aw, centreY: aY, point: 0.08, segs: 8 }).map(([px, py]) => [px + x, py]);
     for (let k = 0; k < c.length - 1; k++) {
@@ -321,7 +323,8 @@ function buildEntranceBay(M, P, gap, T) {
   // petals: small pointed lobes all round the outside
   const pe = C.petals;
   const petal = [];
-  for (let i = 0; i <= 12; i++) { const a = -Math.PI * 0.75 + Math.PI * 1.5 * i / 12; petal.push([Math.cos(a) * pe.size * 0.7, Math.sin(a) * pe.size * 0.7]); }
+  const ps = segsFor(12, 4);
+  for (let i = 0; i <= ps; i++) { const a = -Math.PI * 0.75 + Math.PI * 1.5 * i / ps; petal.push([Math.cos(a) * pe.size * 0.7, Math.sin(a) * pe.size * 0.7]); }
   petal.push([0, pe.size * 1.35]);                                                       // the point, outwards
   for (let i = 0; i < pe.count; i++) {
     const a = THREE.MathUtils.degToRad(pe.from + (pe.to - pe.from) * i / (pe.count - 1));

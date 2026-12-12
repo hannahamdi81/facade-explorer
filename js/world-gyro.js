@@ -41,6 +41,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));   // a bit lighter for mid-range phones
   renderer.domElement.className = "gyro-canvas";
+  renderer.localClippingEnabled = true;     // the element view clips arches while they lift out
   container.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(EXPLORE.gyroFov, 1, 0.05, 50);
@@ -93,7 +94,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
       camera.updateMatrixWorld();
       if (!placedWithSensors) { placedWithSensors = true; scene3d.placeInFront(camera, time); }
     }
-    scene3d.update(time);
+    scene3d.update(time, camera);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
     onAfterFrame && onAfterFrame(time);   // after drawing: the camera now has this frame's pose

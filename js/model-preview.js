@@ -7,6 +7,7 @@
    - Labels: the same flat labels as in AR, from js/elements.js
    - Parts: list of the named parts; tap one to highlight it
    - Person: a 1.7 m figure for scale
+   - Full facade: the 5 dots on their 3D anchor points (Dots button)
    ?models=tower opens one model straight away.
    ========================================================= */
 import * as THREE from "three";
@@ -14,6 +15,7 @@ import { MODELS, buildModel, modelVersion } from "./models/index.js";
 import { createLabels2D } from "./labels2d.js";
 import { attachGestures } from "./gestures.js";
 import { stats } from "./models/common.js";
+import { createFacadeDots } from "./facade-dots.js";
 
 const params = new URLSearchParams(location.search);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -61,7 +63,8 @@ export async function startPreview() {
   document.body.append(root);
 
   const btn = (label, cls = "") => { const b = el("button", "pv-btn " + cls, label); tools.append(b); return b; };
-  const bLabels = btn("Labels"), bParts = btn("Parts"), bPerson = btn("Person 1.7 m"), bReset = btn("Reset");
+  const bLabels = btn("Labels"), bParts = btn("Parts"), bPerson = btn("Person 1.7 m"), bDots = btn("Dots", "on"), bReset = btn("Reset");
+  bDots.hidden = true;
 
   // ---------- 3D ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -78,6 +81,7 @@ export async function startPreview() {
   const orbit = { yaw: 0.45, pitch: 0.12, dist: 10, target: new THREE.Vector3(), pan: new THREE.Vector3() };
   let home = { dist: 10, target: new THREE.Vector3() };
   let current = null, currentId = null, labels2d = null, labelsOn = params.has("labels"), refIndex = 0;
+  let dots = null, dotsOn = true;                                  // Full facade only
   const partMeshes = new Map();   // part path → meshes
 
   function resize() {
@@ -125,6 +129,7 @@ export async function startPreview() {
     info.textContent = "Building…";
     if (current) { scene.remove(current); current = null; }
     if (labels2d) { labels2d.destroy(); labels2d = null; }
+    dots = null; bDots.hidden = id !== "facade";
     const proto = await buildModel(id);
     if (currentId !== id) return;
     const m = proto.clone(true);
@@ -137,10 +142,15 @@ export async function startPreview() {
       partMeshes.get(path).push(o);
     });
     current = m; scene.add(m);
+    if (id === "facade") {                                         // the 5 dots, in facade metres (no explored state here)
+      dots = await createFacadeDots({ parent: m, toLocal: (p) => new THREE.Vector3(...p), explored: new Set(), size: 2.2 });
+      dots.setVisible(dotsOn);
+    }
     // ground + person next to the model
     const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
     ground.scale.setScalar(Math.max(size.x, size.z) * 0.9 + 1); ground.position.y = box.min.y - 0.005;
     man.position.set(box.max.x + 0.6, box.min.y, box.max.z * 0.5);
+    if (id === "facade") man.position.set(2.6, 0, 2.5);           // on the pavement, beside the entrance
     const s = stats(m);
     info.innerHTML = `<b>${MODELS[id].name} ${proto.userData.version}</b><br>${size.y.toFixed(2)} m tall · ${size.x.toFixed(2)} m wide · ${size.z.toFixed(2)} m deep<br>${s.triangles.toLocaleString()} triangles · ${s.meshes} pieces`;
     // parts list
@@ -181,6 +191,7 @@ export async function startPreview() {
   bLabels.onclick = () => setLabels(!labelsOn);
   bParts.onclick = () => { partsBox.hidden = !partsBox.hidden; bParts.classList.toggle("on", !partsBox.hidden); };
   bPerson.onclick = () => { man.visible = !man.visible; bPerson.classList.toggle("on", man.visible); };
+  bDots.onclick = () => { dotsOn = !dotsOn; bDots.classList.toggle("on", dotsOn); };
   bReset.onclick = () => { orbit.yaw = 0.45; orbit.pitch = 0.12; orbit.dist = home.dist; orbit.target.copy(home.target); orbit.pan.set(0, 0, 0); };
 
   // ---------- gestures ----------
@@ -195,7 +206,7 @@ export async function startPreview() {
   });
   renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); orbit.dist = THREE.MathUtils.clamp(orbit.dist * Math.exp(e.deltaY * 0.001), home.dist * 0.15, home.dist * 3); }, { passive: false });
 
-  window.PV = { select, setLabels, highlight, get labels() { return labels2d; }, get camera() { return camera; }, orbit, stats: null, ready: false };
+  window.PV = { select, setLabels, highlight, get labels() { return labels2d; }, get camera() { return camera; }, get dots() { return dots; }, get model() { return current; }, orbit, stats: null, ready: false };
   resize();
   let lastT = 0;
   renderer.setAnimationLoop(() => {
@@ -205,6 +216,7 @@ export async function startPreview() {
       t.y + orbit.dist * Math.sin(orbit.pitch),
       t.z + orbit.dist * Math.cos(orbit.pitch) * Math.cos(orbit.yaw));
     camera.lookAt(t);
+    if (dots) { if (dotsOn) dots.update(performance.now() / 1000, camera, 1); else dots.setVisible(false); }
     renderer.render(scene, camera);
     const now = performance.now() / 1000, dt = Math.min(0.1, now - (lastT || now)); lastT = now;
     if (labels2d) labels2d.update(camera, dt, [tools]);

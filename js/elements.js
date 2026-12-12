@@ -6,8 +6,9 @@
    - name    : title shown in AR
    - model   : which 3D model to show (built in code, see js/models/index.js;
                Arches use `types` instead)
-   - hotspot : where the pulsing dot sits on the facade picture,
-               in % from the LEFT (x) and from the TOP (y).
+   - anchor  : where the pulsing dot sits on the 3D facade, in METRES:
+               [x, y, z] with x = 0 on the entrance centre line (+ = right),
+               y = height above the street, z = towards the street (0 = wing front wall).
                Tip: open the site with ?edit&skip and tap the facade.
    - color   : accent colour of the dot and labels
    - labels  : the INFOGRAPHIC: 3–4 labels with leader lines
@@ -30,13 +31,13 @@
    ##  If a model's sizes change, check its points here.    ##
    ########################################################## */
 
-/* The facade picture is set in js/config.js → EXPLORE.facadeImage */
+/* The facade is the 3D model built in code: js/models/facade.js */
 
 const ELEMENTS = [
   {
     id: "arch",
     name: "Arches",
-    hotspot: { x: 50, y: 82 },
+    anchor: [-26.72, 7.6, 0.25],      // left wing, rounded arch bay
     color: "#F2B705",
     // 3 arch types in a frame: [top-left, top-right, bottom-centre]
     types: [
@@ -76,7 +77,8 @@ const ELEMENTS = [
     id: "tower",
     name: "Octagonal Corner Tower",
     model: "tower",
-    hotspot: { x: 33, y: 12 },
+    mirror: true,                     // the LEFT tower (mirror copy of the right one; label points follow)
+    anchor: [-35.3, 13.6, 1.62],      // left tower body (top tier, above the Arches dot)
     color: "#5D8A8A",
     // DRAFT labels
     labels: [
@@ -92,7 +94,7 @@ const ELEMENTS = [
     id: "dome",
     name: "Dome",
     model: "dome",
-    hotspot: { x: 50, y: 12 },
+    anchor: [35.3, 21.0, 1.0],        // dome of the right tower
     color: "#B39ACD",
     // DRAFT labels (check the dome material in the Measured Drawing Report)
     labels: [
@@ -106,7 +108,7 @@ const ELEMENTS = [
     id: "pilaster",
     name: "Pilaster",
     model: "pilaster",
-    hotspot: { x: 28.5, y: 45 },
+    anchor: [0, 8.4, 0.35],           // central entrance bay
     color: "#FF6F3C",
     // DRAFT labels
     labels: [
@@ -120,7 +122,7 @@ const ELEMENTS = [
     id: "brick",
     name: "Red & White Brick",
     model: "brick",
-    hotspot: { x: 71.5, y: 47 },
+    anchor: [28.58, 9.9, 0.3],        // brick wall, right wing
     color: "#FF6F3C",
     // DRAFT labels
     labels: [

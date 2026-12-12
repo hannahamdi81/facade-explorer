@@ -108,3 +108,25 @@ NOT IN THE DRAWING (estimated from the photos and SketchUp screenshots)
 - Depths: wall thickness, how far piers/blocks/cornices project, recess depths
 - The tower doors and stair openings (sizes estimated from the photos)
 - Lattice (jali) patterns, roof brackets, iron grilles: simplified
+
+FULL FACADE (Facade v1, js/models/facade.js; measured on the 1:150 front elevation)
+- Gridlines: every given spacing checked on the drawing, all within 0.1 m. Grid 1 → 11 = 73.48
+- The facade is WIDER than grid 1 → 11: the right tower stands past gridline 11 (between 10a and 11a).
+  Outer tower face to outer tower face ≈ 76.9 (≈ 77.6 at the top cornices; the model: 77.65)
+- Symmetric about the entrance centre line (left and right agree within ≈ 0.3)
+- Plan positions from the entrance centre line (one half; the other half is a mirror copy):
+  0 → 5.98 entrance bay + pier block (Pilaster) · 6.0 → 15.88 central arcade (3 horseshoe arches below,
+  ≈ 3.3 c/c, span ≈ 2.2; 6 pointed arches above, 1.65 c/c = 2 × Pointed) · 15.88 → 21.28 pinnacle bay ·
+  21.28 → 32.2 outer wing (3 bays ≈ 3.65: horseshoe below, rounded above) · tower centre 35.3
+- Pinnacle bay: piers ≈ 0.9 wide; ground floor twin pointed arches span 1.0, gap 0.3, apex ≈ 4.25;
+  first floor round arch span 2.4, apex 9.4; corbelled turrets from 9.6, cap ≈ 13.0, turret top 14.0;
+  finials to ≈ 17.6; parapet panel with 5 small arches to 14.2
+- String course 5.19–5.41 · roof cornice 11.07–12.03 (projects ≈ 0.25) · balustrade parapet 12.03 → ≈ 12.9
+- Hip roof seen behind the parapet: eave 12.9 → ridge ≈ 15.2
+- Front range depth ≈ 12 (front wall → back wall), plain side and back walls (simplified)
+- ESTIMATES (not in the drawings, change them when a floor plan arrives):
+  - towerForward = 1.3: how far the tower front face stands in front of the wings.
+    ONE number: PARAMS.towerForward in js/models/facade.js. The verandah corridor is centred on the
+    tower, so the tower doors on face W always sit at the corridor end.
+  - Verandah corridor depth ≈ 2.65 (follows from towerForward: front wall → back wall of the corridor)
+  - Wall thickness 0.5

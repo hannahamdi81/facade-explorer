@@ -21,13 +21,14 @@ export function startRoom(opts) {
 
 async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, onAfterFrame, log = () => {} }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
-  const scene3d = await scenePromise;        // the facade picture, loading in the meantime
+  const scene3d = await scenePromise;        // the 3D facade, building in the meantime
 
   // Without the DOM overlay our buttons would be invisible → give up and let the app use gyro mode.
   if (!session.domOverlayState) { await session.end().catch(() => {}); throw new Error("no-dom-overlay"); }
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.xr.enabled = true;
+  renderer.localClippingEnabled = true;     // the element view clips arches while they lift out
   renderer.xr.setReferenceSpaceType("local");
   container.appendChild(renderer.domElement);
   await renderer.xr.setSession(session);
@@ -49,7 +50,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     r.addColorStop(0, "rgba(0,0,0,0.45)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   })();
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(scene3d.width * 1.1, 0.6).rotateX(-Math.PI / 2),
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(scene3d.width * 1.1, Math.max(0.4, scene3d.depth * 1.5)).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   shadow.visible = false; scene.add(shadow);
 
@@ -151,7 +152,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
       shadow.rotation.y = scene3d.group.rotation.y;
     }
 
-    scene3d.update(time);
+    scene3d.update(time, camera);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
     onAfterFrame && onAfterFrame(time);   // after drawing: the camera now has this frame's pose

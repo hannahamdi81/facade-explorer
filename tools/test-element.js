@@ -1,4 +1,5 @@
-// Tests Phase C (element view, 3-arch frame, gestures, Back + progress) in gyro mode.
+// Tests Phase C (element view, 3-arch frame, gestures, Back + progress) in gyro mode,
+// and the lift-out / put-back transition (Prompt 2): every frame is recorded and checked for jumps.
 // Serve the site on :8080 first.  Usage: S=<screenshot folder> node tools/test-element.js "Pixel 7" pixel
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp';
@@ -23,10 +24,39 @@ const S = process.env.S || '/tmp';
   await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 });
   await p.waitForTimeout(1500);
 
-  // ---- tap dot 4 (Pilaster) on screen → element view ----
+  // frame recorder: where the model is (world), the view phase and the facade fade, every animation frame
+  const startRec = () => p.evaluate(() => { window.__rec = []; const loop = () => { if (!window.__rec) return;
+    const v = FE.view; if (v) window.__rec.push({ t: performance.now(), phase: v.phase, h: v.holderWorld()[0], fade: FE.world.scene3d.fade });
+    requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+  const stopRec = () => p.evaluate(() => { const r = window.__rec; window.__rec = null; return r; });
+  /* checks a recorded move: no jumps (largest step vs the average step) and never backwards along the path */
+  const analyse = (rec, phase) => {
+    const r = rec.filter((x) => x.phase === phase || (phase === 'back' && x.phase === 'closed'));
+    if (r.length < 3) return { frames: r.length };
+    const P = r.map((x) => x.h.pos), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ms = r.at(-1).t - r[0].t;
+    const total = d(P[0], P.at(-1)), steps = P.slice(1).map((q, i) => d(q, P[i]));
+    const dir = P.at(-1).map((v, i) => (v - P[0][i]) / (total || 1));
+    const proj = P.map((q) => q.reduce((s, v, i) => s + (v - P[0][i]) * dir[i], 0));
+    const backwards = Math.max(0, ...proj.slice(1).map((v, i) => proj[i] - v));
+    return { frames: r.length, ms: Math.round(ms), distanceM: +total.toFixed(3), scaleFromTo: [+r[0].h.scale.toFixed(4), +r.at(-1).h.scale.toFixed(4)],
+      // speed (distance per time) vs the average speed: an ease-in-out move peaks at 1.5×; a jump would be far higher
+      maxSpeedVsAvg: +(Math.max(...steps.map((st, i) => st / Math.max(1, r[i + 1].t - r[i].t))) / (total / Math.max(1, ms))).toFixed(2),
+      backwardsM: +backwards.toFixed(4),
+      fadeFromTo: [+r[0].fade.toFixed(2), +r.at(-1).fade.toFixed(2)], first: P[0], last: P.at(-1) };
+  };
+
+  // ---- tap dot 4 (Pilaster) on screen → LIFT-OUT → element view ----
   const d = (await dots()).find(d => d.id === 'pilaster');
+  R.heroSlot = await p.evaluate(() => { const s = FE.world.scene3d.heroSlots('pilaster')[0]; return { at: s.at, scale: +s.scale.toFixed(4) }; });
+  await startRec();
   await p.mouse.click(d.x + 15, d.y);
-  await p.waitForFunction(() => FE.view, null, { timeout: 60000 }); await p.waitForTimeout(1200);
+  await p.waitForFunction(() => FE.view, null, { timeout: 60000 }); await p.waitForTimeout(350);
+  await p.screenshot({ path: pre + '-c0-lifting.png' });
+  await p.waitForTimeout(1200);
+  const recLift = await stopRec();
+  R.lift = analyse(recLift, 'lift');
+  R.heroHiddenDuringView = await p.evaluate(() => !FE.world.scene3d.group.getObjectByName('hero:pilaster').visible);
   R.pilasterTitle = await p.textContent('#element-title');
   R.facadeHidden = await p.evaluate(() => FE.world.scene3d.faded);
   await p.screenshot({ path: pre + '-c1-pilaster.png' });
@@ -37,7 +67,16 @@ const S = process.env.S || '/tmp';
   await two(i => { const a = i * 0.08; return [[cx - 80 * Math.cos(a), cy - 80 * Math.sin(a)], [cx + 80 * Math.cos(a), cy + 80 * Math.sin(a)]]; }); R.afterTwist = await g();
   await p.waitForTimeout(800); await p.screenshot({ path: pre + '-c2-gestures.png' });
   await p.click('#btn-reset-view'); R.afterReset = await g();
-  await p.click('#btn-back'); await p.waitForTimeout(1200);
+  await drag1(150, 20); await p.waitForTimeout(300);                   // turn it, so the put-back has to turn it home too
+  await startRec();
+  await p.click('#btn-back'); await p.waitForTimeout(450);
+  await p.screenshot({ path: pre + '-c2b-putback.png' });
+  await p.waitForTimeout(1000);
+  const recBack = await stopRec();
+  R.back = analyse(recBack, 'back');
+  // the put-back must end exactly where the lift started (in the facade slot)
+  R.backEndsInSlotMm = R.lift.first && R.back.last ? +(1000 * Math.hypot(...R.lift.first.map((v, i) => v - R.back.last[i]))).toFixed(2) : null;
+  R.heroVisibleAfterBack = await p.evaluate(() => FE.world.scene3d.group.getObjectByName('hero:pilaster').visible);
   R.progressAfterPilaster = await p.textContent('#progress-text');
   R.backToFacade = !(await p.evaluate(() => FE.world.scene3d.faded)) && await p.isVisible('#btn-recenter');
   await p.screenshot({ path: pre + '-c3-back.png' });

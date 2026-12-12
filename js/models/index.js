@@ -12,8 +12,18 @@ export const MODELS = {
   dome: { name: "Dome", file: "./dome.js", refs: ["dome_4.jpg", "dome_3.jpg", "dome_1.jpg", "dome_2.jpg"] },
   pilaster: { name: "Pilaster", file: "./pilaster.js", refs: ["pilaster_4.jpg", "pilaster_7.jpg", "pilaster_5.jpg", "pilaster_1.jpg", "pilaster_2.jpg", "pilaster_3.jpg"] },
   brick: { name: "Red & White Brick", file: "./brick.js", refs: ["red_brick_and_white_band.jpg"] },
+  facade: { name: "Full facade", file: "./facade.js", refs: ["tower_10.jpg", "pilaster_4.jpg", "rounded_arch.jpg", "pointed_arches.jpg"] },
 };
 for (const m of Object.values(MODELS)) m.refs = m.refs.map((f) => R + f);
+
+/* wait for a quiet moment (so a long build never makes the camera or an animation stutter).
+   requestIdleCallback where the browser has it (Chrome), otherwise a short timeout (Safari). */
+export function idlePause() {
+  return new Promise((res) => {
+    if (window.requestIdleCallback) requestIdleCallback(() => res(), { timeout: 300 });
+    else setTimeout(res, 30);
+  });
+}
 
 const built = new Map();
 /* builds a model once (the first time it is needed) and remembers it.
@@ -22,8 +32,9 @@ export function buildModel(id, opts = {}) {
   if (!MODELS[id]) return Promise.reject(new Error("Unknown model: " + id));
   const key = id + JSON.stringify(opts);
   if (!built.has(key)) {
-    built.set(key, import(MODELS[id].file).then((mod) => {
-      const g = mod.build(mod.PARAMS, opts);
+    built.set(key, import(MODELS[id].file).then(async (mod) => {
+      // the full facade builds in steps and waits for quiet moments between them (see idlePause)
+      const g = mod.buildAsync ? await mod.buildAsync(mod.PARAMS, opts, idlePause) : mod.build(mod.PARAMS, opts);
       g.userData.version = mod.VERSION;
       g.userData.modelId = id;
       return g;

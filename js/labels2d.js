@@ -34,7 +34,7 @@ const FADE = 0.16;       // s for a fade out (and again for the fade in)
 const SLIDE = 14;        // px slide during a side change
 const GLIDE = 0.09;
 const MARK_R = 10;       // numbered marker radius (px), see .l2-marker
-const MARK_GAP = 26;     // markers' centres at least this far apart → they never touch      // s smoothing time for positions
+const MARK_GAP = 26;     // markers at least this far apart in x OR y (box gap) → they never touch      // s smoothing time for positions
 
 const v = new THREE.Vector3();
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -243,16 +243,18 @@ export function createLabels2D({ layer, labels, color = "#FF6F3C" }) {
       let moved = false;
       for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
         const A = P[a], B = P[b];
-        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-        if (d >= MARK_GAP) continue;
+        // markers are boxes: they touch when BOTH the x gap and the y gap are small, so measure the larger one
+        let dx = B.x - A.x, dy = B.y - A.y, g = Math.max(Math.abs(dx), Math.abs(dy)), d = Math.hypot(dx, dy);
+        if (g >= MARK_GAP) continue;
         if (d < 0.01) { const ang = (a * 2.4 + b) % (2 * Math.PI); dx = Math.cos(ang); dy = Math.sin(ang); d = 1; } else { dx /= d; dy /= d; }
         // both pinned at the top or bottom edge (e.g. points hidden behind the list) → push sideways only
         const pinned = (Q) => Q.y <= top + 0.5 || Q.y >= bottom - 0.5;
         if (pinned(A) && pinned(B) && Math.abs(A.y - B.y) < MARK_GAP) {
           dx = Math.abs(dx) > 0.05 ? Math.sign(dx) : (a % 2 ? -1 : 1); dy = 0;
-          d = Math.abs(B.x - A.x);
+          g = Math.abs(B.x - A.x);
         }
-        const push = (MARK_GAP - Math.min(d, MARK_GAP)) / 2 + 0.5;
+        // move along (dx, dy) until the larger of the two gaps reaches MARK_GAP
+        const push = (MARK_GAP - g) / 2 / Math.max(Math.abs(dx), Math.abs(dy)) + 0.5;
         A.x -= dx * push; A.y -= dy * push; B.x += dx * push; B.y += dy * push;
         moved = true;
       }
