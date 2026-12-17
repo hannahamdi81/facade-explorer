@@ -101,15 +101,15 @@ const S = process.env.S || '/tmp';
   await p.screenshot({ path: pre + '-c6-arch-rounded.png' });
   await p.click('#btn-all-arches'); await p.waitForTimeout(800);
   R.afterAllArches = await p.textContent('#element-title');
-  await p.click('#btn-back'); await p.waitForTimeout(1200);
+  await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 }); await p.waitForTimeout(300);
   R.progressAfterArches = await p.textContent('#progress-text');
 
   // ---- the other 3 elements open and close ----
   for (const id of ['tower', 'dome', 'brick']) {
     await p.evaluate((id) => FE.openElement(ELEMENTS.find(e => e.id === id)), id);
-    await p.waitForFunction(() => FE.view, null, { timeout: 60000 }); await p.waitForTimeout(1400);
+    await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 60000 }); await p.waitForTimeout(800);
     await p.screenshot({ path: `${pre}-c7-${id}.png` });
-    await p.click('#btn-back'); await p.waitForTimeout(900);
+    await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 }); await p.waitForTimeout(300);
   }
   R.progressFinal = await p.textContent('#progress-text');
   R.toast = await p.textContent('#toast');

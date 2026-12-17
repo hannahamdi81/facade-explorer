@@ -12,7 +12,7 @@ import {
   COLORS, makeMaterials, ModelBuilder, shape, extrude, box, archCurve, archRingOutline, wallOutline, column, balustrade,
 } from "./common.js";
 
-export const VERSION = "v2";
+export const VERSION = "v3";
 
 /* ====== EDIT HERE: sizes in metres, colours ====== */
 export const PARAMS = {
@@ -42,8 +42,8 @@ export function build(P = PARAMS) {
   M.add("piers", "banded", extrude(shape(wallOutline(-x1, x1, 0, P.wallTop, open)), T, -T));
 
   // ---------- white arch ring ----------
-  M.add("archRing", "plaster", extrude(shape(archRingOutline(arch, P.ring)), P.ringProjection, 0));
-  M.add("archRing", "plaster", extrude(shape(archRingOutline({ ...arch, grow: -0.012 }, 0.02)), T - 0.01, -T + 0.005));
+  // one SOLID ring through the whole wall (v3); the inside face shows 1.2 cm inside the opening
+  M.add("archRing", "plaster", extrude(shape(archRingOutline({ ...arch, grow: -0.012 }, P.ring + 0.012)), T - 0.005 + P.ringProjection, -T + 0.005));
 
   // ---------- columns, capitals, impost blocks ----------
   for (const s of [-1, 1]) {
@@ -60,5 +60,6 @@ export function build(P = PARAMS) {
 
   const m = M.build("Rounded Arch");
   m.userData.height = P.wallTop;
+  m.userData.archCentres = [[0, arch.centreY]];   // for Animate: the voussoirs are cut round this point
   return m;
 }

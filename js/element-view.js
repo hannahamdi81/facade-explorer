@@ -303,6 +303,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
         if (k >= 1) {
           if (phase === "lift") {
             phase = "open";
+            // Animate's pieces (exact cuts + lids) are prepared in quiet moments now, not on the first tap
+            holders.forEach((h, i) => setTimeout(() => (window.requestIdleCallback || ((f) => f()))(() => { if (phase === "open") animOf(h).warm(); }, { timeout: 2000 }), 400 + i * 300));
             for (const h of holders) { const u = h.userData; u.cur.fade = 1; updateClip(h, 1); h.userData.model.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = null; }); }
           } else { phase = "closed"; const f = onDone; onDone = null; if (f) f(); }
         }

@@ -11,7 +11,7 @@ import {
   COLORS, makeMaterials, ModelBuilder, shape, extrude, box, archCurve, archRingOutline, wallOutline, column, balustrade,
 } from "./common.js";
 
-export const VERSION = "v2";
+export const VERSION = "v3";
 
 /* ====== EDIT HERE: sizes in metres, colours ====== */
 export const PARAMS = {
@@ -48,10 +48,9 @@ export function build(P = PARAMS) {
 
   // ---------- white arch rings ----------
   for (const cx of xs) {
-    const ring = archRingOutline(arch, P.ring).map(([x, y]) => [x + cx, y]);
-    M.add("archRing", "plaster", extrude(shape(ring), P.ringProjection, 0));
-    const soffit = archRingOutline({ ...arch, grow: -0.012 }, 0.02).map(([x, y]) => [x + cx, y]);
-    M.add("archRing", "plaster", extrude(shape(soffit), T - 0.01, -T + 0.005));
+    // one SOLID ring through the whole wall (v3); the inside face shows 1.2 cm inside the opening
+    const ring = archRingOutline({ ...arch, grow: -0.012 }, P.ring + 0.012).map(([x, y]) => [x + cx, y]);
+    M.add("archRing", "plaster", extrude(shape(ring), T - 0.005 + P.ringProjection, -T + 0.005));
   }
 
   // ---------- columns + capitals + impost blocks ----------
@@ -71,5 +70,6 @@ export function build(P = PARAMS) {
 
   const m = M.build("Pointed Arch");
   m.userData.height = P.wallTop;
+  m.userData.archCentres = xs.map((cx) => [cx, centreY]);   // for Animate: voussoirs cut round these points
   return m;
 }

@@ -10,11 +10,11 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
-  - **Feedback round 3:** ✅ F1 done (video fix, hands-free, Float/Floor, no tilt, facade pinch), to confirm on your Oppo · F2 (solid animate pieces + Songket palette) waits for your OK
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done (solid animate pieces + Songket palette), to confirm on your Oppo
   - **E. Real content + exhibition ready** (10%)
 - **Overall: about 92% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
-  - Horseshoe Arch **v2** · Pointed Arch **v2** · Rounded Arch **v2**
+  - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
   - Full facade **v1** (`?models=facade`)
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
@@ -46,6 +46,7 @@
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
+- ✅ **Solid pieces + Songket colours (F2):** every Animate piece is now a closed solid block: cuts are exact flat cuts, every open outline gets a flat lid (only shown while apart), the arch wedges are full-depth voussoirs. Colours = **Songket warisan**: maroon walls, cream bands, gold arch rings (wedges alternate gold / cream), emerald piers and columns, royal-purple capitals and domes, navy iron work.
 - ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. Pop + click sounds; a mute button (remembered).
 - ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). A big model stands on the floor and grows upwards; no spin while it stands on the floor. A chip shows the scale ("1 : 20" … "Real size").
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
@@ -56,6 +57,19 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-17 – Feedback round 3, part F2: solid animate pieces + Songket palette
+- **Your F1 test:** all OK on your Oppo (full-length video also in WhatsApp, hands-free, Float / Floor, no tilt, facade pinch). 
+- **Why the pieces looked like torn paper (your screenshots):** each triangle went whole to one side of the cut (jagged edges), nothing closed the cut (open edges, see-through), and the white arch ring was only 5 cm thick (thin sheets). The horseshoe's wedges were also uneven because the angle range "wrapped round" at the curl.
+- **Fix:**
+  - Exact cuts: every triangle is cut at flat planes (arch wedges cut round the arch centre, piers cut down the middle line).
+  - Lids: every open outline of every piece (a cut, or the open end of a dome, column or moulding) gets a flat lid, with holes where needed. Lids face outwards and are hidden while the model is assembled, so it looks exactly as before.
+  - Arches v3: the arch ring is one solid block through the whole wall (looks the same assembled), so each wedge is a real voussoir with thickness.
+  - The cutting is done once, in a quiet moment after a model opens (under 0.1 s here), so the Animate tap never waits.
+- **Songket warisan palette** for the Animate colours: maroon #8C1C13 walls/brick, cream #F5EBD7 bands, gold #D4A017 arch rings (wedges alternate gold / cream), emerald #1F6F5C piers/columns, royal purple #5B3A82 capitals/domes, navy #14213D iron work. The app's buttons and panels did not change. `?style` has a new **Songket** option (A+ in these colours, with the colour list) so you can compare.
+- **Files:** new `js/solid-cut.js`, `tools/test-solid.js`; changed `js/animate.js`, `js/element-view.js`, `js/models/arch-horseshoe.js`, `arch-pointed.js`, `arch-rounded.js` (v3), `js/style-preview.js`, `css/ui-themes.css`, `tools/test-element.js` (waits for each model to open/close).
+- **Tested:** all 7 models: every moving piece is closed (0 open edges), every lid faces outwards, no lid shows while assembled, the assembled picture is unchanged (at most 128 of 230,400 pixels differ), pieces go back exactly (≤ 0.1 mm). Animate on Pixel 7 + iPhone SE, labels 32 / 32 on Pixel 7, iPhone 14, iPhone SE; element (5 / 5), explore (all variants), intro, facade (now 76,840 triangles), models, scale, Snap, F1 all pass. No errors.
+- **Not testable here:** how smooth the first Animate tap feels on your Oppo, and how the Songket colours look in daylight.
+
 ### 2026-12-17 – Feedback round 3, part F1: video length, hands-free, Float / Floor, no tilt, facade pinch
 - **Video only ~1 s (your bug):** the phone's built-in recorder wrote the MP4 in small pieces without the total length, so WhatsApp showed 00:01. Now the app makes the file itself, frame by frame, with exact times (WebCodecs + a small MIT library `mp4-muxer`, stored in `/vendor`). Before recording it checks which H.264 setting your phone supports (keyframe every 1 s); if none, it uses the built-in recorder automatically (fixed too: one frame per copied picture, no small pieces). The writer is ready for a sound track later. `?debug` shows the encoder setting, frames, file length, size and fps after each video.
 - **Hands-free:** new button in Snap (video camera). On: tap = start, tap = stop, max 30 s. Off: tap = photo, hold = video, as before. Timer + hands-free = 3-2-1 then recording. While recording you can press Animate and Float / Floor; the buttons are never in the video.
@@ -100,7 +114,7 @@
 - **Built:** the whole front of the museum in 3D, from tower to tower, made from the element models (2 towers with domes, Pilaster, 12 horseshoe, 6 rounded and 4 pointed arch groups) plus new simple parts (pinnacle bays, walls, verandah corridors with doors, string course, cornice, balustrade parapet, hip roof, plain sides and back, thin stone base). The photo (`facade.jpg`) is removed.
 - **Drawing check:** your grid spacings are right (all within 0.1 m; grid 1 → 11 = 73.48 m), but the facade is wider: the right tower stands past gridline 11, so tower to tower ≈ 76.9 m (77.6 m at the cornices). The model follows the drawing. Numbers only in `reference/measurements.txt`; the PDFs were only read, never saved.
 - **Estimate:** the towers stand 1.3 m in front of the wings (not in the drawings). It is ONE number: `towerForward` in `js/models/facade.js`. Send a floor plan and I will correct it.
-- **Phone speed:** light version (fewer curve segments, simpler iron work) merged into one mesh per material: **80,320 triangles, 39 draw calls** (the full models would be about 205,000 triangles and 200+ pieces). I used merging instead of instancing: same triangles, fewer draw calls. The element view still shows the full models. The facade is built in 11 small steps after the card animation (longest step under 0.1 s, about 0.2 s on a 4× slower phone), so the intro does not stutter.
+- **Phone speed:** light version (fewer curve segments, simpler iron work) merged into one mesh per material: **80,320 triangles, 39 draw calls** (76,840 since Arches v3) (the full models would be about 205,000 triangles and 200+ pieces). I used merging instead of instancing: same triangles, fewer draw calls. The element view still shows the full models. The facade is built in 11 small steps after the card animation (longest step under 0.1 s, about 0.2 s on a 4× slower phone), so the intro does not stutter.
 - **Dots:** on 3D points (`anchor: [x, y, z]` in `js/elements.js`): Pilaster = entrance bay, Dome = right dome, Tower = left tower, Arches = left wing arches, Brick = right wing wall. `?edit` now shows these 3D points.
 - **Lift-out / put-back:** about 0.8 s, smooth (eased, no jumps even if the phone hiccups). Arches fly into the 3-arch frame; the brick sample peels out of the wall; the left tower shows mirrored with mirrored labels.
 - **Also fixed:** numbered markers could touch at their corners when placed diagonally (seen on iPhone SE, brick view). They are now kept apart in both directions.
@@ -244,7 +258,6 @@
 - iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so a real-size model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
 - On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen. **Element view.** Fix: OK for now.
 - Float / Floor with the phone held straight up: the Float model sits low on the screen (it is at table height) and a 2.5 m Floor model reaches past the top. **Element view.** Fix: by design, tilt the phone down a little (tell me if it should start higher).
-- Animate pieces are still open "sheets" at the cuts. **Animate.** Fix: F2 (solid pieces).
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -261,7 +274,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test **F1** on your Oppo (with `?debug` once): a 10 s room-AR video (length in WhatsApp?), hands-free + timer, Float / Floor, no tilt, facade pinch. Then say OK for **F2** (solid animate pieces + Songket palette).
+1. You test **F2** on your Oppo: Animate on each element (are all pieces solid blocks? do you like the Songket colours?), and look at `?style` → Songket.
 2. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
 3. Then **Phase E**: real content, exhibition readiness, printable QR.
 4. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
@@ -273,6 +286,7 @@
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Songket colours: keep them for Animate only, or also use them for the buttons and panels (see `?style` → Songket)?
 - Float: is 0.4 m above the floor the right height? Floor: is 2.5 m a good start size?
 - Is the 30 s hands-free limit OK?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?

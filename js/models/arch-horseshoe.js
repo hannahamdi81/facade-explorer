@@ -13,7 +13,7 @@ import {
   wallOutline, sweep, rectPath, cylinder, detail, segsFor,
 } from "./common.js";
 
-export const VERSION = "v2";
+export const VERSION = "v3";
 
 /* ====== EDIT HERE: sizes in metres, colours ====== */
 export const PARAMS = {
@@ -57,10 +57,9 @@ export function build(P = PARAMS) {
       [[0, footY - im.height], [im.projection * 0.4, footY - im.height + 0.04], [im.projection, footY - 0.04], [im.projection, footY], [0, footY]]));
   }
 
-  // ---------- the white arch ring (voussoirs) ----------
-  M.add("archRing", "plaster", extrude(shape(archRingOutline(a, P.ring)), P.ringProjection, 0));
-  // inner face (intrados) of the arch, white, through the wall thickness
-  M.add("archRing", "plaster", extrude(shape(archRingOutline({ ...a, grow: -0.015 }, 0.02)), T - 0.01, -T + 0.005));
+  // ---------- the white arch ring (voussoirs): one SOLID block through the whole wall (v3) ----------
+  // its inside face (intrados) sits 1.5 cm inside the opening, so it shows white; the rest is hidden in the wall
+  M.add("archRing", "plaster", extrude(shape(archRingOutline({ ...a, grow: -0.015 }, P.ring + 0.015)), T - 0.005 + P.ringProjection, -T + 0.005));
 
   // ---------- string course on top ----------
   const sc = P.stringCourse;
@@ -99,5 +98,6 @@ export function build(P = PARAMS) {
 
   const m = M.build("Horseshoe Arch");
   m.userData.height = sc[1];
+  m.userData.archCentres = [[0, a.centreY]];      // for Animate: the voussoirs are cut round this point
   return m;
 }

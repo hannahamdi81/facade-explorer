@@ -4,29 +4,33 @@
    back together again (Assemble).
    - Each element separates in its own way (RECIPES below).
    - Some parts are cut into pieces ONCE, the first time (arch ring →
-     wedges, piers → left/right, brick → layers). Assembled, they look
-     exactly the same (the same triangles), and the cut pieces are cached.
+     wedges, piers → left/right, brick → layers). Cuts are EXACT flat
+     planes (solid-cut.js), and every open outline gets a flat lid, so
+     each piece is a closed solid block. Assembled, the model looks
+     exactly the same (lids are hidden), and everything is cached.
    - Every frame only moves pieces: no new geometry, nothing created.
    Units: model metres (the parts move in the model's own space).
    ========================================================= */
 import * as THREE from "three";
+import { clipTriangles, geometryFromTris, components, capPiece } from "./solid-cut.js";
 
-/* ---------- poster colours (the palette in css/style.css) ---------- */
-const PAL = { orange: "#FF6F3C", cream: "#F2EBD7", teal: "#5D8A8A", lavender: "#B39ACD", yellow: "#F2B705", navy: "#0D1B2A" };
-const CYCLE = ["orange", "teal", "yellow", "lavender", "cream"];
+/* ---------- poster colours: "Songket warisan" (F2), like the gold-woven songket cloth ----------
+   (the app's buttons and panels keep the A+ colours; ?style shows a Songket UI preview) */
+const PAL = { maroon: "#8C1C13", cream: "#F5EBD7", gold: "#D4A017", emerald: "#1F6F5C", purple: "#5B3A82", navy: "#14213D" };
+const CYCLE = ["maroon", "emerald", "gold", "purple", "cream"];
 // part name → colour (first match wins; the part's own name is checked first, then its full path)
 const RULES = [
-  [/grille|gate|door|jali|shutter|lattice|backWindow/i, "navy"],
-  [/column|pier|shaft|core/i, "teal"],
-  [/capital|impost|finial|spire|onion|smallDome|dome|roof|bracket|tracery/i, "lavender"],
-  [/whiteBand|stringCourse|cornice|plinth|balustrade|balcon|parapet|^base$|floor|stairBand|serrated|railing/i, "cream"],
-  [/ring|arch|opening|window|crown|niche/i, "yellow"],
-  [/wall|brick|spandrel|drum|tier/i, "orange"],
+  [/grille|gate|door|jali|shutter|lattice|backWindow/i, "navy"],                                  // iron work
+  [/column|pier|shaft|core/i, "emerald"],                                                         // piers + columns
+  [/capital|impost|finial|spire|onion|smallDome|dome|roof|bracket|tracery/i, "purple"],           // capitals + domes
+  [/whiteBand|stringCourse|cornice|plinth|balustrade|balcon|parapet|^base$|floor|stairBand|serrated|railing/i, "cream"],  // white bands
+  [/ring|arch|opening|window|crown|niche/i, "gold"],                                              // arch rings
+  [/wall|brick|spandrel|drum|tier/i, "maroon"],                                                   // walls + brick
 ];
 function colourFor(path, prev) {
   const leaf = path.split("/").pop().split("#")[0];
   for (const src of [leaf, path]) for (const [re, c] of RULES) if (re.test(src)) return c;
-  return CYCLE.find((c) => c !== prev) || "orange";
+  return CYCLE.find((c) => c !== prev) || "maroon";
 }
 
 /* ---------- easing ---------- */
@@ -42,7 +46,8 @@ function localBox(obj) {
 }
 
 /* ---------- cutting a part into pieces (once, cached by geometry) ---------- */
-const cutCache = new Map();   // `${geometry.uuid}|${op}` → Map(key → BufferGeometry)
+const cutCache = new Map();
+const lidCache = new Map();   // the piece's geometries → its lids (capPiece result)   // `${geometry.uuid}|${op}` → Map(key → BufferGeometry)
 
 function triCentroids(group) {
   const out = [];
@@ -65,13 +70,47 @@ function subset(geo, tris) {
   return g;
 }
 
-/* split the meshes directly inside `group` by keyOf(centroid) → one sub-group per key (all materials of that key) */
-function cut(group, op, keyOf) {
+/* split the meshes directly inside `group` by keyOf(centroid) → one sub-group per key (all materials of that key).
+   With planesFor: every separate solid (component) is first cut EXACTLY by planesFor(its centre) → clean flat cuts;
+   then keyOf(centroid, lowY, componentCentre) picks the piece of each fragment. */
+function cutByPlanes(meshes, op, keyOf, planesFor) {
+  const ck = "planes|" + meshes.map((m) => m.geometry.uuid).join(",") + "|" + op;      // its own name (not the per-mesh keys below)
+  if (cutCache.has(ck)) return cutCache.get(ck);
+  const comp = components(meshes), box = new Map();
+  meshes.forEach((m, mi) => {
+    const a = m.geometry.attributes.position.array;
+    comp[mi].forEach((c, t) => {
+      if (!box.has(c)) box.set(c, new THREE.Box3());
+      for (let k = 0; k < 9; k += 3) box.get(c).expandByPoint(new THREE.Vector3(a[t * 9 + k], a[t * 9 + k + 1], a[t * 9 + k + 2]));
+    });
+  });
+  const res = meshes.map((m, mi) => {
+    const byComp = new Map();
+    comp[mi].forEach((c, t) => { if (!byComp.has(c)) byComp.set(c, []); byComp.get(c).push(t); });
+    const per = new Map();
+    for (const [c, tris] of byComp) {
+      const cc = box.get(c).getCenter(new THREE.Vector3());
+      for (const f of clipTriangles(m.geometry, tris, planesFor(cc))) {
+        const k = keyOf(f.centroid, Math.min(...f.verts.map((v) => v.position[1])), cc);
+        if (!per.has(k)) per.set(k, []);
+        per.get(k).push(f);
+      }
+    }
+    const geos = new Map();
+    for (const [k, fr] of per) geos.set(k, geometryFromTris(fr, m.geometry));
+    return geos;
+  });
+  cutCache.set(ck, res);
+  return res;
+}
+function cut(group, op, keyOf, planesFor = null) {
   const meshes = group.children.filter((o) => o.isMesh);
   const subs = new Map();
-  for (const m of meshes) {
+  const planeGeos = planesFor ? cutByPlanes(meshes, op, keyOf, planesFor) : null;
+  meshes.forEach((m, mi) => {
     const ck = `${m.geometry.uuid}|${op}`;
-    if (!cutCache.has(ck)) {
+    if (planeGeos) cutCache.set(ck, planeGeos[mi]);
+    else if (!cutCache.has(ck)) {
       const a = m.geometry.attributes.position.array, per = new Map();
       for (let i = 0, t = 0; i < a.length; i += 9, t++) {
         const k = keyOf([(a[i] + a[i + 3] + a[i + 6]) / 3, (a[i + 1] + a[i + 4] + a[i + 7]) / 3, (a[i + 2] + a[i + 5] + a[i + 8]) / 3],
@@ -94,7 +133,7 @@ function cut(group, op, keyOf) {
       subs.get(k).add(piece);
     }
     group.remove(m);
-  }
+  });
   const list = [...subs.values()];
   for (const s of list) s.userData.centre = localBox(s).getCenter(new THREE.Vector3());
   return list;
@@ -119,11 +158,31 @@ function binKey(group, axis, n) {
   const lo = Math.min(...v), w = (Math.max(...v) - lo) / n || 1;
   return (c) => Math.min(n - 1, Math.floor((c[i] - lo) / w));
 }
-function wedgeKey(group, cx, cy, n, filter = () => true) {
-  const ang = triCentroids(group).filter(filter).map((c) => Math.atan2(c[1] - cy, c[0] - cx));
-  const lo = Math.min(...ang), w = (Math.max(...ang) - lo) / n || 1;
-  return (c) => Math.min(n - 1, Math.max(0, Math.floor((Math.atan2(c[1] - cy, c[0] - cx) - lo) / w)));
+/* angle round an arch centre, from −90° (straight down) to 270°: the arch (incl. a horseshoe's
+   inward curl below the springing line) is one continuous range, never wrapping round */
+const archAngle = (x, y, cx, cy) => { let a = Math.atan2(y - cy, x - cx); if (a < -Math.PI / 2) a += 2 * Math.PI; return a; };
+/* the angle range of the arch-ring triangles of ONE solid (all its points) */
+function angleRange(meshes, cx, cy, near) {
+  let lo = Infinity, hi = -Infinity;
+  for (const m of meshes) {
+    const a = m.geometry.attributes.position.array;
+    for (let i = 0; i < a.length; i += 3) {
+      if (near && Math.abs(a[i] - cx) > near) continue;
+      const g = archAngle(a[i], a[i + 1], cx, cy); lo = Math.min(lo, g); hi = Math.max(hi, g);
+    }
+  }
+  return [lo, hi];
 }
+/* n wedges (voussoirs) between angles lo..hi round (cx, cy): the cut planes and the key of a point */
+function wedgeCut(cx, cy, lo, hi, n) {
+  const w = (hi - lo) / n, planes = [];
+  for (let k = 1; k < n; k++) {
+    const a = lo + k * w, nrm = new THREE.Vector3(-Math.sin(a), Math.cos(a), 0);
+    planes.push(new THREE.Plane(nrm, -(nrm.x * cx + nrm.y * cy)));
+  }
+  return { planes, key: (c) => Math.min(n - 1, Math.max(0, Math.floor((archAngle(c[0], c[1], cx, cy) - lo) / w))) };
+}
+const planeX = (x) => new THREE.Plane(new THREE.Vector3(1, 0, 0), -x);
 
 /* ---------- how each model separates ---------- */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -132,21 +191,25 @@ const midX = (g) => localBox(g).getCenter(new THREE.Vector3()).x;
 
 const RECIPES = {
   horseshoe(R) {
-    const ring = R.part("archRing"), cx = midX(ring), cy = R.P("horseshoe").arch.centreY;
-    R.cut(ring, "w7", wedgeKey(ring, cx, cy, 7)).sort((a, b) => a.userData.key - b.userData.key)
-      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.95, 0.25), colour: i % 2 ? "orange" : "yellow" }));
+    const ring = R.part("archRing"), [[cx, cy]] = R.model.userData.archCentres;
+    const wc = wedgeCut(cx, cy, ...angleRange(ring.children.filter((m) => m.isMesh), cx, cy), 7);
+    R.cut(ring, "pw7", (c) => wc.key(c), () => wc.planes).sort((a, b) => a.userData.key - b.userData.key)
+      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.95, 0.25), colour: i % 2 ? "cream" : "gold" }));
     for (const s of R.cutSides("piers", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.1 : 1.1, 0, 0) });
     for (const s of R.cutSides("impost", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.4 : 1.4, 0.4, 0.2) });
     R.add("grille", { offset: V(0, 0, 1.4) });
     R.add("stringCourse", { offset: V(0, 0.5, 0) });
   },
   pointed(R) {
-    const ring = R.part("archRing"), P = R.P("pointed"), bay = binKey(ring, "x", P.bays), bw = P.bayWidth;
-    const x0 = -(P.bays - 1) * bw / 2;
-    const pieces = R.cut(ring, "b3w5", (c) => { const b = bay(c); const bx = x0 + b * bw; return `${b}_${Math.min(4, Math.max(0, Math.floor((Math.atan2(c[1] - P.arch.centreY, c[0] - bx) + 0.3) / ((Math.PI + 0.6) / 5))))}`; });
+    // 3 separate rings (one per bay): each one is cut into 5 voussoirs round its own centre
+    const ring = R.part("archRing"), cs = R.model.userData.archCentres, meshes = ring.children.filter((m) => m.isMesh);
+    const bayOf = (x) => cs.reduce((best, c, i) => (Math.abs(c[0] - x) < Math.abs(cs[best][0] - x) ? i : best), 0);
+    const half = (cs.length > 1 ? Math.abs(cs[1][0] - cs[0][0]) : 2) / 2;
+    const cuts = cs.map(([bx, by]) => wedgeCut(bx, by, ...angleRange(meshes, bx, by, half * 1.2), 5));
+    const pieces = R.cut(ring, "pb3w5", (c, low, cc) => { const b = bayOf(cc.x); return `${b}_${cuts[b].key(c)}`; }, (cc) => cuts[bayOf(cc.x)].planes);
     pieces.sort((a, b) => (a.userData.key < b.userData.key ? -1 : 1)).forEach((s) => {
-      const [b, w] = s.userData.key.split("_").map(Number), bx = x0 + b * bw;
-      R.add(s, { offset: radial(s.userData.centre, bx, P.arch.centreY, 0.5, 0.2).add(V(0, 0.5, 0)), colour: w % 2 ? "orange" : "yellow" });
+      const [b, w] = s.userData.key.split("_").map(Number), [bx, by] = cs[b];
+      R.add(s, { offset: radial(s.userData.centre, bx, by, 0.5, 0.2).add(V(0, 0.5, 0)), colour: w % 2 ? "cream" : "gold" });
     });
     R.cutClusters("columns", "x", 0.15).forEach((s, i) => R.add(s, { offset: V(0, 0, i % 2 ? 0.7 : 1.1) }));
     R.cutClusters("capitals", "x", 0.15).forEach((s) => R.add(s, { offset: V(0, 0.6, 0.9) }));
@@ -154,9 +217,10 @@ const RECIPES = {
     R.add("balustrade", { offset: V(0, 0, 1.3) });
   },
   rounded(R) {
-    const ring = R.part("archRing"), cx = midX(ring), cy = R.P("rounded").arch.centreY;
-    R.cut(ring, "w7", wedgeKey(ring, cx, cy, 7)).sort((a, b) => a.userData.key - b.userData.key)
-      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.85, 0.25), colour: i % 2 ? "orange" : "yellow" }));
+    const ring = R.part("archRing"), [[cx, cy]] = R.model.userData.archCentres;
+    const wc = wedgeCut(cx, cy, ...angleRange(ring.children.filter((m) => m.isMesh), cx, cy), 7);
+    R.cut(ring, "pw7", (c) => wc.key(c), () => wc.planes).sort((a, b) => a.userData.key - b.userData.key)
+      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.85, 0.25), colour: i % 2 ? "cream" : "gold" }));
     for (const s of R.cutSides("piers", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.0 : 1.0, 0, 0) });
     for (const s of R.cutSides("columns", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -0.4 : 0.4, 0, 0.8) });
     for (const s of R.cutSides("capitals", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -0.4 : 0.4, 0.5, 0.8) });
@@ -199,10 +263,10 @@ const RECIPES = {
     const whites = R.cut(white, "onred" + tops.map((t) => t.toFixed(3)).join(","), (c) => { let k = 0; while (k + 1 < tops.length && c[1] - 0.01 >= tops[k + 1]) k++; return k; });
     const layers = [...reds, ...whites].sort((a, b) => a.userData.centre.y - b.userData.centre.y);
     const box = localBox(R.model), pivot = V(box.min.x, 0, box.max.z);
-    // fan out like a deck of cards opening round the left end; red layers orange/yellow, white layers cream/lavender
+    // fan out like a deck of cards opening round the left end; red layers maroon/gold, white layers cream/purple
     layers.forEach((s, i) => {
       const red = s.userData.part.startsWith("redBrick");
-      R.add(s, { offset: V(0, 0.07 * (i + 1), 0), rot: -0.28 * (i + 1), pivot, colour: red ? (i % 4 < 2 ? "orange" : "yellow") : (i % 4 < 2 ? "cream" : "lavender") });
+      R.add(s, { offset: V(0, 0.07 * (i + 1), 0), rot: -0.28 * (i + 1), pivot, colour: red ? (i % 4 < 2 ? "maroon" : "gold") : (i % 4 < 2 ? "cream" : "purple") });
     });
   },
 };
@@ -223,8 +287,8 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
     const R = {
       model, opts, P: (id) => params[id] || {},
       part: (p) => byPath.get(p),
-      cut: (g, op, keyOf) => (g ? cut(g, op, keyOf) : []),
-      cutSides(p, cx) { const g = byPath.get(p); return g ? cut(g, "sides" + cx.toFixed(3), (c) => (c[0] < cx ? "L" : "R")) : []; },
+      cut: (g, op, keyOf, planesFor) => (g ? cut(g, op, keyOf, planesFor) : []),
+      cutSides(p, cx) { const g = byPath.get(p), pl = [planeX(cx)]; return g ? cut(g, "psides" + cx.toFixed(3), (c) => (c[0] < cx ? "L" : "R"), () => pl) : []; },
       cutClusters(p, axis, gap) { const g = byPath.get(p); return g ? cut(g, `cl${axis}${gap}`, clusterKey(g, axis, gap)).sort((a, b) => a.userData.key - b.userData.key) : []; },
       add(target, o = {}) {
         const obj = typeof target === "string" ? byPath.get(target) : target;
@@ -234,6 +298,7 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
       },
     };
     (RECIPES[modelId] || (() => {}))(R);
+    addLids();
     // poster materials: one per mesh, made once. Colour per piece (forced) or per part name.
     let prev = null;
     const forced = new Map(pieces.filter((p) => p.colour).map((p) => [p.obj, p.colour]));
@@ -253,8 +318,37 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
     pieces.forEach((p, i) => { p.delay = i * stagger; p.delayBack = (n - 1 - i) * stagger * 0.6; });
   }
 
+  /* LIDS: close every open outline of every moving piece (cuts + open ends) with flat lids.
+     Lids are hidden while the model is assembled (it looks exactly as before) and shown while apart. */
+  function addLids() {
+    const pieceSet = new Set(pieces.map((p) => p.obj));
+    model.updateMatrixWorld(true);
+    for (const p of pieces) {
+      if (p.hide) continue;
+      const o = p.obj, meshes = [];
+      const walk = (x) => { for (const ch of x.children) { if (pieceSet.has(ch)) continue; if (ch.isMesh) { if (!(ch.material.alphaTest > 0)) meshes.push(ch); } else walk(ch); } };
+      if (o.isMesh) meshes.push(o); else walk(o);
+      if (!meshes.length) continue;
+      const ck = "lid|" + meshes.map((m) => m.geometry.uuid).join(",");
+      if (!lidCache.has(ck)) {
+        const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+        lidCache.set(ck, capPiece(meshes.map((m) => ({ geometry: m.geometry, matrix: new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld) }))));
+      }
+      const res = lidCache.get(ck);
+      p.lidInfo = { loops: res.loops, skipped: res.skipped };
+      for (const c of res.caps) {
+        const src = meshes[c.mesh], lid = new THREE.Mesh(c.geometry, src.material);
+        lid.name = "lid"; lid.userData = { ...src.userData, lid: true }; lid.visible = false;
+        if (o.isMesh) { o.parent.add(lid); lid.position.copy(o.position); lid.quaternion.copy(o.quaternion); } else o.add(lid);
+        lids.push(lid);
+      }
+    }
+  }
+  const lids = [];
+
   function swap(poster) {
     swapped = poster;
+    for (const l of lids) l.visible = poster;
     model.traverse((m) => {
       const a = m.userData.anim; if (!a) return;
       const next = poster ? a.poster : a.orig, prevMat = m.material;
@@ -303,6 +397,8 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
       else fast = fast || quick;
       return new Promise((res) => { const old = done; done = () => { if (old) old(); res(); }; });
     },
+    /* prepare the pieces now (cuts + lids), e.g. in a quiet moment, so the first Animate tap never waits */
+    warm() { prepare(); },
     toggle() { if (state === "assembled" || state === "assembling") this.explode(); else this.assemble(); return state; },
     update(dt) {
       if (squashT >= 0) { squashT += dt; if (squashT > 0.2) squashT = -1; }
@@ -333,6 +429,9 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
         }
       }
     },
+    /* for tests: the moving pieces themselves (prepares them first) */
+    pieceObjects() { prepare(); return pieces.map((p) => p.obj); },
+    lidInfo() { prepare(); return pieces.map((p) => ({ part: p.obj.userData.part || p.obj.name, ...(p.lidInfo || {}) })); },
     /* for tests: how far each piece is from its start (m) */
     maxOffset() { return pieces.reduce((m, p) => Math.max(m, p.obj.position.distanceTo(p.pos0)), 0); },
     pieceInfo() { return pieces.map((p) => ({ part: p.obj.userData.part || p.obj.name, d: +p.obj.position.distanceTo(p.pos0).toFixed(5), q: +(1 - Math.abs(p.obj.quaternion.dot(p.quat0))).toFixed(7), visible: p.obj.visible })); },

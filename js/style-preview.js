@@ -1,15 +1,20 @@
 // ?style page: shows the same mock AR screens in each style option so the user can pick one.
 // Nothing here is used by the real experience; it only previews the look (see css/ui-themes.css).
-// A = "Cream poster" (now) · A+ = "Sunburst" · A++ = "Colour blocks".
+// A = "Cream poster" (now) · A+ = "Sunburst" · A++ = "Colour blocks" · Songket = A+ in the "Songket warisan" palette.
 
 const OPTIONS = [
   { cls: "theme-ap", key: "A+", name: "A+ · Sunburst", note: "Hard offset shadows, half-suns, stripes, sparkles. Coloured titles with a navy print edge." },
   { cls: "theme-app", key: "A++", name: "A++ · Colour blocks", note: "Coloured top strips, two-tone blocks, spirals. Label titles on a navy strip." },
   { cls: "theme-a", key: "A", name: "A · Cream poster (now)", note: "What is live today, for comparison." },
+  { cls: "theme-ap theme-sk", key: "Songket", name: "Songket warisan · A+ in the songket colours",
+    note: "Today these colours are used for Animate only (the pieces of the models). This shows how the buttons and panels would look in them.",
+    el: { arches: "#D4A017", tower: "#1F6F5C", dome: "#5B3A82", pilaster: "#8C1C13", brick: "#8C1C13" },
+    swatches: [["#8C1C13", "Maroon · walls, brick"], ["#F5EBD7", "Cream · white bands"], ["#D4A017", "Gold · arch rings"],
+      ["#1F6F5C", "Emerald · piers, columns"], ["#5B3A82", "Royal purple · capitals, domes"], ["#14213D", "Navy · iron work"]] },
 ];
 
 // element colours (same as js/elements.js)
-const EL = { arches: "#F2B705", tower: "#5D8A8A", dome: "#B39ACD", pilaster: "#FF6F3C", brick: "#FF6F3C" };
+const EL_A = { arches: "#F2B705", tower: "#5D8A8A", dome: "#B39ACD", pilaster: "#FF6F3C", brick: "#FF6F3C" };
 
 // small decorative SVGs, used as CSS background images
 const svgUrl = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
@@ -35,6 +40,7 @@ function addCss(href) {
 
 // Phone 1: the explore screen (facade with dots, progress, buttons)
 function explorePhone(opt) {
+  const EL = opt.el || EL_A;
   const segs = opt.cls === "theme-app"
     ? ["arches", "tower", "dome", "pilaster", "brick"].map((k, i) => `<i class="${i < 3 ? "on" : ""}" style="--seg:${EL[k]}"></i>`).join("")
     : `<i style="width:60%"></i>`;
@@ -57,6 +63,7 @@ function explorePhone(opt) {
 
 // Phone 2: the element view (title, hint, labels with leader lines, numbered list, Back / Reset)
 function elementPhone(opt) {
+  const EL = opt.el || EL_A;
   return `
     <div class="sp-phone ${opt.cls}">
       <div class="sp-bg dim"></div>
@@ -83,7 +90,7 @@ function elementPhone(opt) {
 
 const block = (opt) => `
   <figure class="sp-col">
-    <figcaption class="sp-cap"><b>${opt.name}</b><span>${opt.note}</span></figcaption>
+    <figcaption class="sp-cap"><b>${opt.name}</b><span>${opt.note}</span>${opt.swatches ? `<div class="sp-sw">${opt.swatches.map(([c, t]) => `<i style="--c:${c}"></i><em>${t}</em>`).join("")}</div>` : ""}</figcaption>
     <div class="sp-pair">${explorePhone(opt)}${elementPhone(opt)}</div>
   </figure>`;
 
@@ -114,6 +121,11 @@ export function startPreview() {
     .sp-col.show { display:block; }
     .sp-cap { color:#F2EBD7; font-size:13px; margin-bottom:10px; display:flex; flex-direction:column; gap:2px; max-width:620px; }
     .sp-cap span { opacity:.75; font-size:12px; }
+    .sp-sw { display:grid; grid-template-columns:18px 1fr 18px 1fr; gap:6px 8px; align-items:center; margin-top:8px; font-size:12px; }
+    .sp-sw i { width:18px; height:18px; border-radius:4px; background:var(--c); border:1.5px solid #F2EBD7; }
+    .sp-sw em { font-style:normal; opacity:.9; }
+    .theme-sk { --sparkles: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(9, 14, 9, "#14213D")}${star(19.5, 5, 4.5, "#D4A017")}</svg>`)};
+      --sparkle1: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(12, 12, 12, "#D4A017")}</svg>`)}; }
     .sp-pair { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
     .sp-phone { position:relative; width:300px; height:600px; border-radius:22px; overflow:hidden; outline:6px solid #000; }
     .sp-bg { position:absolute; inset:0; background:linear-gradient(180deg,#9fb3bf 0%,#c9c2b2 55%,#8f877a 100%); }   /* camera-like backdrop (the facade photo is gone) */

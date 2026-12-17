@@ -48,7 +48,8 @@ facade-explorer/
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
 | **Animate sounds** | Replace `assets/sounds/pop.mp3` (parts pop apart) and `click.mp3` (parts click back), or change `SOUNDS` in `js/config.js` |
-| **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres) |
+| **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres). Exact cuts + lids: `js/solid-cut.js` |
+| **Animate colours** | `PAL` + `RULES` at the top of `js/animate.js` (Songket warisan palette: part name → colour) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
 | **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s hold, `maxHandsFree` 30 s hands-free), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
@@ -61,7 +62,7 @@ facade-explorer/
 - `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
-- `?style`: style preview page (the 2 style options to choose from)
+- `?style`: style preview page (A+, A++, A and **Songket**)
 - `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
 - `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
