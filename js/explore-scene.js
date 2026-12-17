@@ -47,6 +47,7 @@ export async function createExploreScene(explored) {
   fac.scale.setScalar(S);
   inner.add(fac);
   const W = size.x * S, H = size.y * S, D = size.z * S;
+  const ZOOM_MAX = 4; let zoom = 1;
   const heroes = {};
   model.traverse((o) => { if (o.userData.hero) heroes[o.userData.hero] = o; });
   const toLocal = (p) => new THREE.Vector3(...p).sub(centre).multiplyScalar(S);   // facade metres → inner space
@@ -133,8 +134,19 @@ export async function createExploreScene(explored) {
       }));
     },
 
+    /* PINCH ZOOM (Explore): 1 = the start size … 4; grows from its base, so it never sinks into the floor */
+    get zoom() { return zoom; },
+    setZoom(z) {
+      z = Math.min(ZOOM_MAX, Math.max(1, z));
+      const base = group.position.y - (H / 2) * zoom;
+      zoom = z; group.scale.setScalar(z);
+      group.position.y = base + (H / 2) * z;
+      group.updateMatrixWorld(true);
+    },
+
     /* put the facade in front of a camera, upright, facing it */
     placeInFront(camera, time, floorY = null, point = null) {
+      zoom = 1; group.scale.setScalar(1);                     // Move / Recenter: back to the start size
       const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
       let target;
       if (point) target = point.clone();

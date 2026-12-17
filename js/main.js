@@ -9,7 +9,7 @@ import { startIntro } from "./intro.js";
 import { createExploreScene, prebuildFacade } from "./explore-scene.js";
 import { startRoom, PLAY_STORE_AR } from "./world-room.js";
 import { startGyro, requestMotionPermission } from "./world-gyro.js";
-import { openElementView, LIFT } from "./element-view.js";
+import { openElementView, LIFT, keepUpright } from "./element-view.js";
 import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
 import { sound } from "./sound.js";
@@ -73,14 +73,16 @@ function updateScaleChip() {
 
 /* called every frame by room / gyro mode */
 const onFrame = (t) => {
+  if (world) keepUpright(world.scene3d.group);           // the facade only ever turns round the vertical
   if (!elementView) return;
   elementView.update(t);
   updateScaleChip();
+  syncModeUI();
   if (world && elementView.phase !== "idle") world.scene3d.setFade(elementView.facadeFade);   // the facade fades with the lift (0 while open, 1 once back)
 };
 /* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
 let lastLabelT = 0;
-const LABEL_AVOID = () => [$("scale-chip"), $("btn-mute"), $("btn-snap"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
+const LABEL_AVOID = () => [$("scale-chip"), $("mode-toggle"), $("btn-mute"), $("btn-snap"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
 const onAfterFrame = (t) => {
   const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
   if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
@@ -128,6 +130,7 @@ async function runIntro() {
 /* ===================== B. EXPLORE ===================== */
 function onTapDot(origin, dir) {
   if (!world || elementView || busy || EDIT) return;          // in ?edit mode taps only show positions
+  if (pinch.active || performance.now() < pinch.until) { log("tap ignored (pinch)"); return; }   // a pinch never opens a dot
   const el = world.scene3d.pick(origin, dir);
   log(el ? `dot tapped: ${el.name}` : "tap: no dot");
   if (el) openElement(el);
@@ -221,7 +224,43 @@ $("btn-restart").addEventListener("click", () => {
   runIntro();
 });
 
+/* ----- FACADE PINCH ZOOM (Explore): two fingers anywhere on the screen ----- */
+const pinch = { pts: new Map(), active: false, until: 0, d0: 0, z0: 1 };
+const pinchOn = () => world && !elementView && !snap.isOpen && !EDIT;
+const pdist = () => { const [a, b] = [...pinch.pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+window.addEventListener("pointerdown", (e) => {
+  if (e.target.closest && e.target.closest("button, .panel")) return;
+  pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch.pts.size === 2 && pinchOn()) { pinch.active = true; pinch.d0 = pdist(); pinch.z0 = world.scene3d.zoom; }
+});
+window.addEventListener("pointermove", (e) => {
+  if (!pinch.pts.has(e.pointerId)) return;
+  pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch.active && pinch.pts.size === 2 && pinchOn() && pinch.d0 > 10) world.scene3d.setZoom(pinch.z0 * pdist() / pinch.d0);
+});
+const pinchEnd = (e) => {
+  pinch.pts.delete(e.pointerId);
+  if (pinch.active) { pinch.until = performance.now() + 300; if (pinch.pts.size < 2) { pinch.active = pinch.pts.size > 0; if (world) log(`facade zoom ×${world.scene3d.zoom.toFixed(2)}`); } }
+  if (!pinch.pts.size) pinch.active = false;
+};
+window.addEventListener("pointerup", pinchEnd);
+window.addEventListener("pointercancel", pinchEnd);
+
 /* ===================== C. ELEMENT VIEW ===================== */
+/* FLOAT / FLOOR toggle (element view): shown when one model is on screen */
+let modeShown = null;
+function syncModeUI() {
+  const v = elementView, on = !!v && v.canMode && !$("element-ui").hidden;
+  const key = on ? v.mode : "";
+  if (key === modeShown) return;
+  modeShown = key; show("mode-toggle", on);
+  document.querySelectorAll("#mode-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.mode === v?.mode));
+}
+document.querySelectorAll("#mode-toggle button").forEach((b) => b.addEventListener("click", () => {
+  if (!elementView || !elementView.canMode) return;
+  elementView.setMode(b.dataset.mode); syncModeUI(); snap.update();
+  show("element-hint", false);
+}));
 function updateElementUI() {
   const v = elementView;
   const focusedName = v && v.isArches ? v.focusedName : null;
@@ -274,7 +313,7 @@ async function closeElement(markDone = true) {
   if (busy && elementView) return;
   busy = true;
   const v = elementView, el = currentEl;                   // keep them: nothing may change them while we wait
-  show("element-ui", false); show("gesture-layer", false); show("scale-chip", false); chipText = "";
+  show("element-ui", false); show("gesture-layer", false); show("scale-chip", false); chipText = ""; modeShown = null;
   if (v && v.animated) await v.assembleNow();            // animated: fly back together first (quick), then put back
   if (v) {
     // PUT-BACK: the model shrinks back into its place while the facade fades in; then the light piece returns
@@ -431,6 +470,7 @@ const snap = createSnap({
     if (world) show("btn-snap");
   },
   onAnimate: () => updateAnimateButton(),
+  onMode: () => syncModeUI(),
   switchToCamera: switchRoomToCamera,
   backToRoom,
   beforeShare: () => { if (world && world.mode === "room") { scene3dRef = world.scene3d; savePoses(); } },

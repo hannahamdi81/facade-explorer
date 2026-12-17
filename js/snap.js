@@ -2,57 +2,18 @@
    SNAP (Phase D2): photo + video "like a filter".
    Snap mode = the A+ frame on the screen, every other UI piece hidden.
    - tap the shutter = photo · press and hold = video (max SNAP.maxVideo s, ring fills)
+   - Hands-free: tap = start, tap = stop (max SNAP.maxHandsFree s) · Float / Floor toggle
    - 3 s timer toggle · Animate / Assemble toggle (element view)
    - capture = ONLY the camera picture + the 3D model + the frame (made by the world's capture())
    - preview: Save (download) · Share (Web Share with the file) · Retake
    Room AR without camera-access: (a) screenshot hint, (b) "Switch to camera mode for the photo".
    ========================================================= */
 import { drawFrame, loadFrameFonts } from "./snap-frame.js";
+import { createVideoWriter, pickEncoderConfig, hasWebCodecs } from "./video-writer.js";
 
 const HOLD_MS = 350;
 
-/* ---------- WebM from MediaRecorder has no length: add it, so galleries can play and seek ---------- */
-function readId(d, p) { let len = 1, m = 0x80; while (len <= 4 && !(d[p] & m)) { len++; m >>= 1; } let v = 0; for (let i = 0; i < len; i++) v = v * 256 + d[p + i]; return { len, id: v }; }
-function readSize(d, p) {
-  let len = 1, m = 0x80; while (len <= 8 && !(d[p] & m)) { len++; m >>= 1; }
-  let v = d[p] & (m - 1), all = v === m - 1;
-  for (let i = 1; i < len; i++) { v = v * 256 + d[p + i]; if (d[p + i] !== 255) all = false; }
-  return { len, value: v, unknown: all };
-}
-function writeSize(arr, at, len, value) { for (let i = len - 1; i >= 0; i--) { arr[at + i] = value % 256; value = Math.floor(value / 256); } arr[at] |= 0x80 >> (len - 1); }
-export async function fixWebmDuration(blob, ms) {
-  try {
-    const d = new Uint8Array(await blob.arrayBuffer());
-    let e = readId(d, 0); if (e.id !== 0x1A45DFA3) return blob;
-    let s = readSize(d, e.len); let p = e.len + s.len + s.value;
-    e = readId(d, p); if (e.id !== 0x18538067) return blob;                      // Segment
-    const segSizeAt = p + e.len, seg = readSize(d, segSizeAt);
-    p = segSizeAt + seg.len;
-    while (p < d.length) {
-      e = readId(d, p); const sz = readSize(d, p + e.len), start = p + e.len + sz.len;
-      if (e.id === 0x1549A966) {                                                 // Info
-        const end = start + sz.value;
-        for (let q = start; q < end;) { const c = readId(d, q), cs = readSize(d, q + c.len); if (c.id === 0x4489) return blob; q += c.len + cs.len + cs.value; }
-        const dur = new Uint8Array(11); dur.set([0x44, 0x89, 0x88]); new DataView(dur.buffer).setFloat64(3, ms);   // Duration, ms (default timecode scale)
-        const head = new Uint8Array(12); head.set([0x15, 0x49, 0xA9, 0x66]); writeSize(head, 4, 8, sz.value + 11);
-        const before = d.slice(0, p);
-        if (!seg.unknown) writeSize(before, segSizeAt, seg.len, seg.value + (12 + sz.value + 11) - (end - p));
-        return new Blob([before, head, d.subarray(start, end), dur, d.subarray(end)], { type: blob.type });
-      }
-      if (sz.unknown) break;
-      p = start + sz.value;
-    }
-  } catch (err) { /* keep the original file */ }
-  return blob;
-}
-
-/* best video type this phone can record: MP4 first, else WebM */
-export function pickVideoType() {
-  if (typeof MediaRecorder === "undefined") return null;
-  for (const t of ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"])
-    if (MediaRecorder.isTypeSupported(t)) return t;
-  return null;
-}
+export { fixWebmDuration, pickVideoType } from "./video-writer.js";
 
 /* hooks: getWorld(), getContext() → { title, color, view }, onOpen(), onClose(), switchToCamera(), backToRoom(), beforeShare(), onAnimate(), log() */
 export function createSnap(hooks) {
@@ -62,9 +23,11 @@ export function createSnap(hooks) {
   const frameCv = document.createElement("canvas");
   let frameKey = "";
   let open = false, timerOn = false, busy = false, countdown = false;
-  let photoPending = null, rec = null, recStart = 0, lastComp = 0, recFrames = 0, held = false, holdT = null, recByTimer = false;
+  let photoPending = null, rec = null, starting = false, stopAsked = false, recStart = 0, lastComp = 0, held = false, holdT = null, recTapStop = false, recMax = 15;
+  let handsFree = false;
+  const FORCE = new URLSearchParams(location.search).get("rec");   // ?rec=mr → MediaRecorder (tests)
   let preview = null, sessionLost = false;
-  let failedWorld = null, compMs = 0, recType = "";   // room AR capture failed in THIS world → fallback panel
+  let failedWorld = null, compMs = 0;   // room AR capture failed in THIS world → fallback panel
   const ring = $("shutter-ring"), RING = 2 * Math.PI * 34;
 
   /* capture size: the screen's shape, W pixels wide (even numbers for video) */
@@ -127,12 +90,20 @@ export function createSnap(hooks) {
       : "<b>Photo tip:</b> in room AR this phone can't add the camera picture to a photo.";
     show("btn-shutter", !fb && !sessionLost);
     show("btn-snap-timer", !fb && !sessionLost);
+    show("btn-snap-handsfree", !fb && !sessionLost);
+    const recBusy = !!rec || starting || countdown;          // while recording: only Animate + Float/Floor can change
+    $("btn-snap-timer").disabled = recBusy; $("btn-snap-handsfree").disabled = recBusy;
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
+    $("snap-hint").lastChild.textContent = handsFree ? "Tap to start and stop a video" : "Tap for a photo · Hold for a video";
     const c = hooks.getContext();
     show("btn-snap-animate", !!(c.view && c.view.canAnimate));
+    show("btn-snap-mode", !!(c.view && c.view.canMode));
+    $("btn-snap-mode").classList.toggle("active", !!(c.view && c.view.mode === "floor"));
+    $("btn-snap-mode").setAttribute("aria-label", c.view && c.view.mode === "floor" ? "Floor: the model stands on the floor (tap for Float)" : "Float: the model hovers low (tap for Floor)");
     $("btn-snap-animate").classList.toggle("active", !!(c.view && ["exploding", "exploded"].includes(c.view.animState)));
     show("btn-back-room", !!(w && w.switchedFromRoom) || sessionLost);
     $("btn-snap-timer").classList.toggle("active", timerOn);
+    $("btn-snap-handsfree").classList.toggle("active", handsFree);
   }
 
   function flash() { const f = $("snap-flash"); f.hidden = false; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(() => (f.hidden = true), 450); }
@@ -152,50 +123,47 @@ export function createSnap(hooks) {
   }
 
   /* ---------- video ---------- */
-  function startRecording(byTimer) {
-    const type = pickVideoType(), w = hooks.getWorld();
-    if (!type || !cap.captureStream) {
-      hooks.log && hooks.log(`video: no recorder (MediaRecorder ${typeof MediaRecorder !== "undefined" ? "yes" : "no"}, type ${type || "none"})`);
-      if (w && w.mode === "room") { failedWorld = w; updateUI(); return; }
-      toastMsg("Video is not possible on this phone: here is a photo"); photoNow(); return;
-    }
+  async function startRecording(tapStop) {
+    const w = hooks.getWorld();
     const [W, H] = sizeFor(SNAP.videoWidth);
-    compMs = 0;
-    if (!compose(W, H, "video")) { if (!roomNeedsFallback()) toastMsg("Sorry, the video could not start"); return; }
-    const stream = cap.captureStream(SNAP.fps);
-    const chunks = [];
-    try { rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 }); }
-    catch (e) {
-      rec = null; hooks.log && hooks.log(`video recorder failed · ${type} · ${e.name}: ${e.message}`);
-      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else toastMsg("Sorry, the video could not start");
+    starting = true; stopAsked = false; compMs = 0; updateUI();
+    let writer = null;
+    try {
+      if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg("Sorry, the video could not start"); return; }
+      writer = await createVideoWriter({ canvas: cap, width: W, height: H, fps: SNAP.fps, force: FORCE });
+    } catch (e) {
+      starting = false;
+      hooks.log && hooks.log(`video could not start · ${pathOf(w)} · ${e.name}: ${e.message}`);
+      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg("Sorry, the video could not start"); }
       return;
     }
-    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-    const size = [W, H];
-    rec.onstop = async () => {
-      const ms = performance.now() - recStart;
-      let blob = new Blob(chunks, { type: type.split(";")[0] });
-      if (blob.type === "video/webm") blob = await fixWebmDuration(blob, ms);
-      stream.getTracks().forEach((t) => t.stop());
-      const fps = Math.round(recFrames / (ms / 1000) * 10) / 10;
-      hooks.log && hooks.log(`video: ${(ms / 1000).toFixed(1)} s · ${fps} fps · ${Math.round(compMs)} ms per frame · ${recType}`);
-      if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push({ video: true, ms, fps, type: blob.type, size: blob.size, W: size[0], H: size[1] });
-      showPreview(blob, "video");
-    };
-    recByTimer = byTimer; recStart = performance.now(); lastComp = 0; recFrames = 1;
-    rec.start(250);
+    starting = false;
+    if (!open || hooks.getWorld() !== w) { writer.cancel(); updateUI(); return; }
+    rec = writer; recTapStop = tapStop; recMax = handsFree ? SNAP.maxHandsFree : SNAP.maxVideo;
+    recStart = performance.now(); lastComp = recStart;
+    rec.addFrame(recStart);                                   // the first frame (already composed)
     $("btn-shutter").classList.add("recording");
-    recType = type;
-    hooks.log && hooks.log(`recording ${type} ${W}×${H} · ${pathOf(w)}`);
+    hooks.log && hooks.log(`recording · ${rec.method} · ${rec.config} · ${pathOf(w)}`);
     updateUI();
+    if (stopAsked) stopRecording();                          // the finger was lifted while the recorder started
   }
   function stopRecording() {
+    if (starting) { stopAsked = true; return; }
     if (!rec) return;
-    const r = rec; rec = null;
+    const r = rec, end = performance.now(); rec = null;
     $("btn-shutter").classList.remove("recording");
     ring.style.strokeDashoffset = RING;
-    if (r.state !== "inactive") r.stop();
     updateUI();
+    r.finish(end).then(({ blob, frames, dropped, ms }) => {
+      const fps = Math.round(frames / Math.max(0.001, ms / 1000) * 10) / 10;
+      const info = { video: true, method: r.method, config: r.config, ms, frames, dropped, fps, type: blob.type, size: blob.size, W: cap.width, H: cap.height };
+      hooks.log && hooks.log(`video: ${r.method} · ${(ms / 1000).toFixed(1)} s · ${frames} frames (${dropped} skipped) · ${fps} fps · ${Math.round(blob.size / 1024)} KB · ${Math.round(compMs)} ms per copy`);
+      if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push(info);
+      showPreview(blob, "video", info);
+    }).catch((e) => {
+      hooks.log && hooks.log(`video failed while saving · ${r.method} · ${e.name}: ${e.message}`);
+      toastMsg("Sorry, the video could not be saved");
+    });
   }
 
   /* ---------- 3-2-1 ---------- */
@@ -216,29 +184,35 @@ export function createSnap(hooks) {
   async function begin(kind) {
     if (busy || rec || countdown) return;
     if (timerOn && !(await runCountdown())) return;
-    if (kind === "photo") photoNow(); else startRecording(timerOn);
+    if (kind === "photo") photoNow(); else startRecording(timerOn || handsFree);
   }
 
   /* ---------- shutter: tap = photo, hold = video ---------- */
   const sh = $("btn-shutter");
   sh.addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    if (rec) { if (recByTimer) stopRecording(); return; }               // (timer video: tap to stop)
+    if (rec || starting) { if (recTapStop || (starting && handsFree)) stopRecording(); return; }   // hands-free / timer video: tap to stop
     if (busy || countdown) return;
+    if (handsFree) { begin("video"); return; }                          // hands-free: one tap starts the video
     held = false;
     clearTimeout(holdT);
     holdT = setTimeout(() => { held = true; begin("video"); }, HOLD_MS);
   });
   const release = () => {
     if (holdT) { clearTimeout(holdT); holdT = null; if (!held && !rec && !countdown && !busy) begin("photo"); }
-    if (held && rec && !recByTimer) stopRecording();
+    if (held && (rec || starting) && !recTapStop) stopRecording();
     held = false;
   };
   sh.addEventListener("pointerup", release);
   sh.addEventListener("pointercancel", release);
   sh.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  $("btn-snap-timer").addEventListener("click", () => { timerOn = !timerOn; updateUI(); });
+  $("btn-snap-timer").addEventListener("click", () => { if (!rec && !starting) { timerOn = !timerOn; updateUI(); } });
+  $("btn-snap-handsfree").addEventListener("click", () => { if (!rec && !starting) { handsFree = !handsFree; updateUI(); } });
+  $("btn-snap-mode").addEventListener("click", () => {
+    const c = hooks.getContext(); if (!c.view || !c.view.canMode) return;
+    c.view.setMode(c.view.mode === "floor" ? "float" : "floor"); hooks.onMode && hooks.onMode(); updateUI();
+  });
   $("btn-snap-animate").addEventListener("click", () => {
     const c = hooks.getContext(); if (!c.view || !c.view.canAnimate) return;
     c.view.toggleAnimate(); hooks.onAnimate && hooks.onAnimate(); updateUI();
@@ -248,13 +222,20 @@ export function createSnap(hooks) {
   $("btn-back-room").addEventListener("click", async () => { hidePreview(); sessionLost = false; await hooks.backToRoom(); updateUI(); });
 
   /* ---------- preview ---------- */
-  function showPreview(blob, kind) {
+  function showPreview(blob, kind, info = null) {
     preview = { blob, kind, url: URL.createObjectURL(blob) };
     const box = $("snap-media"); box.innerHTML = "";
     let m;
     if (kind === "photo") { m = document.createElement("img"); m.alt = "Your photo"; }
     else { m = document.createElement("video"); m.muted = true; m.loop = true; m.autoplay = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.controls = true; }
     m.src = preview.url; box.append(m);
+    if (kind === "video") {                                // ?debug: the file's real length, as a player reads it
+      m.addEventListener("loadedmetadata", () => {
+        const d = m.duration;
+        if (info) info.fileDuration = d;
+        hooks.log && hooks.log(`file length: ${isFinite(d) ? d.toFixed(2) + " s" : d} · ${Math.round(blob.size / 1024)} KB · ${blob.type}`);
+      }, { once: true });
+    }
     const file = fileOf(preview);
     show("btn-snap-share", !!(navigator.canShare && navigator.canShare({ files: [file] })));
     show("snap-preview"); show("snap-bar", false); show("snap-hint", false);
@@ -291,10 +272,12 @@ export function createSnap(hooks) {
     /* while Snap mode or its preview is open, a lost AR session must NOT restart the intro */
     get keepAlive() { return open || !!preview; },
     get recording() { return !!rec; },
+    update() { updateUI(); },
     async open() {
       if (open) return;
       await loadFrameFonts();
       open = true; sessionLost = false; frameKey = "";
+      if (hasWebCodecs() && FORCE !== "mr") { const [W, H] = sizeFor(SNAP.videoWidth); pickEncoderConfig(W, H, SNAP.fps).then((c) => hooks.log && hooks.log(`video encoder: ${c ? `${c.codec} ${W}×${H} ${c.hardwareAcceleration === "prefer-hardware" ? "hardware" : "any"}` : "none → MediaRecorder"}`)); }
       document.body.classList.add("snapping");
       hooks.onOpen && hooks.onOpen();
       show("snap-ui"); show("snap-bar");
@@ -331,15 +314,16 @@ export function createSnap(hooks) {
         const gap = Math.min(1000 / 12, Math.max(1000 / SNAP.fps, compMs * 1.6));
         if (now - lastComp >= gap - 4) {
           lastComp = now;
-          if (compose(cap.width, cap.height, "video frame")) recFrames++;
-          else { stopRecording(); return; }
+          if (!compose(cap.width, cap.height, "video frame")) { stopRecording(); return; }
+          try { rec.addFrame(now); }
+          catch (e) { hooks.log && hooks.log(`video frame failed · ${rec.method} · ${e.name}: ${e.message}`); stopRecording(); return; }
         }
-        ring.style.strokeDashoffset = RING * (1 - Math.min(1, el / SNAP.maxVideo));
-        if (el >= SNAP.maxVideo) stopRecording();
+        ring.style.strokeDashoffset = RING * (1 - Math.min(1, el / recMax));
+        if (el >= recMax) stopRecording();
       }
     },
     /* for tests */
-    state() { return { open, timerOn, recording: !!rec, countdown, preview: preview && preview.kind, sessionLost }; },
+    state() { return { open, timerOn, handsFree, recording: !!rec, starting, countdown, preview: preview && preview.kind, sessionLost, method: rec && rec.method }; },
   };
   ring.style.strokeDasharray = RING; ring.style.strokeDashoffset = RING;
   window.addEventListener("resize", () => api.refresh());

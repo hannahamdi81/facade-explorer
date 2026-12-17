@@ -175,6 +175,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
       shadow.visible = true;
       shadow.position.set(scene3d.group.position.x, floorY + 0.005, scene3d.group.position.z);
       shadow.rotation.y = scene3d.group.rotation.y;
+      shadow.scale.setScalar(scene3d.zoom || 1);              // pinch zoom: the shadow grows with the facade
     }
 
     scene3d.update(time, camera);

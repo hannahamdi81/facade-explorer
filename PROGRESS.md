@@ -10,6 +10,7 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
+  - **Feedback round 3:** ✅ F1 done (video fix, hands-free, Float/Floor, no tilt, facade pinch), to confirm on your Oppo · F2 (solid animate pieces + Songket palette) waits for your OK
   - **E. Real content + exhibition ready** (10%)
 - **Overall: about 92% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
@@ -48,9 +49,23 @@
 - ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. Pop + click sounds; a mute button (remembered).
 - ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). A big model stands on the floor and grows upwards; no spin while it stands on the floor. A chip shows the scale ("1 : 20" … "Real size").
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
+- ✅ **Video fix (F1):** the video file is now made frame by frame (WebCodecs H.264 → a normal MP4 with its full length in the header), so the file is as long as the recording. Phones without it fall back to the built-in recorder automatically.
+- ✅ **Hands-free video (F1):** a video-camera button in Snap: tap the shutter = start, tap again = stop (up to 30 s). Works with the 3 s timer. Animate and Float / Floor can be switched while recording.
+- ✅ **Float / Floor (F1):** a two-part switch under the scale chip (and a round button in Snap). Float = the model hovers at table height (0.4 m above the floor) with a tiny slow bob. Floor = it stands on the floor, 2.5 m tall, a little further away; pinch still goes to real size. Always upright: no more tilting.
+- ✅ **Facade pinch (F1):** in Explore, pinch with 2 fingers to make the facade up to 4 × bigger (it grows from its base). Recenter / Move / Restart bring back the start size. Dots keep working.
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-17 – Feedback round 3, part F1: video length, hands-free, Float / Floor, no tilt, facade pinch
+- **Video only ~1 s (your bug):** the phone's built-in recorder wrote the MP4 in small pieces without the total length, so WhatsApp showed 00:01. Now the app makes the file itself, frame by frame, with exact times (WebCodecs + a small MIT library `mp4-muxer`, stored in `/vendor`). Before recording it checks which H.264 setting your phone supports (keyframe every 1 s); if none, it uses the built-in recorder automatically (fixed too: one frame per copied picture, no small pieces). The writer is ready for a sound track later. `?debug` shows the encoder setting, frames, file length, size and fps after each video.
+- **Hands-free:** new button in Snap (video camera). On: tap = start, tap = stop, max 30 s. Off: tap = photo, hold = video, as before. Timer + hands-free = 3-2-1 then recording. While recording you can press Animate and Float / Floor; the buttons are never in the video.
+- **Float / Floor:** Float (default) = bottom 0.4 m above the floor, upright, tiny ±1.5 cm hover. Floor = standing on the floor, 2.5 m tall (or real size if smaller), 0.9 m further away; pinch to real size + snap still work; Animate never goes below the floor. The switch glides smoothly.
+- **No tilt:** the up/down drag that tilted the model is gone (drag = turn only). The model and the facade are kept upright every frame, also after "Switch to camera mode".
+- **Facade pinch:** ×1 to ×4 in Explore, grows from its base; a tap just after a pinch never opens a dot by mistake.
+- **Files:** new `js/video-writer.js`, `vendor/mp4-muxer/` (+ LICENSE), `tools/test-f1.js`; changed `js/snap.js`, `js/element-view.js`, `js/explore-scene.js`, `js/main.js`, `js/world-room.js`, `js/config.js` (`SNAP.maxHandsFree`), `index.html`, `css/style.css`, `tools/test-snap.js`.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** video file length = recording time (5 s hold: 4.93 s file for 4.94 s; hands-free 8.8 s; hands-free auto-stop at 30.0 s → 30.07 s file; pretend room AR (offscreen copy) 4.77 s for 4.74 s; built-in recorder fallback 3.67 s for 3.88 s). Hands-free start/stop, timer locked while recording, Animate + Floor switched mid-recording without stopping. Float bottom 0.40 m, Floor bottom 0.00 m + 2.50 m tall, real size still 16.9 m on the floor, exploded parts never below the floor, switch smooth, 0 tilt after vertical drag + tilted phone. Facade pinch ×2 / ×4 with the base fixed, dot opens the right element at ×2, no open right after a pinch, Recenter resets. Labels 32 / 32 on 3 phones; snap, element, explore (all variants), intro, facade, models, animate, scale pass. No errors.
+- **Not testable here (only on your Oppo):** the new video in real room AR (length, smoothness, plays in WhatsApp / gallery), how Float / Floor feel on a real floor, pinching the facade in real room AR.
+
 ### 2026-12-12 – Snap fix: photo + video in room AR (your Oppo test)
 - **Your test:** camera-access said **yes**, but tap → "photo could not be made", hold → "video could not start", and no fallback.
 - **Why (simple words):** in room AR the picture goes straight to the AR screen, so the old code (drawing once more on the page canvas and copying it) got nothing back. Now, **inside each AR frame**, the camera picture + the 3D are drawn into a hidden picture, the pixels are read back and copied into the photo/video canvas (that's the only moment the camera picture exists). While building it the test also found a second bug: the smooth-edges (anti-aliasing) setting made the copy fail. Fixed too.
@@ -222,12 +237,14 @@
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- Snap in room AR: fixed after your test, but not yet re-tested on a real phone (camera picture in the photo, way up, video fps, share sheet ending AR). **Snap.** Fix: you retest on your Oppo with `?debug`; if the camera picture is upside down, add `&camflip` to the link and tell me.
+- Room-AR video: rebuilt (WebCodecs) after your 00:01 test, not yet re-tested on a real phone. **Snap.** Fix: you record 10 s in room AR with `?debug`, check the length in WhatsApp, and send a screenshot of the log if it is wrong.
 - After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR places it in front of you again (floor found again). **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - At real size the model stays where it was (about 2 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
 - iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so a real-size model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
 - On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen. **Element view.** Fix: OK for now.
+- Float / Floor with the phone held straight up: the Float model sits low on the screen (it is at table height) and a 2.5 m Floor model reaches past the top. **Element view.** Fix: by design, tilt the phone down a little (tell me if it should start higher).
+- Animate pieces are still open "sheets" at the cuts. **Animate.** Fix: F2 (solid pieces).
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -244,7 +261,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You try **Snap** on your Oppo (open the link with `?debug` once): photo + video in room AR, does the camera picture show (camera-access yes/no), is the video smooth, does Share keep AR open? If not, try "Switch to camera mode".
+1. You test **F1** on your Oppo (with `?debug` once): a 10 s room-AR video (length in WhatsApp?), hands-free + timer, Float / Floor, no tilt, facade pinch. Then say OK for **F2** (solid animate pieces + Songket palette).
 2. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
 3. Then **Phase E**: real content, exhibition readiness, printable QR.
 4. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
@@ -256,6 +273,8 @@
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Float: is 0.4 m above the floor the right height? Floor: is 2.5 m a good start size?
+- Is the 30 s hands-free limit OK?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
 - Real size: does the arch or brick stand properly on your floor in room AR?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?

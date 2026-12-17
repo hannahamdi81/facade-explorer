@@ -14,7 +14,8 @@
     "imports": {
       "three": "./vendor/three/build/three.module.min.js",
       "three/addons/": "./vendor/three/examples/jsm/",
-      "mindar-image-three": "./vendor/mindar/mindar-image-three.prod.js"
+      "mindar-image-three": "./vendor/mindar/mindar-image-three.prod.js",
+      "mp4-muxer": "./vendor/mp4-muxer/mp4-muxer.mjs"
     }
   }
   </script>
@@ -93,6 +94,9 @@
       <p id="element-title" class="pill pill-top element-title"></p>
       <p id="element-hint" class="pill element-hint" hidden></p>
       <p id="scale-chip" class="pill scale-chip" hidden>1 : 20</p>
+      <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Float or Floor" hidden>
+        <button data-mode="float" class="active">Float</button><button data-mode="floor">Floor</button>
+      </div>
       <div class="bottom-bar">
         <button id="btn-back" class="ar-btn ar-btn-small">Back</button>
         <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate">Animate</button>
@@ -128,12 +132,18 @@
       <p id="snap-msg" class="pill toast snap-msg" hidden></p>
       <div id="snap-bar" class="snap-bar">
         <button id="btn-snap-timer" class="icon-btn snap-side" aria-label="3 second timer"><span>3s</span></button>
+        <button id="btn-snap-handsfree" class="icon-btn snap-side" aria-label="Hands-free video: tap to start, tap to stop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="10" rx="1.5"/><path d="M15.5 11l6-3.5v9l-6-3.5z"/></svg>
+        </button>
         <button id="btn-shutter" class="shutter" aria-label="Shutter: tap for a photo, hold for a video">
           <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="track" cx="40" cy="40" r="34"/><circle id="shutter-ring" class="ring" cx="40" cy="40" r="34"/></svg>
           <span class="dot"></span>
         </button>
         <button id="btn-snap-animate" class="icon-btn snap-side" aria-label="Animate or assemble the model" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13.2 10.8 22 12Q13.2 13.2 12 22Q10.8 13.2 2 12Q10.8 10.8 12 2Z"/></svg>
+        </button>
+        <button id="btn-snap-mode" class="icon-btn snap-side snap-mode" aria-label="Float or Floor" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="box" x="7" y="4" width="10" height="11" rx="1"/><path class="ground" d="M3 20.5h18"/></svg>
         </button>
       </div>
       <div id="snap-room" class="panel panel-small snap-room" hidden>

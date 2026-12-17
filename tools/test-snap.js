@@ -214,7 +214,7 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     await p.waitForFunction(() => FE.snap.state().preview === 'video', null, { timeout: 30000 });
     const v = await p.evaluate(() => FE_SNAP_LOG.find((x) => x.video));
     r.video = { ms: Math.round(v.ms), fps: v.fps, type: v.type, sizeKB: Math.round(v.size / 1024) };
-    r.fpsLogged = await p.evaluate(() => /video: .* fps .* ms per frame/.test(document.getElementById('debug-log').textContent));
+    r.fpsLogged = await p.evaluate(() => /video: .* fps .* ms per copy/.test(document.getElementById('debug-log').textContent));
     await p.click('#btn-snap-retake'); await p.click('#btn-snap-close');
     r.ok = r.noFallback && r.shutter && r.frameBelowStatusBar && r.photoCream && r.photoMid > 40 && r.logPath && r.video.ms > 2500 && r.video.sizeKB > 5 && r.fpsLogged;
     R.roomCam = r;

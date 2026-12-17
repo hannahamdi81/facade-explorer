@@ -30,13 +30,14 @@ facade-explorer/
 ├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
 ├── js/snap-frame.js    ← D: draws the A+ photo frame (caption: element name, museum, date)
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
+├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
 ├── assets/
 │   ├── images/         ← card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
 │   └── sounds/         ← intro.mp3, pop.mp3 (Animate), click.mp3 (Assemble)
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
-├── vendor/             ← libraries made by others (three.js, MindAR). Don't edit.
+├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
 └── tools/              ← helper scripts Claude uses (compile card, tests)
 ```
 
@@ -49,8 +50,9 @@ facade-explorer/
 | **Animate sounds** | Replace `assets/sounds/pop.mp3` (parts pop apart) and `click.mp3` (parts click back), or change `SOUNDS` in `js/config.js` |
 | **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
-| **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
-| **Facade size / distance** | `EXPLORE` in `js/config.js` |
+| **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s hold, `maxHandsFree` 30 s hands-free), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
+| **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
+| **Float / Floor** | `FLOAT_LIFT` (0.4 m), `FLOAT_BOB`, `FLOOR_HEIGHT` (2.5 m), `FLOOR_PUSH` (0.9 m) at the top of `js/element-view.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
 | **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically so labels never overlap; with no room they become numbered markers + a list |
 | **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
@@ -60,7 +62,8 @@ facade-explorer/
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
 - `?style`: style preview page (the 2 style options to choose from)
-- `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video fps) for testing on a real phone
+- `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
+- `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
 ## Card design tips (for MindAR scanning)

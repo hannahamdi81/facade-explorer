@@ -335,7 +335,7 @@ body.snap-xr .snap-ui { --snap-top: max(env(safe-area-inset-top, 0px), 30px); } 
 .snap-hint::before { content: ""; position: absolute; left: 7px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; background: var(--sparkle1) center/contain no-repeat; }
 .snap-msg { bottom: calc(15vh + 150px); }
 /* the bar sits just above the frame's caption band */
-.snap-bar { position: absolute; left: 0; right: 0; bottom: calc(max(10.5vh, 15vmin) + 18px); display: flex; justify-content: center; align-items: center; gap: 34px; }
+.snap-bar { position: absolute; left: 0; right: 0; bottom: calc(max(10.5vh, 15vmin) + 18px); display: flex; justify-content: center; align-items: center; gap: 14px; }
 .snap-side { width: 46px; height: 46px; }
 .snap-side span { font: 700 13px/1 var(--mono); color: var(--navy); }
 .snap-side.active { background: var(--yellow); }
@@ -370,3 +370,24 @@ body.snap-xr .snap-ui { --snap-top: max(env(safe-area-inset-top, 0px), 30px); } 
 .snap-media img, .snap-media video { max-width: 100%; max-height: calc(100vh - 190px); border: var(--line) solid var(--navy); border-radius: 4px; box-shadow: var(--shadow); background: var(--navy); }
 .snap-preview .row { justify-content: center; }
 body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 84px); }   /* Snap: keep the ?debug log away from the shutter */
+
+/* ===== F1: Float / Floor toggle (element view, under the scale chip) + Snap extras ===== */
+.mode-toggle { position: absolute; left: 50%; transform: translateX(-50%); top: max(146px, calc(env(safe-area-inset-top) + 134px));
+  display: flex; border: 1.5px solid var(--navy); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--cream); }
+.mode-toggle button { border: 0; margin: 0; padding: 7px 14px 6px; background: transparent; color: var(--navy); cursor: pointer;
+  font: 700 14px/1 var(--head); letter-spacing: .06em; text-transform: uppercase; }
+.mode-toggle button + button { border-left: 1.5px solid var(--navy); }
+.mode-toggle button.active { background: var(--orange); color: var(--cream); }
+.snap-side:disabled { opacity: .45; }
+/* narrow phones (iPhone SE: 320 px): 5 buttons in the Snap bar must fit with room to spare */
+@media (max-width: 380px) {
+  .snap-bar { gap: 9px; }
+  .snap-side { width: 42px; height: 42px; }
+  .shutter { width: 72px; height: 72px; }
+  .shutter .dot { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  .shutter.recording .dot { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+}
+.snap-mode svg .box { fill: var(--orange); transform: translateY(-1.5px); transition: transform .25s; }
+.snap-mode svg .ground { fill: none; stroke-width: 2; }
+.snap-mode.active svg .box { fill: var(--navy); transform: translateY(5.5px); }
+.snap-side svg rect, .snap-side svg path { stroke-linejoin: round; }

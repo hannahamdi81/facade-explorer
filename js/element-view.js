@@ -119,9 +119,19 @@ const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ZOOM_MIN = 0.15;          // smallest: 0.15 × the default size
 const SNAP_IN = 0.10, SNAP_OUT = 0.15;   // snap to real size within 10 %, let go beyond 15 %
-const FLOOR_MAGNET = 0.15;     // m: a model this close to the floor stands on it
 const SPIN = 0.35;              // rad/s (about 20° a second) while animated and floating
+// FLOAT / FLOOR (feedback round 3)
+const FLOAT_LIFT = 0.4;         // m: Float = the model's bottom this far above the floor (about table height)
+const FLOAT_BOB = 0.015;        // m: a very small, slow hover
+const FLOOR_HEIGHT = 2.5;       // m: Floor starts this tall (or real size if that is smaller)
+const FLOOR_PUSH = 0.9;         // m: Floor stands a little further away, so a tall model fits on the screen
 const nowS = () => performance.now() / 1000;
+/* turn an object back to upright, keeping only its turn round the vertical */
+const _eu = new THREE.Euler(0, 0, 0, "YXZ");
+export function keepUpright(obj) {
+  _eu.setFromQuaternion(obj.quaternion);
+  if (Math.abs(_eu.x) > 1e-5 || Math.abs(_eu.z) > 1e-5) obj.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), _eu.y);
+}
 
 /* hero = the element's slots in the 3D facade (explore-scene heroSlots), or null (no lift-out: grows in place) */
 /* floorY() = the floor height in world metres (or null: no floor known); onPop / onClick / onSnap = sound + vibration hooks */
@@ -201,7 +211,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   let fade = 0, fadeTarget = 1, fadeFrom = 0, fadeStart = 0;
   let appear = 0;                                               // frame + name tags (arches)
   const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
-  let lastTouch = -99, snapMode = false;
+  let lastTouch = -99, snapMode = false, mode = "float", clock = 0;
   const touch = () => { lastTouch = nowS(); };
   const animOf = (h) => {
     const u = h.userData;
@@ -210,6 +220,12 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   };
   const realZoom = (u) => 1 / (root.scale.x * u.target.scale);   // the zoom that shows the model at real size
   const lifting = () => phase === "lift" || phase === "back";
+  /* Floor: start 2.5 m tall (or real size if the real thing is smaller) */
+  function floorZoom(h) {
+    const u = h.userData, g = u.g, zmax = realZoom(u);
+    const z = Math.min(zmax, FLOOR_HEIGHT / (root.scale.y * u.target.scale * u.size.y));
+    g.zoomRaw = z; g.snapped = z >= zmax * (1 - SNAP_IN); g.zoom = g.snapped ? zmax : z;
+  }
 
   function setLook(obj, opacity, dim) {
     obj.traverse((o) => {
@@ -297,6 +313,9 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       if (frame) { frame.material.opacity = appear * frameFade; frame.visible = frame.material.opacity > 0.01; }
       names.forEach((n) => { n.material.opacity = snapMode ? 0 : appear * frameFade; n.visible = n.material.opacity > 0.01; });   // SNAP: no name tags in photos
       if (phase !== "open") return;
+      clock += dt;
+      // ALWAYS UPRIGHT: the root only ever turns round the vertical (also after switching camera mode / room AR)
+      keepUpright(root);
       // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
       const sh = shown(), fy = floorY();
       for (const h of holders) {
@@ -304,24 +323,27 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
         if (a) a.update(dt);
         // ANIMATE: slow spin while apart, but only while floating (people posing beside a big model need it still)
         if (a && a.state === "exploded" && !u.grounded && h === sh && nowS() - lastTouch > 1.5) g.yaw += SPIN * dt;
-        if (u.grounded) g.tilt *= 0.85;                            // standing on the floor: back to upright
+        g.tilt = 0;                                                // no tilt: always upright
         const tp = u.target.pos.clone().add(g.pan);
-        // FREE SCALE: a big model whose bottom comes within FLOOR_MAGNET of the floor settles onto it (smoothly, via the target)
-        let settle = false;
+        const rs = root.scale.y, S = u.target.scale * g.zoom;
+        // FLOAT: bottom about table height above the floor, tiny slow hover · FLOOR (or real size): bottom ON the floor
+        let lift = null;
         if (fy !== null && h === sh) {
-          const rs = root.scale.y, tb = root.position.y + rs * (tp.y - (u.size.y / 2) * u.target.scale * g.zoom);
-          if (tb - fy < FLOOR_MAGNET) { tp.y -= (tb - fy) / rs; settle = true; }
+          lift = mode === "floor" || g.snapped ? 0 : FLOAT_LIFT + FLOAT_BOB * Math.sin(clock * 1.3);
+          tp.y = (fy + lift - root.position.y) / rs + (u.size.y / 2) * S;
+          if (mode === "floor") tp.z -= FLOOR_PUSH / rs;
         }
         h.position.lerp(tp, 0.18);
-        c.scale += (u.target.scale * g.zoom - c.scale) * 0.18;
+        c.scale += (S - c.scale) * 0.18;
         const s = Math.max(0.001, c.scale), [pxz, py] = a ? a.pulse() : [1, 1];
         h.scale.set(s * pxz, s * py, s * pxz);
-        h.rotation.set(g.tilt, g.yaw, 0);
-        // FREE SCALE: never below the floor. The root only turns round the vertical, so heights are simple.
-        u.grounded = settle;
+        h.rotation.set(0, g.yaw, 0);
+        u.grounded = lift === 0;
+        // never below the floor (also the flying parts while animated). The root only turns round the vertical.
         if (fy !== null && h === sh) {
-          const rs = root.scale.y, bottom = root.position.y + rs * (h.position.y - (u.size.y / 2) * s * py);
-          if (bottom <= fy + 0.0005) { h.position.y += (fy - bottom) / rs; u.grounded = true; }
+          let bottom = root.position.y + rs * (h.position.y - (u.size.y / 2) * s * py);
+          if (a && a.apart) { h.updateMatrixWorld(true); bottom = Math.min(bottom, new THREE.Box3().setFromObject(u.model).min.y); }
+          if (bottom <= fy + 0.0005) { h.position.y += (fy - bottom) / rs; }
         }
         c.fade += (u.target.fade - c.fade) * 0.2;
         c.dim += (u.target.dim - c.dim) * 0.2;
@@ -397,10 +419,9 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     },
 
     /* ---------- gestures (only on the shown model, not while it is moving in or out) ---------- */
-    rotate(dx, dy) {
+    rotate(dx, dy) {                                             // 1 finger: turn only (no tilt: the model stays upright)
       const h = shown(); if (!h || phase !== "open") return; touch();
-      const g = h.userData.g; g.yaw += dx * 0.01;
-      if (!h.userData.grounded) g.tilt = clamp(g.tilt + dy * 0.006, -0.6, 0.6);
+      h.userData.g.yaw += dx * 0.01;
     },
     twist(da) { const h = shown(); if (h && phase === "open") { touch(); h.userData.g.yaw -= da; } },
     /* pinch: from ZOOM_MIN up to real size; near real size it snaps to exactly 1 : 1 (and lets go beyond SNAP_OUT) */
@@ -428,6 +449,18 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     resetView() {
       const h = shown(); if (!h) return;
       Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1, zoomRaw: 1, snapped: false }); h.userData.g.pan.set(0, 0, 0);
+      if (mode === "floor") floorZoom(h);
+    },
+    /* ---------- FLOAT / FLOOR ---------- */
+    get mode() { return mode; },
+    get canMode() { return phase === "open" && !!shown(); },
+    setMode(m) {
+      if (m !== "float" && m !== "floor") return;
+      mode = m; touch();
+      const h = shown(); if (!h) return;
+      const g = h.userData.g;
+      if (m === "floor") floorZoom(h);
+      else Object.assign(g, { zoom: 1, zoomRaw: 1, snapped: false });     // Float: back to the fitted size
     },
     /* SNAP mode: no labels, no arch name tags (they are not part of the photo) */
     setSnapMode(on) { snapMode = on; },
@@ -447,6 +480,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     },
     /* for tests */
     animInfo() { const h = shown(); return h && h.userData.anim ? { state: h.userData.anim.state, poster: h.userData.anim.posterOn, maxOffset: h.userData.anim.maxOffset(), pieces: h.userData.anim.pieceInfo() } : null; },
+    modelHeightWorld() { const h = shown(); if (!h) return null; const b = new THREE.Box3().setFromObject(h.userData.model); return b.max.y - b.min.y; },
+    modelTilt() { const h = shown(); if (!h) return null; const q = h.userData.model.getWorldQuaternion(new THREE.Quaternion()); return new THREE.Vector3(0, 1, 0).applyQuaternion(q).angleTo(new THREE.Vector3(0, 1, 0)); },
     modelBottomWorld() { const h = shown(); if (!h) return null; return new THREE.Box3().setFromObject(h.userData.model).min.y; },
     /* for tests: current gesture values of the shown model, and where each model is (world) */
     gestureState() { const h = shown(); return h ? { ...h.userData.g, pan: h.userData.g.pan.toArray() } : null; },
