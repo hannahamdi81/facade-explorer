@@ -17,7 +17,7 @@ const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['horseshoe',
     R[id] = await p.evaluate(async (id) => {
       const THREE = await import('three');
       const { buildModel } = await import('/js/models/index.js');
-      const { createAnimator } = await import('/js/animate.js');
+      const { createAnimator, ANIM_PALETTE } = await import('/js/animate.js');
       const params = {};
       for (const [k, f] of [['horseshoe', 'arch-horseshoe'], ['pointed', 'arch-pointed'], ['rounded', 'arch-rounded']]) params[k] = (await import(`/js/models/${f}.js`)).PARAMS;
       const proto = await buildModel(id);
@@ -80,6 +80,12 @@ const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['horseshoe',
       // caps visible only when apart
       an.explode(); for (let i = 0; i < 80; i++) an.update(1 / 30);
       const lidsApart = lidsVisible(model);
+      // palette: every poster colour is one of the Teal pastel colours (see-through jali textures are ×1.15 brighter: skipped)
+      const pal = new Set(Object.values(ANIM_PALETTE).map((h) => new THREE.Color(h).getHexString()));
+      const offPalette = new Set(); const used = new Set();
+      model.traverse((m) => { if (m.isMesh && m.material && !(m.material.alphaTest > 0)) { const h = m.material.color.getHexString(); used.add(h); if (!pal.has(h)) offPalette.add(h); } });
+      const edgesVis = (o) => { let n = 0; o.traverse((x) => { if (x.userData.edge && x.visible) n++; }); return n; };
+      const edgesApart = edgesVis(model);
       const apartPng = shoot(1.35);
       // lids face OUTWARDS: every edge of a lid's outline must run the OPPOSITE way to the surface edge it meets
       // (that is how a closed solid's faces all point out). Where other solids meet on the same line their edges come in pairs,
@@ -120,17 +126,18 @@ const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['horseshoe',
       }
       an.assemble(); for (let i = 0; i < 80; i++) an.update(1 / 30);
       shoot(); const after = pix();
+      const edgesBack = edgesVis(model);
       let diff = 0; for (let i = 0; i < before.length; i += 4) if (Math.abs(before[i] - after[i]) + Math.abs(before[i + 1] - after[i + 1]) + Math.abs(before[i + 2] - after[i + 2]) > 24) diff++;
       rd.dispose();
-      return { tris: tris(model), lidsAssembled, lidsApart, lidsBack: lidsVisible(model), pieces, lidChecked, lidInward, pixelsChanged: diff, apartPng, badLids, prepMs };
+      return { tris: tris(model), lidsAssembled, lidsApart, lidsBack: lidsVisible(model), pieces, lidChecked, lidInward, pixelsChanged: diff, apartPng, badLids, prepMs, offPalette: [...offPalette], used: used.size, edgesApart, edgesBack };
     }, id);
   }
   let worst = 0;
   for (const [id, r] of Object.entries(R)) {
     fs.writeFileSync(`${S}/solid-${id}.png`, Buffer.from(r.apartPng.split(',')[1], 'base64'));
-    r.ok = r.pieces.every((pc) => !pc.open) && r.lidsAssembled === 0 && r.lidsBack === 0 && r.lidInward === 0 && r.pixelsChanged < 0.002 * 480 * 480;
+    r.ok = r.pieces.every((pc) => !pc.open) && !r.offPalette.length && r.edgesApart > 0 && r.edgesBack === 0 && r.lidsAssembled === 0 && r.lidsBack === 0 && r.lidInward === 0 && r.pixelsChanged < 0.002 * 480 * 480;
     console.log(`== ${r.ok ? 'OK  ' : 'FAIL'} ${id}: lid edges facing the right way ${r.lidChecked - r.lidInward}/${r.lidChecked} · assembled pixels changed ${r.pixelsChanged} · prepare ${r.prepMs} ms`);
-    console.log(`   lids shown: assembled ${r.lidsAssembled}, apart ${r.lidsApart}, back ${r.lidsBack} · lids shown: assembled ${r.lidsAssembled}, apart ${r.lidsApart}, back ${r.lidsBack}`);
+    console.log(`   lids shown: assembled ${r.lidsAssembled}, apart ${r.lidsApart}, back ${r.lidsBack} · edge lines apart ${r.edgesApart}, back ${r.edgesBack} · poster colours used ${r.used}, off the palette: ${r.offPalette.join(' ') || 'none'}`);
     delete r.apartPng;
     if (r.badLids.length) console.log('   doubtful lid edges: ' + r.badLids.join('\n      '));
     for (const pc of r.pieces) { if (pc.hidden) { console.log(`  --   ${pc.part} (hidden while apart)`); continue; } console.log(`  ${pc.open ? 'OPEN' : 'ok  '} ${pc.part.padEnd(34)} tris ${String(pc.tris).padStart(6)}  open edges ${pc.open} (${pc.openM} m)${pc.skipped ? ' · not flat: ' + pc.skipped : ''}`); worst += pc.open; if (pc.open && process.env.SHOW) console.log('    ' + JSON.stringify(pc.sample)); }

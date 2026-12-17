@@ -34,7 +34,7 @@ function markExplored(id) {
   const isNew = !explored.has(id);
   explored.add(id); updateProgress();
   if (world) world.scene3d.refreshDots();
-  if (isNew && explored.size === ELEMENTS.length) toast("You explored the whole facade!", 4000);
+  if (isNew && explored.size === ELEMENTS.length) { toast("You explored the whole facade!", 4000); sound.play("done"); }
 }
 
 let intro = null, world = null, buttonTimer = null;
@@ -115,6 +115,7 @@ async function runIntro() {
             // the "comes alive" animation is done: build the 3D facade now, in small steps during quiet moments,
             // so the card animation and tracking never stutter
             prebuildFacade().catch((e) => console.warn("Facade build failed", e));
+            sound.preloadAll();                          // decode the (tiny) sounds now, so the first tap plays at once
           }, INTRO.buttonDelay * 1000);
         }
       },
@@ -133,7 +134,7 @@ function onTapDot(origin, dir) {
   if (pinch.active || performance.now() < pinch.until) { log("tap ignored (pinch)"); return; }   // a pinch never opens a dot
   const el = world.scene3d.pick(origin, dir);
   log(el ? `dot tapped: ${el.name}` : "tap: no dot");
-  if (el) openElement(el);
+  if (el) { sound.play("dot"); openElement(el); }
 }
 function onEditTap(origin, dir) {
   if (!EDIT || !world || elementView) return;
@@ -191,7 +192,7 @@ async function startRoomMode() {
 
 $("btn-explore").addEventListener("click", async () => {
   sound.play("intro");                                 // phones allow sound after a tap
-  sound.preload("pop", "click");
+  sound.preloadAll();
   const motionPromise = requestMotionPermission();     // iPhone asks permission here
   clearTimeout(buttonTimer);
   show("btn-explore", false); show("lost-hint", false);
@@ -288,8 +289,9 @@ async function openElement(el) {
     const v = await openElementView({
       el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, labelLayer: $("labels-layer"), hero,
       floorY: () => (world && world.floorY ? world.floorY() : null),
-      onPop: () => sound.play("pop"), onClick: () => sound.play("click"),
-      onSnap: () => { if (navigator.vibrate) navigator.vibrate(20); },     // real size reached (Android vibrates; iPhones can't)
+      onPop: () => sound.play("pop"), onClick: () => sound.play("click"), onLand: () => sound.land(),
+      onMode: () => sound.play("mode"),
+      onSnap: () => { sound.play("real"); if (navigator.vibrate) navigator.vibrate(20); },     // real size reached (Android vibrates; iPhones can't)
     });
     // LIFT-OUT: in the same frame, the facade's light piece is hidden and the full model appears in its place,
     // then the model glides forward and grows while the rest of the facade fades out
@@ -297,6 +299,7 @@ async function openElement(el) {
     world.scene3d.setHeroVisible(el.id, false);
     const t = world.time();
     v.begin(t);
+    sound.play("lift");
     world.scene3d.fadeOut(t, LIFT);
     elementView = v;
     updateElementUI();
@@ -367,7 +370,7 @@ attachGestures($("gesture-layer"), {
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, world.camera);
     const i = elementView.pick(ray.ray.origin, ray.ray.direction);
-    if (i >= 0) { elementView.focus(i); updateElementUI(); log(`arch chosen: ${i}`); }
+    if (i >= 0) { sound.play("dot"); elementView.focus(i); updateElementUI(); log(`arch chosen: ${i}`); }
   },
 });
 

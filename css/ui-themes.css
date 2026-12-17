@@ -20,9 +20,9 @@
   --shadow: none;
 }
 .theme-ap  { --shadow: 3px 3px 0 var(--navy); }
-/* Songket warisan (F2): the A+ look in the songket palette (preview only; the app uses it for Animate colours) */
-.theme-sk { --orange: #8C1C13; --cream: #F5EBD7; --teal: #1F6F5C; --navy: #14213D; --lavender: #5B3A82; --yellow: #D4A017;
-  --panel-soft: rgba(20,33,61,.75); --track: rgba(20,33,61,.15); }
+/* Teal pastel (F2 follow-up): the A+ look in the Animate palette (preview only; the app uses it for Animate colours) */
+.theme-tp { --orange: #74A7AB; --cream: #DEE8E5; --teal: #82AFB0; --navy: #2F5D62; --lavender: #D0D4D6; --yellow: #EFCB8F;
+  --panel-soft: rgba(47,93,98,.75); --track: rgba(47,93,98,.15); }
 .theme-app { --shadow: 3px 3px 0 var(--navy); }
 
 /* ---------- base components (all themes) ---------- */
@@ -82,7 +82,7 @@
   background: radial-gradient(circle, var(--el, var(--orange)) 0 50%, transparent 51% 64%, var(--navy) 65% 72%, transparent 73%); }
 /* progress: diagonal stripes in the bar, a small sun in the chip's corner */
 .theme-ap .ui-progress > i { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #3f6b6b 4px 7px); }
-.theme-sk .ui-progress > i { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #154d40 4px 7px); }
+.theme-tp .ui-progress > i { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #5f9293 4px 7px); }
 .theme-ap .ui-chip { padding-left: 22px; }
 .theme-ap .ui-chip::before { content: ""; position: absolute; left: -9px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
   background: radial-gradient(circle, var(--orange) 0 48%, transparent 49% 62%, var(--yellow) 63% 74%, transparent 75%); }

@@ -10,9 +10,9 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done (solid animate pieces + Songket palette), to confirm on your Oppo
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done (Teal pastel Animate colours + gamelan sounds), to confirm on your Oppo · G2 next (sound in Snap videos + mic button)
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 92% done.**
+- **Overall: about 93% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -46,8 +46,10 @@
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
 - ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
-- ✅ **Solid pieces + Songket colours (F2):** every Animate piece is now a closed solid block: cuts are exact flat cuts, every open outline gets a flat lid (only shown while apart), the arch wedges are full-depth voussoirs. Colours = **Songket warisan**: maroon walls, cream bands, gold arch rings (wedges alternate gold / cream), emerald piers and columns, royal-purple capitals and domes, navy iron work.
-- ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. Pop + click sounds; a mute button (remembered).
+- ✅ **Solid pieces (F2):** every Animate piece is now a closed solid block: cuts are exact flat cuts, every open outline gets a flat lid (only shown while apart), the arch wedges are full-depth voussoirs.
+- ✅ **Teal pastel Animate colours (G1):** teal walls/brick, mint-white bands, sand arch rings (wedges alternate sand / mint white), soft-teal piers and columns, light-grey capitals/domes/finials, deep-teal iron work. Soft shading (faces at different angles get different tones) and a thin darker edge line on every piece, only while apart.
+- ✅ **Gamelan sound set (G1):** soft bonang note on a dot, whoosh + saron run when an element lifts out, bonang double hit on Animate, rising landing notes + low kenong on Assemble, gong thud for Float / Floor, kenong chime at Real size, wooden kentongan click for a photo, two bonang notes for video start / stop, a short flourish + gong at 5 / 5. All follow the mute button.
+- ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. A mute button (remembered).
 - ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). A big model stands on the floor and grows upwards; no spin while it stands on the floor. A chip shows the scale ("1 : 20" … "Real size").
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
 - ✅ **Video fix (F1):** the video file is now made frame by frame (WebCodecs H.264 → a normal MP4 with its full length in the header), so the file is as long as the recording. Phones without it fall back to the built-in recorder automatically.
@@ -57,6 +59,17 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-17 – F2 follow-up, part G1: Teal pastel colours + gamelan sounds
+- **Your F2 test:** the solid pieces are good; the Songket colours were too dark and heavy.
+- **Teal pastel palette** (from your reference image) for Animate: teal #74A7AB walls/brick, mint white #DEE8E5 bands, sand #EFCB8F arch rings (wedges alternate sand / mint white), soft teal #82AFB0 piers/columns, light grey #D0D4D6 capitals/domes/finials, deep teal #2F5D62 iron work. Songket is gone.
+- **Keeping the two teals apart:** the poster colours no longer take the room light (that made them grey); a soft light "from the upper left of your eyes" makes faces turned away a bit darker, so a face turned to you shows the exact colour. Plus a thin, darker edge line on every piece (only while apart, so the assembled model is unchanged). Before/after pictures in chat.
+- **`?style`:** "Songket" is now **"Teal pastel"** (A+ in these colours, for comparison only). The app UI did not change.
+- **Gamelan / bonang sounds**, all made in code (`tools/make-sounds.py`, one pelog-like 5-note scale, same loudness, energy kept above ~250 Hz so phone speakers play it): dot (bonang), lift (whoosh + saron run), pop (bonang double hit), land (one note per landing piece, going up the scale, at least 0.09 s apart, at most 6), click (low kenong), mode (gong thud), real (kenong chime), shutter (kentongan), record start / stop (two bonang notes up / down), done (flourish + gong, 1.8 s). All under 0.6 s except "done". Swap any of them in `js/config.js` → `SOUNDS`.
+- **New sound engine** (Web Audio): sounds are decoded once and play through one volume control (ready for videos in G2); a sound never plays on top of itself; muted = nothing plays.
+- **Files:** changed `js/animate.js`, `js/sound.js`, `js/config.js`, `js/main.js`, `js/element-view.js`, `js/snap.js`, `js/style-preview.js`, `css/ui-themes.css`, `tools/make-sounds.py`, `tools/test-solid.js`, `tools/test-animate.js`; new `tools/test-sounds.js`, `assets/sounds/dot|lift|land|mode|real|shutter|rec-start|rec-stop|done.mp3` (pop + click remade).
+- **Tested:** every poster colour is on the list; edge lines only while apart; all 7 models still solid and unchanged when assembled. Sounds: each event plays exactly once, landing notes throttled (tower: 8 landings → 3 rising notes, ≥ 93 ms apart), the same sound played 4× quickly = only 1 copy sounding, muted = nothing sounds. Labels 32 / 32 on Pixel 7, iPhone 14, iPhone SE; animate, scale, element, explore, intro, Snap, facade, models pass. No errors.
+- **Not testable here:** how the sounds sound on your Oppo's speaker (volume, the low gong), and the colours in daylight. iPhone: Web Audio is set to "playback", so sounds play even with the silent switch on (as before).
+
 ### 2026-12-17 – Feedback round 3, part F2: solid animate pieces + Songket palette
 - **Your F1 test:** all OK on your Oppo (full-length video also in WhatsApp, hands-free, Float / Floor, no tilt, facade pinch). 
 - **Why the pieces looked like torn paper (your screenshots):** each triangle went whole to one side of the cut (jagged edges), nothing closed the cut (open edges, see-through), and the white arch ring was only 5 cm thick (thin sheets). The horseshoe's wedges were also uneven because the angle range "wrapped round" at the curl.
@@ -274,13 +287,14 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test **F2** on your Oppo: Animate on each element (are all pieces solid blocks? do you like the Songket colours?).
-2. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
-3. Then **Phase E**: real content, exhibition readiness, printable QR.
-4. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
-5. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
-6. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
-7. I refine the models (v2, v3…) until you're happy.
+1. You test **G1** on your Oppo: the Teal pastel colours (can you tell the pieces apart?) and every sound (too loud / too quiet / any you don't like?).
+2. Then **G2**: app sounds (and an optional mic) inside Snap videos.
+3. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
+4. Then **Phase E**: real content, exhibition readiness, printable QR.
+5. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
+6. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
+7. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
+8. I refine the models (v2, v3…) until you're happy.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
@@ -288,6 +302,7 @@
 ## Questions for me
 - Float: is 0.4 m above the floor the right height? Floor: is 2.5 m a good start size?
 - Is the 30 s hands-free limit OK?
+- Sounds: is any one too loud, too quiet or annoying when repeated? (Each file can be swapped or remade.)
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
 - Real size: does the arch or brick stand properly on your floor in room AR?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?

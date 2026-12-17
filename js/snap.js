@@ -10,6 +10,7 @@
    ========================================================= */
 import { drawFrame, loadFrameFonts } from "./snap-frame.js";
 import { createVideoWriter, pickEncoderConfig, hasWebCodecs } from "./video-writer.js";
+import { sound } from "./sound.js";
 
 const HOLD_MS = 350;
 
@@ -118,6 +119,7 @@ export function createSnap(hooks) {
     const blob = await takePhoto();
     busy = false;
     if (!blob) { if (!roomNeedsFallback()) toastMsg("Sorry, the photo could not be made"); return; }
+    sound.play("shutter");
     flash();
     showPreview(blob, "photo");
   }
@@ -143,6 +145,7 @@ export function createSnap(hooks) {
     recStart = performance.now(); lastComp = recStart;
     rec.addFrame(recStart);                                   // the first frame (already composed)
     $("btn-shutter").classList.add("recording");
+    sound.play("recStart");
     hooks.log && hooks.log(`recording · ${rec.method} · ${rec.config} · ${pathOf(w)}`);
     updateUI();
     if (stopAsked) stopRecording();                          // the finger was lifted while the recorder started
@@ -152,6 +155,7 @@ export function createSnap(hooks) {
     if (!rec) return;
     const r = rec, end = performance.now(); rec = null;
     $("btn-shutter").classList.remove("recording");
+    sound.play("recStop");
     ring.style.strokeDashoffset = RING;
     updateUI();
     r.finish(end).then(({ blob, frames, dropped, ms }) => {

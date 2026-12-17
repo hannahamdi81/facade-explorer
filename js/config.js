@@ -46,13 +46,26 @@ const EXPLORE = {
   gyroFov: 60,          // gyro mode only: the phone camera's view angle (adjust if things look too big/small)
 };
 
-/* ---------- 4. SOUNDS (Phase D) ----------
-   Replace the files (same names), or change the paths here.
+/* ---------- 4. SOUNDS: the gamelan / bonang set ----------
+   Made in code by tools/make-sounds.py (python3 tools/make-sounds.py). Replace any file (same name),
+   or change the paths here. Keep them short (under ~0.6 s; "done" under 2 s).
    Visitors can mute all sounds with the speaker button (remembered on their phone). */
 const SOUNDS = {
-  intro: INTRO.sound,                 // "Explore the Facade" tap
-  pop: "assets/sounds/pop.mp3",       // ANIMATE: the parts pop apart
-  click: "assets/sounds/click.mp3",   // ASSEMBLE: the parts click back together
+  intro: INTRO.sound,                     // "Explore the Facade" tap
+  dot: "assets/sounds/dot.mp3",           // tap a dot: one soft bonang note
+  lift: "assets/sounds/lift.mp3",         // the element lifts out of the facade: whoosh + saron run
+  pop: "assets/sounds/pop.mp3",           // ANIMATE: the parts pop apart (bonang double hit)
+  land: "assets/sounds/land.mp3",         // ASSEMBLE: each piece landing (one note, played at the scale pitches below)
+  click: "assets/sounds/click.mp3",       // ASSEMBLE done: low kenong "tok"
+  mode: "assets/sounds/mode.mp3",         // Float ↔ Floor: low gong thud
+  real: "assets/sounds/real.mp3",         // snap to "Real size": kenong chime
+  shutter: "assets/sounds/shutter.mp3",   // photo: wooden kentongan click
+  recStart: "assets/sounds/rec-start.mp3",// video starts: two bonang notes going up
+  recStop: "assets/sounds/rec-stop.mp3",  // video stops: two bonang notes going down
+  done: "assets/sounds/done.mp3",         // 5 / 5 explored: a short flourish ending on a gong
+  scale: [1, 1.0718, 1.1688, 1.4723, 1.5734],  // pelog-like steps (0, 120, 270, 670, 785 cents) for the landing notes
+  landGap: 0.09,                          // s: landing notes at least this far apart …
+  landMax: 6,                             // … and at most this many per Assemble (never noisy)
   volume: 0.8,
 };
 

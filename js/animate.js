@@ -14,23 +14,40 @@
 import * as THREE from "three";
 import { clipTriangles, geometryFromTris, components, capPiece } from "./solid-cut.js";
 
-/* ---------- poster colours: "Songket warisan" (F2), like the gold-woven songket cloth ----------
-   (the app's buttons and panels keep the A+ colours; ?style shows a Songket UI preview) */
-const PAL = { maroon: "#8C1C13", cream: "#F5EBD7", gold: "#D4A017", emerald: "#1F6F5C", purple: "#5B3A82", navy: "#14213D" };
-const CYCLE = ["maroon", "emerald", "gold", "purple", "cream"];
+/* ---------- poster colours: "Teal pastel" (F2 follow-up, from the user's reference image) ----------
+   (the app's buttons and panels keep the A+ colours; ?style shows a Teal pastel UI preview) */
+const PAL = { teal: "#74A7AB", mint: "#DEE8E5", sand: "#EFCB8F", softTeal: "#82AFB0", grey: "#D0D4D6", deep: "#2F5D62" };
+const CYCLE = ["teal", "sand", "softTeal", "grey", "mint"];
 // part name → colour (first match wins; the part's own name is checked first, then its full path)
 const RULES = [
-  [/grille|gate|door|jali|shutter|lattice|backWindow/i, "navy"],                                  // iron work
-  [/column|pier|shaft|core/i, "emerald"],                                                         // piers + columns
-  [/capital|impost|finial|spire|onion|smallDome|dome|roof|bracket|tracery/i, "purple"],           // capitals + domes
-  [/whiteBand|stringCourse|cornice|plinth|balustrade|balcon|parapet|^base$|floor|stairBand|serrated|railing/i, "cream"],  // white bands
-  [/ring|arch|opening|window|crown|niche/i, "gold"],                                              // arch rings
-  [/wall|brick|spandrel|drum|tier/i, "maroon"],                                                   // walls + brick
+  [/grille|gate|door|jali|shutter|lattice|backWindow/i, "deep"],                                  // iron work
+  [/capital|impost|finial|spire|onion|smallDome|dome|roof|bracket|tracery/i, "grey"],             // capitals + domes + finials
+  [/column|pier|shaft|core/i, "softTeal"],                                                        // piers + columns
+  [/whiteBand|stringCourse|cornice|plinth|balustrade|balcon|parapet|^base$|floor|stairBand|serrated|railing/i, "mint"],  // white bands
+  [/ring|arch|opening|window|crown|niche/i, "sand"],                                              // arch rings
+  [/wall|brick|spandrel|drum|tier/i, "teal"],                                                     // walls + brick
 ];
+export const ANIM_PALETTE = PAL;   // for tests
+/* poster SHADING: the two teals are close, so faces at different angles get clearly different tones.
+   The poster colours ignore the room lights (so a face turned to you shows the EXACT palette colour)
+   and get a soft "key light" fixed to the viewer (upper left, in view space) instead: faces turned to it
+   are a bit lighter, faces turned away darker (×0.70 … ×1.06). Same shader for every poster material (one program). */
+function shadePoster(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>",
+      "outgoingLight = diffuseColor.rgb * mix(0.70, 1.06, clamp(0.5 + 0.5 * dot(normal, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0));\n#include <opaque_fragment>");
+  };
+  mat.customProgramCacheKey = () => "poster-shade";
+  // push the faces back a hair so the edge lines on top never flicker
+  mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 1;
+  return mat;
+}
+const EDGE_DARK = 0.62;          // edge line = piece colour × this
+const EDGE_ANGLE = 30;           // degrees: sharper corners than this get a line
 function colourFor(path, prev) {
   const leaf = path.split("/").pop().split("#")[0];
   for (const src of [leaf, path]) for (const [re, c] of RULES) if (re.test(src)) return c;
-  return CYCLE.find((c) => c !== prev) || "maroon";
+  return CYCLE.find((c) => c !== prev) || "teal";
 }
 
 /* ---------- easing ---------- */
@@ -47,7 +64,8 @@ function localBox(obj) {
 
 /* ---------- cutting a part into pieces (once, cached by geometry) ---------- */
 const cutCache = new Map();
-const lidCache = new Map();   // the piece's geometries → its lids (capPiece result)   // `${geometry.uuid}|${op}` → Map(key → BufferGeometry)
+const lidCache = new Map();   // the piece's geometries → its lids (capPiece result)
+const edgeCache = new Map();  // geometry uuid → EdgesGeometry (the thin darker outline shown while apart)
 
 function triCentroids(group) {
   const out = [];
@@ -194,7 +212,7 @@ const RECIPES = {
     const ring = R.part("archRing"), [[cx, cy]] = R.model.userData.archCentres;
     const wc = wedgeCut(cx, cy, ...angleRange(ring.children.filter((m) => m.isMesh), cx, cy), 7);
     R.cut(ring, "pw7", (c) => wc.key(c), () => wc.planes).sort((a, b) => a.userData.key - b.userData.key)
-      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.95, 0.25), colour: i % 2 ? "cream" : "gold" }));
+      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.95, 0.25), colour: i % 2 ? "mint" : "sand" }));
     for (const s of R.cutSides("piers", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.1 : 1.1, 0, 0) });
     for (const s of R.cutSides("impost", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.4 : 1.4, 0.4, 0.2) });
     R.add("grille", { offset: V(0, 0, 1.4) });
@@ -209,7 +227,7 @@ const RECIPES = {
     const pieces = R.cut(ring, "pb3w5", (c, low, cc) => { const b = bayOf(cc.x); return `${b}_${cuts[b].key(c)}`; }, (cc) => cuts[bayOf(cc.x)].planes);
     pieces.sort((a, b) => (a.userData.key < b.userData.key ? -1 : 1)).forEach((s) => {
       const [b, w] = s.userData.key.split("_").map(Number), [bx, by] = cs[b];
-      R.add(s, { offset: radial(s.userData.centre, bx, by, 0.5, 0.2).add(V(0, 0.5, 0)), colour: w % 2 ? "cream" : "gold" });
+      R.add(s, { offset: radial(s.userData.centre, bx, by, 0.5, 0.2).add(V(0, 0.5, 0)), colour: w % 2 ? "mint" : "sand" });
     });
     R.cutClusters("columns", "x", 0.15).forEach((s, i) => R.add(s, { offset: V(0, 0, i % 2 ? 0.7 : 1.1) }));
     R.cutClusters("capitals", "x", 0.15).forEach((s) => R.add(s, { offset: V(0, 0.6, 0.9) }));
@@ -220,7 +238,7 @@ const RECIPES = {
     const ring = R.part("archRing"), [[cx, cy]] = R.model.userData.archCentres;
     const wc = wedgeCut(cx, cy, ...angleRange(ring.children.filter((m) => m.isMesh), cx, cy), 7);
     R.cut(ring, "pw7", (c) => wc.key(c), () => wc.planes).sort((a, b) => a.userData.key - b.userData.key)
-      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.85, 0.25), colour: i % 2 ? "cream" : "gold" }));
+      .forEach((s, i) => R.add(s, { offset: radial(s.userData.centre, cx, cy, 0.85, 0.25), colour: i % 2 ? "mint" : "sand" }));
     for (const s of R.cutSides("piers", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -1.0 : 1.0, 0, 0) });
     for (const s of R.cutSides("columns", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -0.4 : 0.4, 0, 0.8) });
     for (const s of R.cutSides("capitals", cx)) R.add(s, { offset: V(s.userData.key === "L" ? -0.4 : 0.4, 0.5, 0.8) });
@@ -263,10 +281,10 @@ const RECIPES = {
     const whites = R.cut(white, "onred" + tops.map((t) => t.toFixed(3)).join(","), (c) => { let k = 0; while (k + 1 < tops.length && c[1] - 0.01 >= tops[k + 1]) k++; return k; });
     const layers = [...reds, ...whites].sort((a, b) => a.userData.centre.y - b.userData.centre.y);
     const box = localBox(R.model), pivot = V(box.min.x, 0, box.max.z);
-    // fan out like a deck of cards opening round the left end; red layers maroon/gold, white layers cream/purple
+    // fan out like a deck of cards opening round the left end; red layers teal/soft teal, white layers mint/grey
     layers.forEach((s, i) => {
       const red = s.userData.part.startsWith("redBrick");
-      R.add(s, { offset: V(0, 0.07 * (i + 1), 0), rot: -0.28 * (i + 1), pivot, colour: red ? (i % 4 < 2 ? "maroon" : "gold") : (i % 4 < 2 ? "cream" : "purple") });
+      R.add(s, { offset: V(0, 0.07 * (i + 1), 0), rot: -0.28 * (i + 1), pivot, colour: red ? (i % 4 < 2 ? "teal" : "softTeal") : (i % 4 < 2 ? "mint" : "grey") });
     });
   },
 };
@@ -274,7 +292,7 @@ const RECIPES = {
 /* ---------- the animator for one model ---------- */
 const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 
-export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, onClick } = {}) {
+export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, onClick, onLand } = {}) {
   const pieces = [];
   let prepared = false, state = "assembled", t = 0, swapped = false, done = null, fast = false, squashT = -1;
   const POP_AT = 0.08, MOVE = 0.75, BACK = 0.5;
@@ -309,9 +327,10 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
       const path = m.parent.userData.part || m.parent.name || "";
       c = c || colourFor(path, prev); prev = c;
       const src = m.material;
-      const mat = new THREE.MeshStandardMaterial({ color: PAL[c], roughness: 0.8, metalness: 0, transparent: true, opacity: src.opacity, side: src.side });
+      const mat = shadePoster(new THREE.MeshStandardMaterial({ color: PAL[c], roughness: 0.65, metalness: 0, transparent: true, opacity: src.opacity, side: src.side }));
       if (src.alphaTest > 0 && src.map) { mat.map = src.map; mat.alphaTest = src.alphaTest; mat.color.multiplyScalar(1.15); }
-      m.userData.anim = { orig: src, origBase: m.userData.baseColor, poster: mat, posterBase: mat.color.clone() };
+      m.userData.anim = { orig: src, origBase: m.userData.baseColor, poster: mat, posterBase: mat.color.clone(), colour: c };
+      if (!(src.alphaTest > 0)) addEdges(m, mat);
     });
     const n = pieces.length;
     const stagger = Math.min(0.06, 0.45 / Math.max(1, n));
@@ -346,9 +365,25 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
   }
   const lids = [];
 
+  /* EDGE LINES: a thin, darker outline of each mesh's sharp corners and cut edges (made once per geometry, cached).
+     Only shown while apart, so the assembled model looks exactly as before. Lids get them too (their outline). */
+  const edges = [];
+  function addEdges(m, mat) {
+    if (m.userData.lid) return;                 // a lid's outline = the cut edge of its piece, which is already drawn
+    const g = m.geometry;
+    if (!edgeCache.has(g.uuid)) edgeCache.set(g.uuid, new THREE.EdgesGeometry(g, EDGE_ANGLE));
+    const lm = new THREE.LineBasicMaterial({ color: mat.color.clone().multiplyScalar(EDGE_DARK), transparent: true, opacity: mat.opacity });
+    const line = new THREE.LineSegments(edgeCache.get(g.uuid), lm);
+    line.name = "edges"; line.userData = { edge: true }; line.visible = false; line.raycast = () => {};
+    line.onBeforeRender = () => { lm.opacity = m.material.opacity; };     // fades with its mesh
+    m.add(line);
+    edges.push(line);
+  }
+
   function swap(poster) {
     swapped = poster;
     for (const l of lids) l.visible = poster;
+    for (const e of edges) e.visible = poster;
     model.traverse((m) => {
       const a = m.userData.anim; if (!a) return;
       const next = poster ? a.poster : a.orig, prevMat = m.material;
@@ -393,7 +428,7 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
     /* fly back; quick = the short version (before Back). Resolves when all pieces have landed. */
     assemble(quick = false) {
       if (state === "assembled") return Promise.resolve();
-      if (state !== "assembling") { state = "assembling"; t = 0; fast = quick; }
+      if (state !== "assembling") { state = "assembling"; t = 0; fast = quick; for (const p of pieces) p.landed = false; }
       else fast = fast || quick;
       return new Promise((res) => { const old = done; done = () => { if (old) old(); res(); }; });
     },
@@ -419,6 +454,7 @@ export function createAnimator(model, modelId, { opts = {}, params = {}, onPop, 
         for (const p of pieces) {
           const x = clamp01((t - p.delayBack * sd) / dur);
           if (x < 1) all = false;
+          else if (!p.landed) { p.landed = true; if (!p.hide && onLand) onLand(); }   // this piece just landed (sound throttles itself)
           place(p, 1 - easeInCubic(x));
         }
         if (all) {

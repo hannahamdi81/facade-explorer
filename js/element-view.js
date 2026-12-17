@@ -134,8 +134,9 @@ export function keepUpright(obj) {
 }
 
 /* hero = the element's slots in the 3D facade (explore-scene heroSlots), or null (no lift-out: grows in place) */
-/* floorY() = the floor height in world metres (or null: no floor known); onPop / onClick / onSnap = sound + vibration hooks */
-export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null, floorY = () => null, onPop, onClick, onSnap }) {
+/* floorY() = the floor height in world metres (or null: no floor known);
+   onPop / onClick / onLand / onSnap / onMode = sound + vibration hooks */
+export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null, floorY = () => null, onPop, onClick, onLand, onSnap, onMode }) {
   // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
   await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
   const root = new THREE.Group();
@@ -215,7 +216,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   const touch = () => { lastTouch = nowS(); };
   const animOf = (h) => {
     const u = h.userData;
-    if (!u.anim) u.anim = createAnimator(u.model, u.modelId, { opts: u.opts, params: ARCH_PARAMS, onPop, onClick });
+    if (!u.anim) u.anim = createAnimator(u.model, u.modelId, { opts: u.opts, params: ARCH_PARAMS, onPop, onClick, onLand });
     return u.anim;
   };
   const realZoom = (u) => 1 / (root.scale.x * u.target.scale);   // the zoom that shows the model at real size
@@ -458,6 +459,7 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     get canMode() { return phase === "open" && !!shown(); },
     setMode(m) {
       if (m !== "float" && m !== "floor") return;
+      if (m !== mode && onMode) onMode(m);
       mode = m; touch();
       const h = shown(); if (!h) return;
       const g = h.userData.g;

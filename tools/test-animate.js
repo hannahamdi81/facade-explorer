@@ -49,9 +49,9 @@ const VIEWS = ['tower', 'dome', 'pilaster', 'brick', 'arch:0', 'arch:1', 'arch:2
     r.posterAfter = back.poster;
     r.realMaterialsBack = await p.evaluate(() => { let ok = true; FE.view.root.traverse((m) => { if (m.isMesh && m.userData.anim && m.material !== m.userData.anim.orig) ok = false; }); return ok; });
     r.labelsAfter = await labelsOn();
-    r.sounds = await p.evaluate(() => FE_SOUND_LOG.map((s) => s.name).join(','));
+    r.sounds = await p.evaluate(() => FE_SOUND_LOG.filter((s) => !s.start && s.name !== 'land-try').map((s) => s.name).join(',').replace(/(,land)+/, ',land*'));
     r.ok = r.animateBtn && r.pieces > 0 && r.apartMaxM > 0.3 && r.poster && r.btnText === 'Assemble' && r.labelsWhileApart === 0 && r.spinsWhileFloating && r.dragTurns &&
-      r.backMaxM <= 1e-4 && r.backMaxRot <= 1e-6 && r.allVisible && !r.posterAfter && r.realMaterialsBack && r.labelsAfter > 0 && r.sounds === 'pop,click';
+      r.backMaxM <= 1e-4 && r.backMaxRot <= 1e-6 && r.allVisible && !r.posterAfter && r.realMaterialsBack && r.labelsAfter > 0 && /^pop(,land\*)?,click$/.test(r.sounds);
     R.views[v] = r;
     await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 });
   }
@@ -71,7 +71,7 @@ const VIEWS = ['tower', 'dome', 'pilaster', 'brick', 'arch:0', 'arch:1', 'arch:2
   await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 90000 });
   await p.evaluate(() => { FE_SOUND_LOG.length = 0; });
   await p.click('#btn-animate'); await p.waitForFunction(() => FE.view.animState === 'exploded', null, { timeout: 30000 });
-  R.mutedSoundsSilent = await p.evaluate(() => FE_SOUND_LOG.every((s) => s.muted));
+  R.mutedSoundsSilent = await p.evaluate(() => FE_SOUND_LOG.every((s) => s.muted && !s.start));
   await p.reload();
   await p.waitForFunction(() => window.FE && FE.world, null, { timeout: 180000 });
   R.muteRemembered = await p.evaluate(() => FE.sound.muted && document.querySelector('#btn-mute').classList.contains('muted'));

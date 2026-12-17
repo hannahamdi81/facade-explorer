@@ -26,7 +26,7 @@ facade-explorer/
 ├── js/style-preview.js ← ?style page: style variants A+ / A++ / A
 ├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
 ├── js/animate.js       ← D: Animate (poster colours, parts pop apart, spin) + Assemble
-├── js/sound.js         ← D: sound effects + the mute button (remembered)
+├── js/sound.js         ← sound effects (Web Audio, no overlaps, throttled landing notes) + the mute button (remembered)
 ├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
 ├── js/snap-frame.js    ← D: draws the A+ photo frame (caption: element name, museum, date)
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
@@ -35,7 +35,7 @@ facade-explorer/
 │   ├── images/         ← card-placeholder.png
 │   ├── targets/        ← card.mind (the scanner's memory of the card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
-│   └── sounds/         ← intro.mp3, pop.mp3 (Animate), click.mp3 (Assemble)
+│   └── sounds/         ← intro.mp3 + the gamelan set (dot, lift, pop, land, click, mode, real, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
 └── tools/              ← helper scripts Claude uses (compile card, tests)
@@ -47,9 +47,9 @@ facade-explorer/
 | **Scan card** | Send Claude your card image → it compiles a new `assets/targets/card.mind` and updates `CARD` in `js/config.js` |
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
-| **Animate sounds** | Replace `assets/sounds/pop.mp3` (parts pop apart) and `click.mp3` (parts click back), or change `SOUNDS` in `js/config.js` |
+| **App sounds** | Replace any file in `assets/sounds/` (same name), change `SOUNDS` in `js/config.js`, or edit + run `python3 tools/make-sounds.py` (gamelan set, one pelog-like scale) |
 | **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres). Exact cuts + lids: `js/solid-cut.js` |
-| **Animate colours** | `PAL` + `RULES` at the top of `js/animate.js` (Songket warisan palette: part name → colour) |
+| **Animate colours** | `PAL` + `RULES` at the top of `js/animate.js` (Teal pastel palette: part name → colour; shading + edge lines in `shadePoster` / `addEdges`) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
 | **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s hold, `maxHandsFree` 30 s hands-free), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
@@ -62,7 +62,7 @@ facade-explorer/
 - `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
-- `?style`: style preview page (A+, A++, A and **Songket**)
+- `?style`: style preview page (A+, A++, A and **Teal pastel**)
 - `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
 - `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
@@ -87,7 +87,7 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - Shown 1.5 m wide in AR (`EXPLORE.facadeWidth` in `js/config.js`).
 
 ## Animate + free scale (element view, Phase D1)
-- **Animate:** every part gets a flat poster colour (palette), the parts pop apart with a bounce and the model spins slowly. **Assemble** puts them back exactly with the real colours. Labels hide while animated. Sounds: pop + click; the speaker button mutes all sounds (remembered on the phone).
+- **Animate:** every part gets a flat poster colour (palette), the parts pop apart with a bounce and the model spins slowly. **Assemble** puts them back exactly with the real colours. Labels hide while animated. Sounds: a gamelan / bonang set (dot, lift, pop, landing notes, kenong, gong, kentongan shutter, record start/stop, 5 / 5 flourish); the speaker button mutes all sounds (remembered on the phone).
 - **Free scale:** pinch from very small up to **real size** (1 : 1, it snaps there and vibrates on Android). A big model stands on the floor and grows upwards (no spin while standing). The chip under the title shows the scale. Reset = start size.
 
 ## Snap: photo + video (Phase D2)

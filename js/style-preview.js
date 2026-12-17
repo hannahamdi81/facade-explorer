@@ -1,16 +1,16 @@
 // ?style page: shows the same mock AR screens in each style option so the user can pick one.
 // Nothing here is used by the real experience; it only previews the look (see css/ui-themes.css).
-// A = "Cream poster" (now) · A+ = "Sunburst" · A++ = "Colour blocks" · Songket = A+ in the "Songket warisan" palette.
+// A = "Cream poster" (now) · A+ = "Sunburst" · A++ = "Colour blocks" · Teal pastel = A+ in the Animate palette "Teal pastel".
 
 const OPTIONS = [
   { cls: "theme-ap", key: "A+", name: "A+ · Sunburst", note: "Hard offset shadows, half-suns, stripes, sparkles. Coloured titles with a navy print edge." },
   { cls: "theme-app", key: "A++", name: "A++ · Colour blocks", note: "Coloured top strips, two-tone blocks, spirals. Label titles on a navy strip." },
   { cls: "theme-a", key: "A", name: "A · Cream poster (now)", note: "What is live today, for comparison." },
-  { cls: "theme-ap theme-sk", key: "Songket", name: "Songket warisan · A+ in the songket colours",
-    note: "Today these colours are used for Animate only (the pieces of the models). This shows how the buttons and panels would look in them.",
-    el: { arches: "#D4A017", tower: "#1F6F5C", dome: "#5B3A82", pilaster: "#8C1C13", brick: "#8C1C13" },
-    swatches: [["#8C1C13", "Maroon · walls, brick"], ["#F5EBD7", "Cream · white bands"], ["#D4A017", "Gold · arch rings"],
-      ["#1F6F5C", "Emerald · piers, columns"], ["#5B3A82", "Royal purple · capitals, domes"], ["#14213D", "Navy · iron work"]] },
+  { cls: "theme-ap theme-tp", key: "Teal pastel", name: "Teal pastel · A+ in the Animate colours",
+    note: "These colours are used for Animate only (the pieces of the models). This shows how the buttons and panels would look in them. The app UI stays A+.",
+    el: { arches: "#EFCB8F", tower: "#74A7AB", dome: "#D0D4D6", pilaster: "#82AFB0", brick: "#74A7AB" },
+    swatches: [["#74A7AB", "Teal · walls, brick"], ["#DEE8E5", "Mint white · white bands"], ["#EFCB8F", "Sand · arch rings"],
+      ["#82AFB0", "Soft teal · piers, columns"], ["#D0D4D6", "Light grey · capitals, domes"], ["#2F5D62", "Deep teal · iron work"]] },
 ];
 
 // element colours (same as js/elements.js)
@@ -124,8 +124,8 @@ export function startPreview() {
     .sp-sw { display:grid; grid-template-columns:18px 1fr 18px 1fr; gap:6px 8px; align-items:center; margin-top:8px; font-size:12px; }
     .sp-sw i { width:18px; height:18px; border-radius:4px; background:var(--c); border:1.5px solid #F2EBD7; }
     .sp-sw em { font-style:normal; opacity:.9; }
-    .theme-sk { --sparkles: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(9, 14, 9, "#14213D")}${star(19.5, 5, 4.5, "#D4A017")}</svg>`)};
-      --sparkle1: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(12, 12, 12, "#D4A017")}</svg>`)}; }
+    .theme-tp { --sparkles: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(9, 14, 9, "#2F5D62")}${star(19.5, 5, 4.5, "#EFCB8F")}</svg>`)};
+      --sparkle1: ${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${star(12, 12, 12, "#EFCB8F")}</svg>`)}; }
     .sp-pair { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
     .sp-phone { position:relative; width:300px; height:600px; border-radius:22px; overflow:hidden; outline:6px solid #000; }
     .sp-bg { position:absolute; inset:0; background:linear-gradient(180deg,#9fb3bf 0%,#c9c2b2 55%,#8f877a 100%); }   /* camera-like backdrop (the facade photo is gone) */
