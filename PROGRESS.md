@@ -10,7 +10,7 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done (Teal pastel Animate colours + gamelan sounds), to confirm on your Oppo · G2 next (sound in Snap videos + mic button)
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done (Teal pastel Animate colours + gamelan sounds), "so far so good" on your Oppo · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started)
   - **E. Real content + exhibition ready** (10%)
 - **Overall: about 93% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
@@ -60,6 +60,7 @@
 
 ## Session log (newest first)
 ### 2026-12-17 – F2 follow-up, part G1: Teal pastel colours + gamelan sounds
+- **Your first check:** "so far so good". G2 is saved for another day.
 - **Your F2 test:** the solid pieces are good; the Songket colours were too dark and heavy.
 - **Teal pastel palette** (from your reference image) for Animate: teal #74A7AB walls/brick, mint white #DEE8E5 bands, sand #EFCB8F arch rings (wedges alternate sand / mint white), soft teal #82AFB0 piers/columns, light grey #D0D4D6 capitals/domes/finials, deep teal #2F5D62 iron work. Songket is gone.
 - **Keeping the two teals apart:** the poster colours no longer take the room light (that made them grey); a soft light "from the upper left of your eyes" makes faces turned away a bit darker, so a face turned to you shows the exact colour. Plus a thin, darker edge line on every piece (only while apart, so the assembled model is unchanged). Before/after pictures in chat.
@@ -288,7 +289,7 @@
 
 ## Next steps
 1. You test **G1** on your Oppo: the Teal pastel colours (can you tell the pieces apart?) and every sound (too loud / too quiet / any you don't like?).
-2. Then **G2**: app sounds (and an optional mic) inside Snap videos.
+2. **G2 (on hold, another day):** app sounds (and an optional mic) inside Snap videos. The plan is approved and ready; just say "start G2".
 3. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
 4. Then **Phase E**: real content, exhibition readiness, printable QR.
 5. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
