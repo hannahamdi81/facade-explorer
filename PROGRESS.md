@@ -65,7 +65,7 @@
   - Lids: every open outline of every piece (a cut, or the open end of a dome, column or moulding) gets a flat lid, with holes where needed. Lids face outwards and are hidden while the model is assembled, so it looks exactly as before.
   - Arches v3: the arch ring is one solid block through the whole wall (looks the same assembled), so each wedge is a real voussoir with thickness.
   - The cutting is done once, in a quiet moment after a model opens (under 0.1 s here), so the Animate tap never waits.
-- **Songket warisan palette** for the Animate colours: maroon #8C1C13 walls/brick, cream #F5EBD7 bands, gold #D4A017 arch rings (wedges alternate gold / cream), emerald #1F6F5C piers/columns, royal purple #5B3A82 capitals/domes, navy #14213D iron work. The app's buttons and panels did not change. `?style` has a new **Songket** option (A+ in these colours, with the colour list) so you can compare.
+- **Songket warisan palette** for the Animate colours: maroon #8C1C13 walls/brick, cream #F5EBD7 bands, gold #D4A017 arch rings (wedges alternate gold / cream), emerald #1F6F5C piers/columns, royal purple #5B3A82 capitals/domes, navy #14213D iron work. The app's buttons and panels did not change (**you chose: Songket for Animate only**, the UI stays A+ Sunburst). `?style` has a new **Songket** option (A+ in these colours, with the colour list) so you can compare.
 - **Files:** new `js/solid-cut.js`, `tools/test-solid.js`; changed `js/animate.js`, `js/element-view.js`, `js/models/arch-horseshoe.js`, `arch-pointed.js`, `arch-rounded.js` (v3), `js/style-preview.js`, `css/ui-themes.css`, `tools/test-element.js` (waits for each model to open/close).
 - **Tested:** all 7 models: every moving piece is closed (0 open edges), every lid faces outwards, no lid shows while assembled, the assembled picture is unchanged (at most 128 of 230,400 pixels differ), pieces go back exactly (≤ 0.1 mm). Animate on Pixel 7 + iPhone SE, labels 32 / 32 on Pixel 7, iPhone 14, iPhone SE; element (5 / 5), explore (all variants), intro, facade (now 76,840 triangles), models, scale, Snap, F1 all pass. No errors.
 - **Not testable here:** how smooth the first Animate tap feels on your Oppo, and how the Songket colours look in daylight.
@@ -274,7 +274,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test **F2** on your Oppo: Animate on each element (are all pieces solid blocks? do you like the Songket colours?), and look at `?style` → Songket.
+1. You test **F2** on your Oppo: Animate on each element (are all pieces solid blocks? do you like the Songket colours?).
 2. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
 3. Then **Phase E**: real content, exhibition readiness, printable QR.
 4. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
@@ -286,7 +286,6 @@
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- Songket colours: keep them for Animate only, or also use them for the buttons and panels (see `?style` → Songket)?
 - Float: is 0.4 m above the floor the right height? Floor: is 2.5 m a good start size?
 - Is the 30 s hands-free limit OK?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
