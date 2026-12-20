@@ -1,5 +1,5 @@
 /* =========================================================
-   ELEMENT VIEW: the 3D model(s) of one element, floating in AR
+   ELEMENT VIEW: the 3D model(s) of one element, standing in AR
    in the same spot as the facade, with flat 2D labels (js/labels2d.js).
    - Arches: 3 arch types in a decorative frame (2 on top, 1 centred
      below); tap one → it comes forward and grows, the others fade.
@@ -11,10 +11,12 @@
    glides forward and grows into place (LIFT seconds). Back = the reverse.
    While the arches lift, their wider side piers are clipped to the facade bay
    and slide in, so nothing pops.
-   ANIMATE (js/animate.js): poster colours + exploded view + slow spin
-   (no spin while the model stands on the floor).
+   PLACEMENT: the shown model STANDS ON THE FLOOR at its spot (floorY, or the
+   floor point tapped with Move in room AR: placeAt). Recenter in gyro mode.
+   ANIMATE (js/animate.js): poster colours + the parts float up into the air
+   above the spot + slow spin (no spin at real size); Assemble = back down.
    FREE SCALE: pinch from small up to REAL size (1 : 1), with a gentle snap
-   at real size. A big model stands on the floor (floorY) and grows upwards.
+   at real size. The model always grows upwards from the floor.
    ========================================================= */
 import * as THREE from "three";
 import { createLabels2D } from "./labels2d.js";
@@ -119,13 +121,12 @@ const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ZOOM_MIN = 0.15;          // smallest: 0.15 × the default size
 const SNAP_IN = 0.10, SNAP_OUT = 0.15;   // snap to real size within 10 %, let go beyond 15 %
-const SPIN = 0.35;              // rad/s (about 20° a second) while animated and floating
-// FLOAT / FLOOR (feedback round 3)
-const FLOAT_LIFT = 0.4;         // m: Float = the model's bottom this far above the floor (about table height)
-const FLOAT_BOB = 0.015;        // m: a very small, slow hover
-const FLOOR_HEIGHT = 2.5;       // m: Floor starts this tall (or real size if that is smaller)
-const FLOOR_PUSH = 0.9;         // m: Floor stands a little further away, so a tall model fits on the screen
+const SPIN = 0.35;              // rad/s (about 20° a second) while animated (not at real size)
+// PLACEMENT: the shown model stands on the floor at its spot; Animate lifts the parts into the air above it
+const AIR_GAP = 0.12;           // while apart: the lowest piece floats at least this far above the floor (× model height, max 0.2 m)
+const AIR_MAX = 0.2;
 const nowS = () => performance.now() / 1000;
+const yawOf = (obj) => { const q = obj.getWorldQuaternion(new THREE.Quaternion()); return new THREE.Euler().setFromQuaternion(q, "YXZ").y; };
 /* turn an object back to upright, keeping only its turn round the vertical */
 const _eu = new THREE.Euler(0, 0, 0, "YXZ");
 export function keepUpright(obj) {
@@ -135,8 +136,8 @@ export function keepUpright(obj) {
 
 /* hero = the element's slots in the 3D facade (explore-scene heroSlots), or null (no lift-out: grows in place) */
 /* floorY() = the floor height in world metres (or null: no floor known);
-   onPop / onClick / onLand / onSnap / onMode = sound + vibration hooks */
-export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null, floorY = () => null, onPop, onClick, onLand, onSnap, onMode }) {
+   onPop / onClick / onLand / onSnap = sound + vibration hooks */
+export async function openElementView({ el, anchor, facadeWidth, labelLayer, hero = null, floorY = () => null, onPop, onClick, onLand, onSnap }) {
   // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
   await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
   const root = new THREE.Group();
@@ -212,7 +213,9 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   let fade = 0, fadeTarget = 1, fadeFrom = 0, fadeStart = 0;
   let appear = 0;                                               // frame + name tags (arches)
   const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
-  let lastTouch = -99, snapMode = false, mode = "float", clock = 0;
+  let lastTouch = -99, snapMode = false;
+  let groundY = null;                                            // floor height under the spot (after Move), else the world's floor
+  const ground = () => (groundY !== null ? groundY : floorY());
   const touch = () => { lastTouch = nowS(); };
   const animOf = (h) => {
     const u = h.userData;
@@ -221,12 +224,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
   };
   const realZoom = (u) => 1 / (root.scale.x * u.target.scale);   // the zoom that shows the model at real size
   const lifting = () => phase === "lift" || phase === "back";
-  /* Floor: start 2.5 m tall (or real size if the real thing is smaller) */
-  function floorZoom(h) {
-    const u = h.userData, g = u.g, zmax = realZoom(u);
-    const z = Math.min(zmax, FLOOR_HEIGHT / (root.scale.y * u.target.scale * u.size.y));
-    g.zoomRaw = z; g.snapped = z >= zmax * (1 - SNAP_IN); g.zoom = g.snapped ? zmax : z;
-  }
+  /* the holder's height (root space) that puts the model's bottom on the floor, at world scale S */
+  const standY = (u, S, fy) => (fy - root.position.y) / root.scale.y + (u.size.y / 2) * S;
 
   function setLook(obj, opacity, dim) {
     obj.traverse((o) => {
@@ -276,7 +275,8 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       t0 = t; fadeStart = t; fadeFrom = 0; fadeTarget = 1; liftT = 0; lastT = null;
       for (const h of holders) {
         const u = h.userData, c = u.cur;
-        const toPos = u.target.pos.clone(), toScale = u.target.scale;
+        const toPos = u.target.pos.clone(), toScale = u.target.scale, fy = ground();
+        if (fy !== null && h === shown()) toPos.y = standY(u, toScale, fy);   // the lift ends standing on the floor (no second drop)
         if (u.home) {
           u.tw = { from: { pos: u.home.pos.clone(), scale: u.home.scale, yaw: 0, tilt: 0, fade: u.peel ? 0 : 1 },
                    to: { pos: toPos, scale: toScale, yaw: 0, tilt: 0, fade: 1 } };
@@ -316,37 +316,36 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
       if (frame) { frame.material.opacity = appear * frameFade; frame.visible = frame.material.opacity > 0.01; }
       names.forEach((n) => { n.material.opacity = snapMode ? 0 : appear * frameFade; n.visible = n.material.opacity > 0.01; });   // SNAP: no name tags in photos
       if (phase !== "open") return;
-      clock += dt;
       // ALWAYS UPRIGHT: the root only ever turns round the vertical (also after switching camera mode / room AR)
       keepUpright(root);
       // each model glides smoothly to its target (grid or focused), plus the visitor's gestures
-      const sh = shown(), fy = floorY();
+      const sh = shown(), fy = ground();
       for (const h of holders) {
         const u = h.userData, c = u.cur, g = u.g, a = u.anim;
         if (a) a.update(dt);
-        // ANIMATE: slow spin while apart, but only while floating (people posing beside a big model need it still)
-        if (a && a.state === "exploded" && !u.grounded && h === sh && nowS() - lastTouch > 1.5) g.yaw += SPIN * dt;
+        // ANIMATE: slow spin while apart (not at real size: people posing beside a big model need it still)
+        if (a && a.state === "exploded" && !g.snapped && h === sh && nowS() - lastTouch > 1.5) g.yaw += SPIN * dt;
         g.tilt = 0;                                                // no tilt: always upright
         const tp = u.target.pos.clone().add(g.pan);
         const rs = root.scale.y, S = u.target.scale * g.zoom;
-        // FLOAT: bottom about table height above the floor, tiny slow hover · FLOOR (or real size): bottom ON the floor
-        let lift = null;
-        if (fy !== null && h === sh) {
-          lift = mode === "floor" || g.snapped ? 0 : FLOAT_LIFT + FLOAT_BOB * Math.sin(clock * 1.3);
-          tp.y = (fy + lift - root.position.y) / rs + (u.size.y / 2) * S;
-          if (mode === "floor") tp.z -= FLOOR_PUSH / rs;
-        }
+        // PLACEMENT: the shown model always stands ON the floor at its spot (and grows upwards from it)
+        const standing = fy !== null && h === sh;
+        if (standing) tp.y = standY(u, S, fy);
         h.position.lerp(tp, 0.18);
         c.scale += (S - c.scale) * 0.18;
         const s = Math.max(0.001, c.scale), [pxz, py] = a ? a.pulse() : [1, 1];
         h.scale.set(s * pxz, s * py, s * pxz);
         h.rotation.set(0, g.yaw, 0);
-        u.grounded = lift === 0;
-        // never below the floor (also the flying parts while animated). The root only turns round the vertical.
-        if (fy !== null && h === sh) {
+        u.grounded = standing;
+        // ANIMATE: the parts float up into the air above the spot (smoothly), and come back down on Assemble.
+        // Never below the floor (also the flying parts). The root only turns round the vertical.
+        u.air = (u.air || 0) + (((a && a.apart) ? 1 : 0) - (u.air || 0)) * Math.min(1, dt * 5);
+        if (standing) {
+          const hWorld = u.size.y * s * rs;
+          const minY = fy + Math.min(AIR_MAX, AIR_GAP * hWorld) * u.air;
           let bottom = root.position.y + rs * (h.position.y - (u.size.y / 2) * s * py);
           if (a && a.apart) { h.updateMatrixWorld(true); bottom = Math.min(bottom, new THREE.Box3().setFromObject(u.model).min.y); }
-          if (bottom <= fy + 0.0005) { h.position.y += (fy - bottom) / rs; }
+          if (bottom < minY) { h.position.y += (minY - bottom) / rs; }
         }
         c.fade += (u.target.fade - c.fade) * 0.2;
         c.dim += (u.target.dim - c.dim) * 0.2;
@@ -379,10 +378,17 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
         for (const h of holders) {
           const u = h.userData, c = u.cur, g = u.g;
           if (u.clipHalf) u.model.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = u.planes; });
+          // the facade slot NOW (the model may have been moved somewhere else in the room), and the facade's direction
+          let homeYaw = 0;
+          if (u.slot) {
+            root.updateMatrixWorld(true);
+            u.home.pos.copy(root.worldToLocal(u.slot.toWorld(u.centre.toArray())));
+            homeYaw = yawOf(anchor) - yawOf(root);
+          }
           const home = u.home || { pos: h.position.clone(), scale: c.scale * 0.001 };
           u.tw = { from: { pos: h.position.clone(), scale: c.scale, yaw: g.yaw, tilt: g.tilt, fade: c.fade },
-                   to: { pos: home.pos.clone(), scale: home.scale, yaw: 0, tilt: 0, fade: u.home && !u.peel ? 1 : 0 } };
-          u.tw.from.yaw = wrapAngle(u.tw.from.yaw);                      // the shortest way back round
+                   to: { pos: home.pos.clone(), scale: home.scale, yaw: homeYaw, tilt: 0, fade: u.home && !u.peel ? 1 : 0 } };
+          u.tw.from.yaw = u.tw.to.yaw + wrapAngle(u.tw.from.yaw - u.tw.to.yaw);   // the shortest way back round
           // arches that were hidden (one arch chosen) come back from their grid cell, fading in
           if (c.fade < 0.05 && u.home) { u.tw.from.pos.copy(u.gridPos || h.position); u.tw.from.scale = u.gridScale || c.scale; }
         }
@@ -452,20 +458,34 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     resetView() {
       const h = shown(); if (!h) return;
       Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1, zoomRaw: 1, snapped: false }); h.userData.g.pan.set(0, 0, 0);
-      if (mode === "floor") floorZoom(h);
     },
-    /* ---------- FLOAT / FLOOR ---------- */
-    get mode() { return mode; },
-    get canMode() { return phase === "open" && !!shown(); },
-    setMode(m) {
-      if (m !== "float" && m !== "floor") return;
-      if (m !== mode && onMode) onMode(m);
-      mode = m; touch();
-      const h = shown(); if (!h) return;
-      const g = h.userData.g;
-      if (m === "floor") floorZoom(h);
-      else Object.assign(g, { zoom: 1, zoomRaw: 1, snapped: false });     // Float: back to the fitted size
+    /* ---------- PLACEMENT (Move in room AR, Recenter in gyro) ---------- */
+    get canMove() { return phase === "open"; },
+    /* put the view at a floor point: the model stands there, facing the camera. The root keeps
+       floating at the facade's height above it (the 3-arch frame is a menu that floats). */
+    placeAt(point, camera, floor = point.y) {
+      const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+      const y = Math.max(camPos.y + EXPLORE.height, floor + 0.3);
+      root.rotation.set(0, Math.atan2(camPos.x - point.x, camPos.z - point.z), 0);
+      // the shown model sits a little forward inside the view: shift the root so the MODEL lands on the tapped point
+      const sh = shown(), off = sh ? new THREE.Vector3(sh.userData.target.pos.x, 0, sh.userData.target.pos.z) : new THREE.Vector3();
+      off.multiplyScalar(root.scale.x).applyQuaternion(root.quaternion);
+      root.position.set(point.x - off.x, y, point.z - off.z);
+      root.updateMatrixWorld(true);
+      groundY = floor;
+      for (const h of holders) {
+        const u = h.userData; u.g.pan.set(0, 0, 0);
+        // jump straight there (no slide through the room)
+        const S = u.target.scale * u.g.zoom;
+        h.position.copy(u.target.pos);
+        if (h === shown()) h.position.y = standY(u, S, floor);
+      }
+      touch();
     },
+    /* the floor of the world changed (room AR ↔ camera mode): use the world's floor again */
+    clearSpot() { groundY = null; },
+    /* for tests: the spot's floor height */
+    get groundY() { return ground(); },
     /* SNAP mode: no labels, no arch name tags (they are not part of the photo) */
     setSnapMode(on) { snapMode = on; },
     /* ---------- ANIMATE ---------- */
@@ -486,6 +506,9 @@ export async function openElementView({ el, anchor, facadeWidth, labelLayer, her
     animInfo() { const h = shown(); return h && h.userData.anim ? { state: h.userData.anim.state, poster: h.userData.anim.posterOn, maxOffset: h.userData.anim.maxOffset(), pieces: h.userData.anim.pieceInfo() } : null; },
     modelHeightWorld() { const h = shown(); if (!h) return null; const b = new THREE.Box3().setFromObject(h.userData.model); return b.max.y - b.min.y; },
     modelTilt() { const h = shown(); if (!h) return null; const q = h.userData.model.getWorldQuaternion(new THREE.Quaternion()); return new THREE.Vector3(0, 1, 0).applyQuaternion(q).angleTo(new THREE.Vector3(0, 1, 0)); },
+    /* for tests: the facade slot of the shown model right now (where Back must end), and the spot's centre */
+    homeWorld() { const h = shown() || holders[0], u = h.userData; return u.slot ? u.slot.toWorld(u.centre.toArray()).toArray() : null; },
+    rootYaw() { return yawOf(root); },
     modelBottomWorld() { const h = shown(); if (!h) return null; return new THREE.Box3().setFromObject(h.userData.model).min.y; },
     /* for tests: current gesture values of the shown model, and where each model is (world) */
     gestureState() { const h = shown(); return h ? { ...h.userData.g, pan: h.userData.g.pan.toArray() } : null; },

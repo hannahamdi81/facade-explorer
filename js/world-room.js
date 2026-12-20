@@ -91,6 +91,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const capCam = new THREE.PerspectiveCamera();
   capCam.matrixAutoUpdate = false; capCam.matrixWorldAutoUpdate = false;
   let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
+  let onPlace = null;                 // Move in the element view: the tapped floor point goes to the element, not the facade
   const clock = new THREE.Clock();
   // MOVE FIX: remember where the floor was last seen (under the ring, and under the finger),
   // so a tap still works if the ring "blinks" for a split-second during the tap.
@@ -98,8 +99,11 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const lastFinger = { p: new THREE.Vector3(), t: -99 };
 
   function placeAt(p, why) {
-    scene3d.placeInFront(camera, clock.getElapsedTime(), floorY, p);
-    moveMode = false; log(`placed (${why})`); onMoveDone && onMoveDone();
+    const handler = onPlace;
+    moveMode = false; onPlace = null;
+    if (handler) handler(p, camera);                              // element view: the model goes to this floor spot
+    else scene3d.placeInFront(camera, clock.getElapsedTime(), floorY, p);
+    log(`placed (${why}${handler ? ", element" : ""})`); onMoveDone && onMoveDone(!!handler);
   }
   function placeAtRing() {
     const t = clock.getElapsedTime();
@@ -111,12 +115,12 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   session.addEventListener("select", (e) => {
     const t = clock.getElapsedTime();
     log(`tap received · move=${moveMode} · ring ${(t - lastRing.t).toFixed(1)}s ago`);
-    if (elementMode) return;                               // element view: taps are handled by gestures
-    if (moveMode) {
+    if (moveMode) {                                        // Move (facade OR element view): tap the floor
       if (t - lastFinger.t < 0.6) placeAt(lastFinger.p.clone(), "finger");
       else if (!placeAtRing()) { log("no floor yet"); onMoveFail && onMoveFail(); }
       return;
     }
+    if (elementMode) return;                               // element view: taps are handled by gestures
     const pose = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
     if (!pose) { log("tap: no pose"); return; }
     const o = pose.transform.position, q = pose.transform.orientation;
@@ -192,11 +196,13 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     scene,
     scene3d,
     placeAtRing,
-    setElementMode(on) { elementMode = on; if (on) moveMode = false; },
+    setElementMode(on) { elementMode = on; moveMode = false; onPlace = null; },
     floorFound: () => floorY !== null,
     /* the floor height (world metres): the real floor, or an estimate 1.4 m below the phone */
     floorY: () => (floorY !== null ? floorY : estFloor),
-    setMoveMode(on) { moveMode = on; },
+    /* Move: on = show the ring and wait for a floor tap. handler(point, camera) = where the point goes
+       (element view); without it the facade moves. */
+    setMoveMode(on, handler = null) { moveMode = on; onPlace = on ? handler : null; },
     time: () => clock.getElapsedTime() + t0,
     /* SNAP: true / false once known (null = not yet) */
     cameraAccess: () => camAccess,

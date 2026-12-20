@@ -138,9 +138,6 @@ write("land.mp3", bonang(note(0), 0.3, soft=True), db=-18.0)
 # CLICK (Assemble done): low kenong "tok" (damped)
 write("click.mp3", kenong(note(0, ROOT / 2), 0.4, damp=9), db=-13.0)
 
-# MODE (Float ↔ Floor): low gong thud
-write("mode.mp3", gong(0.6), db=-12.0)
-
 # REAL (snap to Real size): kenong chime, higher and ringing
 real = kenong(note(4, ROOT / 2), 0.5, damp=4)
 real = place(real, bonang(note(7), 0.3, soft=True) * 0.35, 0.0)

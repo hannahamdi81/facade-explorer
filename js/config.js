@@ -57,7 +57,6 @@ const SOUNDS = {
   pop: "assets/sounds/pop.mp3",           // ANIMATE: the parts pop apart (bonang double hit)
   land: "assets/sounds/land.mp3",         // ASSEMBLE: each piece landing (one note, played at the scale pitches below)
   click: "assets/sounds/click.mp3",       // ASSEMBLE done: low kenong "tok"
-  mode: "assets/sounds/mode.mp3",         // Float ↔ Floor: low gong thud
   real: "assets/sounds/real.mp3",         // snap to "Real size": kenong chime
   shutter: "assets/sounds/shutter.mp3",   // photo: wooden kentongan click
   recStart: "assets/sounds/rec-start.mp3",// video starts: two bonang notes going up

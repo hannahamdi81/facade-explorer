@@ -1,9 +1,8 @@
 // Feedback round 3, part F1. Serve the site on :8080 first. Uses the fake camera (card.y4m).
 // A. facade pinch zoom (×1 → ×4, grows from its base, dots stay on, no dot opens right after a pinch, Recenter resets)
-// B. element view: no tilt (vertical drag, tilted phone), Float (bottom ≈ floor + 0.4 m), Floor (bottom = floor, 2.5 m tall),
-//    real size still reachable, Animate + Floor never below the floor, smooth switch
+// B. element view: no tilt (vertical drag, tilted phone), standing on the floor (placement: see tools/test-place.js)
 // C. video file length = recording time (WebCodecs, hold 5 s; MediaRecorder fallback ?rec=mr; pretend room AR ?fakeroom=cam)
-// D. hands-free: tap start / tap stop, Animate + Float/Floor switched while recording, auto-stop at 30 s
+// D. hands-free: tap start / tap stop, Animate switched while recording, auto-stop at 30 s
 // Usage: S=<folder with card.y4m> node tools/test-f1.js "Pixel 7" pixel [quick]   (quick = no 30 s hands-free run)
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp';
@@ -87,8 +86,7 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     await p.evaluate(() => FE.openElement(ELEMENTS.find((e) => e.id === 'tower')));
     await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 90000 }); await p.waitForTimeout(2500);
     const st = () => p.evaluate(() => ({ bottom: +FE.view.modelBottomWorld().toFixed(3), height: +FE.view.modelHeightWorld().toFixed(3), tilt: +FE.view.modelTilt().toFixed(4), floor: FE.world.floorY(), mode: FE.view.mode, info: FE.view.scaleInfo() }));
-    Bv.toggleShown = await visible(p, '#mode-toggle');
-    Bv.float = await st();
+    Bv.start = await st();
     // vertical drag (was: tilt) + a tilted phone
     await touch('touchStart', [[cx, cy]]); for (let i = 1; i <= 6; i++) await touch('touchMove', [[cx + 10 * i, cy + 40 * i]]); await touch('touchEnd', []);
     for (const [a, be, ga] of [[0, 90, 0], [10, 60, 25], [-20, 120, -30]]) {
@@ -96,51 +94,28 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
       await p.waitForTimeout(300);
     }
     await p.waitForTimeout(800);
-    Bv.tiltAfterDragAndPhone = (await st()).tilt;
-    await p.screenshot({ path: `${pre}-f1-float.png` });
-    // Floor (record the switch: no jumps)
-    await p.evaluate(() => { window.__h = []; const loop = () => { if (!window.__h) return; window.__h.push(FE.view.modelBottomWorld()); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
-    await p.click('#mode-toggle button[data-mode="floor"]'); await p.waitForTimeout(3000);
-    const trace = await p.evaluate(() => { const h = window.__h; window.__h = null; return h; });
-    Bv.switchMaxStep = +Math.max(...trace.slice(1).map((v, i) => Math.abs(v - trace[i]))).toFixed(3);
-    Bv.floor = await st();
-    await p.screenshot({ path: `${pre}-f1-floor.png` });
-    // Animate + Floor: never below the floor
-    await p.click('#btn-animate'); await p.waitForFunction(() => FE.view.animState === 'exploded', null, { timeout: 30000 }); await p.waitForTimeout(800);
-    Bv.apartBottom = (await st()).bottom;
-    await p.click('#btn-animate'); await p.waitForFunction(() => FE.view.animState === 'assembled', null, { timeout: 30000 });
-    // pinch up to real size still works in Floor
-    for (let i = 0; i < 60; i++) await p.evaluate(() => FE.view.pinch(1.1));
-    await p.waitForTimeout(2500);
-    Bv.real = await st();
-    // back to Float
-    await p.click('#mode-toggle button[data-mode="float"]'); await p.waitForTimeout(2500);
-    Bv.floatAgain = await st();
-    Bv.ok = Bv.toggleShown && Bv.float.mode === 'float' && near(Bv.float.bottom, Bv.float.floor + 0.4, 0.04) && Bv.float.tilt < 1e-3 &&
-      Bv.tiltAfterDragAndPhone < 1e-3 && Bv.floor.mode === 'floor' && near(Bv.floor.bottom, Bv.floor.floor, 0.01) && near(Bv.floor.height, 2.5, 0.05) &&
-      Bv.floor.tilt < 1e-3 && Bv.apartBottom >= Bv.floor.floor - 0.01 && Bv.real.info.real && near(Bv.real.bottom, Bv.real.floor, 0.01) && Bv.real.height > 15 &&
-      near(Bv.floatAgain.bottom, Bv.floatAgain.floor + 0.4, 0.04) && Bv.switchMaxStep < 0.3;
-    R.floatFloor = Bv;
+    Bv.after = await st();
+    await p.screenshot({ path: `${pre}-f1-upright.png` });
+    Bv.ok = Bv.start.tilt < 1e-3 && near(Bv.start.bottom, Bv.start.floor, 0.01) && Bv.after.tilt < 1e-3 && near(Bv.after.bottom, Bv.after.floor, 0.01);
+    R.upright = Bv;
 
     step('// C + D. video');
-    // C + D. video (element view still open: Animate + Float/Floor available in Snap)
+    // C + D. video (element view still open: Animate available in Snap)
     const C = {};
     await tapSel(p, '#btn-snap'); await p.waitForFunction(() => FE.snap.isOpen, null, { timeout: 10000 }); await p.waitForTimeout(800);
-    C.modeBtnInSnap = await visible(p, '#btn-snap-mode');
+    C.noModeBtn = !(await p.evaluate(() => !!document.getElementById('btn-snap-mode')));
     step("await hold(p, '#btn-shutter', 5300);\n   ");
     await hold(p, '#btn-shutter', 5300);
     C.hold5 = await lastVideo(p);
     step('// hands-free: tap = start');
-    // hands-free: tap = start, switch Animate + Floor mid-recording, tap = stop
+    // hands-free: tap = start, switch Animate mid-recording, tap = stop
     await p.click('#btn-snap-handsfree');
     C.hintHandsFree = await p.textContent('#snap-hint');
     await tapSel(p, '#btn-shutter'); await p.waitForTimeout(2500);
     C.recordingAfterTap = await p.evaluate(() => FE.snap.recording);
     C.timerLocked = await p.evaluate(() => document.getElementById('btn-snap-timer').disabled);
     await p.click('#btn-snap-animate'); await p.waitForTimeout(1500);
-    await p.click('#btn-snap-mode'); await p.waitForTimeout(1500);
     C.stillRecording = await p.evaluate(() => FE.snap.recording);
-    C.modeNow = await p.evaluate(() => FE.view.mode);
     C.animNow = await p.evaluate(() => FE.view.animState);
     await p.screenshot({ path: `${pre}-f1-handsfree-recording.png` });
     await p.waitForTimeout(2500);
@@ -153,8 +128,8 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     }
     await p.click('#btn-snap-handsfree');
     await p.click('#btn-snap-close');
-    C.ok = C.modeBtnInSnap && C.hold5.method === 'WebCodecs' && videoOK(C.hold5, 5) && /tap to start/i.test(C.hintHandsFree) && C.recordingAfterTap && C.timerLocked &&
-      C.stillRecording && C.modeNow === 'floor' && C.animNow !== 'assembled' && videoOK(C.handsFree8, 8, 0.35) &&
+    C.ok = C.noModeBtn && C.hold5.method === 'WebCodecs' && videoOK(C.hold5, 5) && /tap to start/i.test(C.hintHandsFree) && C.recordingAfterTap && C.timerLocked &&
+      C.stillRecording && C.animNow !== 'assembled' && videoOK(C.handsFree8, 8, 0.35) &&
       (QUICK || (near(C.handsFree30.ms / 1000, 30, 0.4) && videoOK(C.handsFree30, 30)));
     R.videoCamera = C;
     await p.close();
@@ -182,7 +157,7 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     await p.close();
   }
   R.errors = errs;
-  R.allOK = R.facadePinch.ok && R.floatFloor.ok && R.videoCamera.ok && R.videoFallback.ok && R.videoRoom.ok && !errs.length;
+  R.allOK = R.facadePinch.ok && R.upright.ok && R.videoCamera.ok && R.videoFallback.ok && R.videoRoom.ok && !errs.length;
   console.log(JSON.stringify(R, null, 1));
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

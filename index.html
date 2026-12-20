@@ -94,9 +94,9 @@
       <p id="element-title" class="pill pill-top element-title"></p>
       <p id="element-hint" class="pill element-hint" hidden></p>
       <p id="scale-chip" class="pill scale-chip" hidden>1 : 20</p>
-      <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Float or Floor" hidden>
-        <button data-mode="float" class="active">Float</button><button data-mode="floor">Floor</button>
-      </div>
+      <!-- Move (room AR) / Recenter (gyro): put the model somewhere else, like the facade's Move -->
+      <button id="btn-el-move" class="ar-btn ar-btn-small el-place" hidden>Move</button>
+      <button id="btn-el-recenter" class="ar-btn ar-btn-small el-place" hidden>Recenter</button>
       <div class="bottom-bar">
         <button id="btn-back" class="ar-btn ar-btn-small">Back</button>
         <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate">Animate</button>
@@ -141,9 +141,6 @@
         </button>
         <button id="btn-snap-animate" class="icon-btn snap-side" aria-label="Animate or assemble the model" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13.2 10.8 22 12Q13.2 13.2 12 22Q10.8 13.2 2 12Q10.8 10.8 12 2Z"/></svg>
-        </button>
-        <button id="btn-snap-mode" class="icon-btn snap-side snap-mode" aria-label="Float or Floor" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="box" x="7" y="4" width="10" height="11" rx="1"/><path class="ground" d="M3 20.5h18"/></svg>
         </button>
       </div>
       <div id="snap-room" class="panel panel-small snap-room" hidden>

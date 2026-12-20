@@ -2,7 +2,7 @@
    SNAP (Phase D2): photo + video "like a filter".
    Snap mode = the A+ frame on the screen, every other UI piece hidden.
    - tap the shutter = photo · press and hold = video (max SNAP.maxVideo s, ring fills)
-   - Hands-free: tap = start, tap = stop (max SNAP.maxHandsFree s) · Float / Floor toggle
+   - Hands-free: tap = start, tap = stop (max SNAP.maxHandsFree s)
    - 3 s timer toggle · Animate / Assemble toggle (element view)
    - capture = ONLY the camera picture + the 3D model + the frame (made by the world's capture())
    - preview: Save (download) · Share (Web Share with the file) · Retake
@@ -92,15 +92,12 @@ export function createSnap(hooks) {
     show("btn-shutter", !fb && !sessionLost);
     show("btn-snap-timer", !fb && !sessionLost);
     show("btn-snap-handsfree", !fb && !sessionLost);
-    const recBusy = !!rec || starting || countdown;          // while recording: only Animate + Float/Floor can change
+    const recBusy = !!rec || starting || countdown;          // while recording: only Animate can change
     $("btn-snap-timer").disabled = recBusy; $("btn-snap-handsfree").disabled = recBusy;
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
     $("snap-hint").lastChild.textContent = handsFree ? "Tap to start and stop a video" : "Tap for a photo · Hold for a video";
     const c = hooks.getContext();
     show("btn-snap-animate", !!(c.view && c.view.canAnimate));
-    show("btn-snap-mode", !!(c.view && c.view.canMode));
-    $("btn-snap-mode").classList.toggle("active", !!(c.view && c.view.mode === "floor"));
-    $("btn-snap-mode").setAttribute("aria-label", c.view && c.view.mode === "floor" ? "Floor: the model stands on the floor (tap for Float)" : "Float: the model hovers low (tap for Floor)");
     $("btn-snap-animate").classList.toggle("active", !!(c.view && ["exploding", "exploded"].includes(c.view.animState)));
     show("btn-back-room", !!(w && w.switchedFromRoom) || sessionLost);
     $("btn-snap-timer").classList.toggle("active", timerOn);
@@ -213,10 +210,6 @@ export function createSnap(hooks) {
 
   $("btn-snap-timer").addEventListener("click", () => { if (!rec && !starting) { timerOn = !timerOn; updateUI(); } });
   $("btn-snap-handsfree").addEventListener("click", () => { if (!rec && !starting) { handsFree = !handsFree; updateUI(); } });
-  $("btn-snap-mode").addEventListener("click", () => {
-    const c = hooks.getContext(); if (!c.view || !c.view.canMode) return;
-    c.view.setMode(c.view.mode === "floor" ? "float" : "floor"); hooks.onMode && hooks.onMode(); updateUI();
-  });
   $("btn-snap-animate").addEventListener("click", () => {
     const c = hooks.getContext(); if (!c.view || !c.view.canAnimate) return;
     c.view.toggleAnimate(); hooks.onAnimate && hooks.onAnimate(); updateUI();

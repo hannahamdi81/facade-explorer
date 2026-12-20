@@ -4,15 +4,15 @@
 - **New plan (after lecturer feedback):** everything happens inside the AR camera view. 5 phases:
   - **A. Card intro** (20%): ✅ done
   - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; Move fixed in Phase C, to confirm)
-  - **C. Element view + 3D infographic + gestures** (25%): ✅ done (to confirm on your Oppo)
+  - **C. Element view + 3D infographic + gestures** (25%): ✅ done (works on your Oppo, used in the F1 test)
   - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
-  - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (to confirm on your Oppo)
-  - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), to confirm on your Oppo
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, Float/Floor, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done (Teal pastel Animate colours + gamelan sounds), "so far so good" on your Oppo · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started)
+  - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
+  - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch; Float/Floor later replaced by Placement) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Placement** done (the element model stands on the floor and moves like the facade; replaces Float / Floor), to test on your Oppo
   - **E. Real content + exhibition ready** (10%)
-- **Overall: about 93% done.**
+- **Overall: about 94% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -54,11 +54,26 @@
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
 - ✅ **Video fix (F1):** the video file is now made frame by frame (WebCodecs H.264 → a normal MP4 with its full length in the header), so the file is as long as the recording. Phones without it fall back to the built-in recorder automatically.
 - ✅ **Hands-free video (F1):** a video-camera button in Snap: tap the shutter = start, tap again = stop (up to 30 s). Works with the 3 s timer. Animate and Float / Floor can be switched while recording.
-- ✅ **Float / Floor (F1):** a two-part switch under the scale chip (and a round button in Snap). Float = the model hovers at table height (0.4 m above the floor) with a tiny slow bob. Floor = it stands on the floor, 2.5 m tall, a little further away; pinch still goes to real size. Always upright: no more tilting.
+- ✅ **Placement (replaces Float / Floor):** the element model lifts out of the facade and lands **standing on the floor** in front of you. Room AR: a **Move** button under the scale chip → yellow ring → tap the floor (or Place here) → the model goes to that spot, facing you; Cancel = nothing moves (the same Move code as the facade). Gyro: **Recenter** brings it back in front of you on the virtual floor. Animate: the parts float up into the air above the spot and spin slowly; Assemble brings them back down onto the floor. Never below the floor, always upright. Back flies it into its facade slot from wherever you put it.
 - ✅ **Facade pinch (F1):** in Explore, pinch with 2 fingers to make the facade up to 4 × bigger (it grows from its base). Recenter / Move / Restart bring back the start size. Dots keep working.
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – Clean-up + Placement (replaces Float / Floor)
+- **Your Oppo test:** G1 confirmed (Teal pastel + all gamelan sounds OK, no changes).
+- **PROGRESS.md clean-up:** removed known issues, next steps and questions that your F1 / F2 / G1 tests had already settled (room-AR video, 3D facade on a real phone, the old check-lists, Float height, hands-free limit, sounds, A+ readability). Kept "labels in real room AR untested" (your change). Next steps now: placement → E1 + card → G2.
+- **Placement:** no more Float / Floor switch, round Snap button or gong sound. The element model stands on the floor at its spot:
+  - After the lift it lands on the floor in one smooth move (no second drop).
+  - Room AR: **Move** (under the scale chip) → yellow ring → tap the floor or Place here → it goes there, facing you; Cancel = nothing moves. The facade's own Move code is reused (one code for both).
+  - Animate: the parts float up above the spot (the lowest piece rises a little off the floor) with the slow spin; Assemble = back down. No spin at real size (for posing).
+  - Gyro (iPhone): stands on the virtual floor; **Recenter** brings it (and the hidden facade) in front of you. No Move.
+  - Back: flies into its facade slot from wherever you placed it, turning to face the same way as the facade.
+  - The 3-arch frame floats like a menu; the chosen arch stands on the floor.
+  - Why Move is under the scale chip, not in the bottom bar: with an arch chosen, a 5th button made the bar wrap onto 2 rows and the camera button covered Reset.
+- **Files:** changed `js/world-room.js`, `js/element-view.js`, `js/main.js`, `js/snap.js`, `js/config.js`, `index.html`, `css/style.css`, `tools/make-sounds.py`, `tools/test-f1.js`, `tools/test-scale.js`, `tools/test-sounds.js`; new `tools/test-place.js`; removed `assets/sounds/mode.mp3`.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** new placement test passes on all 3: on the floor after the lift (0 cm drift), Move + floor tap puts the model exactly on the tapped spot (±2 cm), on the floor, facing the phone; Cancel = unchanged; Place here = at the ring; Animate parts 9 cm off the floor above the spot, never below, spinning; Assemble back on the floor; real size on the floor; Snap photo + hands-free video with Animate mid-recording (4.4 s file for 4.4 s); Back from the moved spot ends in the facade slot (0.3 mm); arches + gyro Recenter OK. All earlier tests pass: labels 32 / 32 on 3 phones, element, animate, scale, sounds, explore (all variants), intro, Snap, F1, facade, models, solid. No errors.
+- **Not testable here:** a real floor tap in WebXR on your Oppo, and how low the model sits on your real screen (a model on the floor is lower than a floating one: tilt the phone down a little).
+
 ### 2026-12-20 – Handoff to a new session
 - Nothing new built. Checked that everything is saved and published (GitHub branch = live site) and that no drawing files are in the project. A handoff note for the next session is at the top of CLAUDE.md. G2 is still on hold.
 
@@ -262,25 +277,23 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- The Move fix and gestures in room AR are untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
+- The Move button in room AR (facade, and soon the element view) is untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
 - Pilaster and Brick share the same orange (your palette has 4 accent colours for 5 elements). **Explore.** Fix: tell me if you want a different pairing.
 - Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- Room-AR video: rebuilt (WebCodecs) after your 00:01 test, not yet re-tested on a real phone. **Snap.** Fix: you record 10 s in room AR with `?debug`, check the length in WhatsApp, and send a screenshot of the log if it is wrong.
 - After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR places it in front of you again (floor found again). **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
-- At real size the model stays where it was (about 2 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
-- iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so a real-size model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
-- On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen. **Element view.** Fix: OK for now.
-- Float / Floor with the phone held straight up: the Float model sits low on the screen (it is at table height) and a 2.5 m Floor model reaches past the top. **Element view.** Fix: by design, tilt the phone down a little (tell me if it should start higher).
+- At real size the model stays at its spot (about 2–3 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
+- iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so the model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
+- On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen, and the camera button touches "All arches". **Element view.** Fix: OK for now (tell me if you want it fixed).
+- A model standing on the floor sits low on the screen when you hold the phone straight up (on the iPhone SE emulator it starts partly behind the buttons). **Element view.** Fix: by design, tilt the phone down a little; tell me if it should start further away.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
-- The 3D facade is untested on a real phone (speed, room AR). **Explore.** Fix: you test on your Oppo.
 
 ## Files I still need to provide
 - Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
@@ -291,31 +304,22 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. You test **G1** on your Oppo: the Teal pastel colours (can you tell the pieces apart?) and every sound (too loud / too quiet / any you don't like?).
-2. **G2 (on hold, another day):** app sounds (and an optional mic) inside Snap videos. The plan is approved and ready; just say "start G2".
-3. You try **Animate** and **real size** on your Oppo: do the parts pop apart nicely, does a real-size arch stand on your floor, is the vibration/sound OK?
-4. Then **Phase E**: real content, exhibition readiness, printable QR.
-5. You check the 3D facade on your Oppo: does it run smoothly, do the dots tap well, does the lift-out feel nice, do Move / Place here still work?
-6. You check the A+ look on your Oppo (buttons, title, labels, dots, arch frame), outdoors too if you can.
-7. You check Arches v2, Tower v3, the arch hiding and the numbered markers on your Oppo.
-8. I refine the models (v2, v3…) until you're happy.
+1. **Placement fix** ✅ built (element model stands on the floor, Move like the facade; replaces Float / Floor). Now your Oppo test: open an element → Move → tap the floor → Animate → Assemble → pinch to real size → Back.
+2. **E1 + card:** real content, exhibition readiness, printable QR, and your card artwork (send a draft early for a scan check).
+3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
+4. I refine the models (v2, v3…) whenever you send feedback.
 - **Later (remember, not now):**
   - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
   - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
-- Float: is 0.4 m above the floor the right height? Floor: is 2.5 m a good start size?
-- Is the 30 s hands-free limit OK?
-- Sounds: is any one too loud, too quiet or annoying when repeated? (Each file can be swapped or remade.)
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
+- Placement: does the model land where you tap? Is the start spot OK, or should it start further away so it fits on the screen?
 - Real size: does the arch or brick stand properly on your floor in room AR?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
-- Does the facade run smoothly on your Oppo (no stutter when you turn)?
-- Is A+ readable over the camera outdoors? Too busy, or just right?
 - Tower v3: do the stair openings, band and the 2 doors match the real tower?
 - In room AR, do the labels stay calm when you walk round the model?
 - Pilaster v2: is anything missing on the entrance bay?
-- Does 📍 Move work now (tapping the floor, and ✓ Place here)?
 - Do the gestures feel natural (turn, zoom, move, twist)?
 - Is the plinth about 0.40 m (street → ground floor level)? That makes your heights add up to 29.43 m.
 - Do the models look like the real building? What should change first?

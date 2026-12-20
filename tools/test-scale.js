@@ -1,7 +1,7 @@
 // Phase D1: FREE SCALE (gyro mode, ?skip; floor = the virtual floor at y 0). Serve the site on :8080 first.
 // Checks per element: the chip shows the default "1 : N"; pinching up reaches "Real size" (world scale 1 ± 1 %),
 // vibrate is called once; the model stands on the floor (bottom = floor, never below) and is "grounded";
-// it never goes past real size; NO spin while grounded and animated; Reset → default size + chip.
+// it never goes past real size; NO spin at real size while animated; smaller sizes STILL stand on the floor; Reset → default size + chip.
 // Usage: S=<screenshot folder> node tools/test-scale.js "Pixel 7" pixel
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp';
@@ -50,16 +50,16 @@ const VIEWS = ['arch:0', 'brick', 'tower'];
     r.noSpinWhenGrounded = Math.abs((await p.evaluate(() => FE.view.gestureState())).yaw - y0) < 1e-6;
     r.bottomWhileApartM = +(await p.evaluate(() => FE.view.modelBottomWorld())).toFixed(3);
     await p.click('#btn-animate'); await p.waitForFunction(() => FE.view.animState === 'assembled', null, { timeout: 30000 });
-    // pinch out of the snap → smaller again, no longer on the floor at small sizes
+    // pinch out of the snap → smaller again, still standing on the floor (placement)
     for (let i = 0; i < 60; i++) await p.evaluate(() => FE.view.pinch(0.9));
     await p.waitForTimeout(2000);
     r.chipSmall = await p.textContent('#scale-chip');
-    r.floatsWhenSmall = !(await p.evaluate(() => FE.view.scaleInfo())).grounded;
+    r.standsWhenSmall = (await p.evaluate(() => FE.view.scaleInfo())).grounded && Math.abs((await p.evaluate(() => FE.view.modelBottomWorld())) - r.floorM) <= 0.01;
     await p.click('#btn-reset-view'); await p.waitForTimeout(2000);
     r.chipAfterReset = await p.textContent('#scale-chip');
     r.ok = /^1 : \d/.test(r.chipDefault) && r.chipBig === 'Real size' && r.chipYellow && Math.abs(r.worldScale - 1) <= 0.01 && r.vibrations === 1 &&
       r.grounded && Math.abs(r.bottomM - r.floorM) <= 0.01 && r.stillRealAfterSmallPinch && r.neverPastReal && r.noSpinWhenGrounded &&
-      r.bottomWhileApartM >= r.floorM - 0.01 && r.floatsWhenSmall && r.chipAfterReset === r.chipDefault;
+      r.bottomWhileApartM >= r.floorM - 0.01 && r.standsWhenSmall && r.chipAfterReset === r.chipDefault;
     R.views[v] = r;
     await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 });
   }
