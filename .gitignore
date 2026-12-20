@@ -1,6 +1,7 @@
-# ---- kept on this computer only, until the user says "OK to publish" ----
-# (the final card picture, its scan file, the facade cut-out, the stand sign)
-assets/card/
+# ---- kept on this computer only ----
+# (the card published on 2026-12-20 after "OK to publish"; the stand sign and
+#  the test copies of the card stay local)
+assets/card/test/
 print/
 cards/inbox/*
 !cards/inbox/README.txt

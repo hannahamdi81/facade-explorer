@@ -1,10 +1,10 @@
 {
- "version": "4403b9f8a199",
- "stamped": "2026-12-20T09:33:55.278Z",
+ "version": "8a2b42186b74",
+ "stamped": "2026-12-20T09:41:03.397Z",
  "boot": [
   {
-   "path": "assets/targets/card.mind",
-   "size": 687916
+   "path": "assets/card/card.mind",
+   "size": 939004
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",
@@ -28,6 +28,30 @@
   }
  ],
  "files": [
+  {
+   "path": "assets/card/card.mind",
+   "size": 939004
+  },
+  {
+   "path": "assets/card/card.png",
+   "size": 1142860
+  },
+  {
+   "path": "assets/card/facade-cutout.png",
+   "size": 522065
+  },
+  {
+   "path": "assets/card/facade-mask.png",
+   "size": 4296
+  },
+  {
+   "path": "assets/card/facade-shadow.png",
+   "size": 40867
+  },
+  {
+   "path": "assets/card/popup.json",
+   "size": 314
+  },
   {
    "path": "assets/fonts/barlow-condensed-latin-600-normal.woff2",
    "size": 22308
@@ -178,7 +202,7 @@
   },
   {
    "path": "js/config.js",
-   "size": 5518
+   "size": 5440
   },
   {
    "path": "js/content.js",

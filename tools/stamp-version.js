@@ -18,7 +18,7 @@ const APP = /^(index\.html|css\/|js\/|vendor\/|assets\/)/;
 const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$/i;
 const BOOT = [/^vendor\/three\/build\/three\.module\.min\.js$/, /^vendor\/mindar\/mindar-image-three\.prod\.js$/,
   /^vendor\/mindar\/controller-[^/]+\.js$/, /^vendor\/mindar\/ui-[^/]+\.js$/, /^vendor\/three\/examples\/jsm\/renderers\/CSS3DRenderer\.js$/,
-  /\.mind$/];
+  /^assets\/card\/[^/]+\.mind$/]; // only the card in use (the old test card loads on demand)
 
 function compute() {
   const out = execSync("git ls-files --cached --others --exclude-standard", { cwd: ROOT, encoding: "utf8" });

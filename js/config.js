@@ -10,8 +10,7 @@
       your card) + the pop-up facade cut-out, and updates `aspect` below.
    USE_CARD picks the card: "final" = your card (assets/card/),
    "placeholder" = the old test card. Tests can force one with ?card=final.
-   The final card files stay on Claude's computer (not published) until
-   you say "OK to publish"; then USE_CARD becomes "final".            */
+   Your card was published on 2026-12-20 ("OK to publish").           */
 const CARDS = {
   placeholder: {
     image: "assets/images/card-placeholder.png", // the picture printed on the card
@@ -25,7 +24,7 @@ const CARDS = {
     popup: "assets/card/popup.json",             // the drawn facade that folds up (made by tools/card-cutout.py)
   },
 };
-const USE_CARD = "placeholder";
+const USE_CARD = "final";
 const CARD = (() => {
   const q = new URLSearchParams(location.search);
   const c = { ...(CARDS[q.get("card")] || CARDS[USE_CARD]) };
