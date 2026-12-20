@@ -11,7 +11,6 @@ import * as THREE from "three";
 import { buildModel } from "./models/index.js";
 import { createFacadeDots } from "./facade-dots.js";
 
-const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
@@ -22,7 +21,7 @@ export function prebuildFacade() { return buildModel("facade"); }
 export async function createExploreScene(explored) {
   const proto = await prebuildFacade();
   const group = new THREE.Group();        // move/turn this to place the whole facade (no scale)
-  const inner = new THREE.Group();        // used for the "pop up" animation
+  const inner = new THREE.Group();        // inner group (the facade + dots)
   group.add(inner);
 
   // lights travel with the facade, so its shading stays the same when you walk round it.
@@ -55,7 +54,6 @@ export async function createExploreScene(explored) {
   // the 5 dots, on their 3D anchor points
   const dots = await createFacadeDots({ parent: inner, toLocal, explored, size: EXPLORE.dotSize });
 
-  let born = performance.now() / 1000;
   let fade = 1, fadeFrom = 1, fadeTo = 1, fadeStart = 0, fadeDur = 0.4;   // 1 = visible, 0 = hidden (element view)
   let lastCamera = null;
 
@@ -74,16 +72,15 @@ export async function createExploreScene(explored) {
     /* call every frame (camera = for the dots' minimum size on screen) */
     update(time, camera) {
       if (camera) lastCamera = camera;
-      const k = easeOutBack(clamp01((time - born) / 0.8));     // pop-up when it appears
-      inner.scale.setScalar(Math.max(0.001, k));
       fade = fadeFrom + (fadeTo - fadeFrom) * smooth((time - fadeStart) / fadeDur);   // fading out/in
       fac.visible = fade > 0.01;
       setOpacity(fade);
       dots.update(time, lastCamera, dotsHidden ? 0 : fade);   // SNAP: no dots in photos
     },
 
-    /* restart the pop-up animation (when the facade is (re)placed) */
-    popIn(time) { born = time; },
+    /* calm appear when the facade is (re)placed: a short plain fade-in, no bounce
+       (not while the element view has the facade faded out) */
+    popIn(time) { if (fadeTo === 1) { fadeFrom = 0; fadeTo = 1; fadeStart = time; fadeDur = 0.35; } },
 
     /* which dot did the visitor tap? (origin + direction of the tap ray) */
     pick(origin, direction) { return dots.pick(origin, direction, EXPLORE.tapSize, EXPLORE.minTapAngle); },
@@ -145,12 +142,11 @@ export async function createExploreScene(explored) {
     },
 
     /* put the facade in front of a camera, upright, facing it */
-    placeInFront(camera, time, floorY = null, point = null) {
-      zoom = 1; group.scale.setScalar(1);                     // Move / Recenter: back to the start size
+    placeInFront(camera, time) {
+      zoom = 1; group.scale.setScalar(1);                     // Recenter: back to the start size
       const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
       let target;
-      if (point) target = point.clone();
-      else {
+      {
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
         fwd.y = 0; if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize();
         // far enough that the whole facade width fits on screen (phones held upright see a narrow slice)
@@ -159,7 +155,6 @@ export async function createExploreScene(explored) {
         target = camPos.clone().addScaledVector(fwd, Math.max(EXPLORE.distance, fitDist));
       }
       target.y = camPos.y + EXPLORE.height;
-      if (floorY !== null) target.y = Math.max(target.y, floorY + H / 2 + 0.1);   // never sink into the floor
       group.position.copy(target);
       group.lookAt(camPos.x, target.y, camPos.z);
       api.popIn(time);

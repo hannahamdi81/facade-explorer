@@ -17,7 +17,7 @@ const VIEWS = ['tower', 'dome', 'pilaster', 'brick', 'arch:0', 'arch:1', 'arch:2
   await p.goto('http://localhost:8080/?debug&skip');
   await p.waitForFunction(() => window.FE && FE.world, null, { timeout: 180000 });
   const R = { views: {} };
-  const labelsOn = () => p.evaluate(() => { const s = FE.view.labelsState(); return s ? s.labels.filter((l) => l.op > 0.5).length : 0; });
+  const labelsOn = () => p.evaluate(() => { const s = FE.view.labelsInfo(); return s && s.visible ? s.labels.length : 0; });   // 3D labels (cards) shown
   for (const v of VIEWS) {
     const [id, arch] = v.split(':');
     await p.evaluate((id) => FE.openElement(ELEMENTS.find((e) => e.id === id)), id);

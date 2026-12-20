@@ -3,14 +3,14 @@
 ## Current status
 - **New plan (after lecturer feedback):** everything happens inside the AR camera view. 5 phases:
   - **A. Card intro** (20%): ✅ done
-  - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; Move fixed in Phase C, to confirm)
+  - **B. Explore the facade in the room** (25%): ✅ done (room AR works on your Oppo; now no Move: the facade floats in front at once)
   - **C. Element view + 3D infographic + gestures** (25%): ✅ done (works on your Oppo, used in the F1 test)
   - **C2. Real models, built in code** (part of C): ✅ v1 done; Pilaster now v2
   - **Feedback part 1** (UI style, labels, Pilaster): ✅ done (new style = Option A "Cream poster")
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
-  - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate + free scale, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch; Float/Floor later replaced by Placement) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Placement** done (the element model stands on the floor and moves like the facade; replaces Float / Floor), to test on your Oppo
+  - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done (no floor placement or Move, the model floats still, drag + pinch only, labels fixed onto the model, no Real size), to test on your Oppo
   - **E. Real content + exhibition ready** (10%)
 - **Overall: about 94% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
@@ -27,38 +27,45 @@
 - ✅ **Intro, step 1:** the camera opens straight away → scan the card → the card rises and floats, 12 textile motifs pop out and spin, confetti drifts → "Explore the Facade" button.
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
 - ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
-  - **Room AR (Android):** "Move your phone slowly to find the floor" → the facade appears in front of you (or after 8 s anyway) → 📍 Move, then tap the floor.
+  - **Room AR (Android):** the facade appears floating in front of you at once (no floor finding) and stays fixed in the room → Recenter brings it back in front of you.
   - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
   - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
 - ✅ **Full 3D facade** (replaces the photo): both towers + domes, the entrance bay, all arcades on both floors, pinnacle bays, real 3D verandahs (the tower doors sit at the end of each verandah), cornice, balustrade parapet, hip roof, stone base. 1.5 m wide in AR. Light version for phones: about 80,000 triangles, 39 draw calls.
 - ✅ 5 numbered pulsing dots ON the 3D elements, with big, easy tap areas; they keep a minimum size when the facade is far away.
 - ✅ **Lift-out:** tap a dot → that element lifts out of the facade and grows into the element view while the facade fades; Back = the exact reverse, then the dot turns green.
-- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model appears in the same spot with **flat labels** in a left and a right column (title + one short line, DRAFT text) and thin lines to the parts. Labels never cover each other, the title, the buttons or the model, and the lines never cross. No room (zoomed in, narrow screen) → numbered markers on the model + a numbered list. When you walk round the model, a label changes side calmly (short fade + slide, no flicker near the middle). Gestures: drag = turn, pinch = zoom, two fingers = move / twist; ↺ Reset. ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
+- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model floats in front of you, still (no bob, no drift). **3D labels:** flat cards (title + one short line, DRAFT text) left and right of the model, each with a thin line to a small dot on its part. They are part of the model, like signs stuck onto it: they turn and zoom with it and never move by themselves; the back of each card is readable too. Gestures: drag = turn, pinch = zoom (0.5 × to 3 ×). ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, and the other 2 arches, their name tags and the frame disappear → All arches brings them back.
 - ✅ **Arches v2:** the grey floor slab and grey back wall are gone; the back is open, like Pilaster and Brick.
 - ✅ **Tower v3:** openings face by face, as on the real tower. Only the 5 free faces have arches: ground tier = 5 blind pointed arches; first floor = 3 round arches at one level on the front faces (deep recesses with a small lattice window at the back) + 2 open spiral-stair openings on the outer side that step up above the sloping white band; the 2 faces joined to the building are plain; the verandah face (W) is white plaster with the ground-floor gate (star grille) and the first-floor door (4 panels, keyhole fanlight). Jali windows on all 8 faces. The stair was on the wrong (mirrored) side in v2: fixed. A `mirror` option makes the left tower.
 - ✅ (old) **Tower v2:** the spiral stair shows on the middle tier: on the left and front-left faces the openings are short and step up (with small balustrades), and a sloping white band rises between them, as in your photos. 2 new tower photos on `?models`.
-- ✅ **Numbered markers never overlap:** when they bunch up they are pushed apart, with a short line back to their point.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
 - ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
 - ✅ **A+ Sunburst graphic layer** everywhere: hard navy offset shadows on buttons and panels, striped button ends, half-suns on the title, progress chip and panels, sparkles by the title and hints, a striped teal progress bar. Element names and label titles are in the element colour with a navy print edge; description text stays dark. Dots have a hard shadow; dot names and arch name tags have a half-sun, coloured name and sparkle; the arch frame has striped top/bottom edges, half-suns and sparkles. Decorations stay inside their own boxes, so they never cover the model, labels, lines or dots.
 - ✅ **Base look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
-- ✅ **Move fix:** taps on the floor now place the facade, plus big ✓ Place here / ✕ Cancel buttons.
 - ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
 - ✅ **Solid pieces (F2):** every Animate piece is now a closed solid block: cuts are exact flat cuts, every open outline gets a flat lid (only shown while apart), the arch wedges are full-depth voussoirs.
 - ✅ **Teal pastel Animate colours (G1):** teal walls/brick, mint-white bands, sand arch rings (wedges alternate sand / mint white), soft-teal piers and columns, light-grey capitals/domes/finials, deep-teal iron work. Soft shading (faces at different angles get different tones) and a thin darker edge line on every piece, only while apart.
-- ✅ **Gamelan sound set (G1):** soft bonang note on a dot, whoosh + saron run when an element lifts out, bonang double hit on Animate, rising landing notes + low kenong on Assemble, kenong chime at Real size, wooden kentongan click for a photo, two bonang notes for video start / stop, a short flourish + gong at 5 / 5. All follow the mute button.
+- ✅ **Gamelan sound set (G1):** soft bonang note on a dot, whoosh + saron run when an element lifts out, bonang double hit on Animate, rising landing notes + low kenong on Assemble, wooden kentongan click for a photo, two bonang notes for video start / stop, a short flourish + gong at 5 / 5. All follow the mute button.
 - ✅ **Animate (Phase D1):** in the element view, Animate gives every part a flat poster colour, pops the parts apart with a bounce (tower tiers stack up, dome layers lift, arch rings burst into wedges, pilaster parts step forward, brick layers fan out) and spins slowly. Assemble puts everything back exactly, with the real colours. A mute button (remembered).
-- ✅ **Free scale (Phase D1):** pinch from very small up to **real size** (snaps to 1 : 1, short vibration on Android). The model stands on the floor and grows upwards; no spin at real size. A chip shows the scale ("1 : 20" … "Real size").
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
 - ✅ **Video fix (F1):** the video file is now made frame by frame (WebCodecs H.264 → a normal MP4 with its full length in the header), so the file is as long as the recording. Phones without it fall back to the built-in recorder automatically.
 - ✅ **Hands-free video (F1):** a video-camera button in Snap: tap the shutter = start, tap again = stop (up to 30 s). Works with the 3 s timer. Animate can be switched while recording.
-- ✅ **Placement (replaces Float / Floor):** the element model lifts out of the facade and lands **standing on the floor** in front of you. Room AR: a **Move** button under the scale chip → yellow ring → tap the floor (or Place here) → the model goes to that spot, facing you; Cancel = nothing moves (the same Move code as the facade). Gyro: **Recenter** brings it back in front of you on the virtual floor. Animate: the parts float up into the air above the spot and spin slowly; Assemble brings them back down onto the floor. Never below the floor, always upright. Back flies it into its facade slot from wherever you put it.
-- ✅ **Facade pinch (F1):** in Explore, pinch with 2 fingers to make the facade up to 4 × bigger (it grows from its base). Recenter / Move / Restart bring back the start size. Dots keep working.
+- ✅ **Calm & still (replaces Placement):** no floor anywhere. The facade floats in front at once (room AR and camera mode, Recenter in both). The element model floats still; Animate pops the parts apart in the air with the slow spin and Assemble brings them back exactly; Back flies it into its facade slot. No Move, Reset, two-finger move, twist or Real size.
+- ✅ **Facade pinch (F1):** in Explore, pinch with 2 fingers to make the facade up to 4 × bigger (it grows from its base). Recenter / Restart bring back the start size. Dots keep working.
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – Calm & still: no floor, fixed 3D labels, calm gestures
+- **Your change of mind:** simpler = fewer glitches. No floor placement at all. Your answers: keep "Switch to camera mode" (every phone captures in the app), calm appear (no bounce), keep the dot names, keep the pop squash.
+- **Facade:** room AR shows it floating in front of you at once (no "find the floor" wait, no yellow ring, no Move / Place here / Cancel); it stays fixed in the room. **Recenter** now in room AR too (same as camera mode). It fades in calmly (no bounce). No shadow under it.
+- **Element view:** the model floats still in front of you. Animate = parts pop apart in the air + slow spin; Assemble = back exactly. Gestures: drag = turn, pinch = zoom (0.5 × to 3 ×). Removed: Move / Recenter in the element view, Reset, two-finger move, twist, Real size (snap, vibration, scale chip, kenong "real" sound), the virtual floor.
+- **Labels = signs stuck onto the model:** each label is a flat 3D card (A+ look: cream, hard navy shadow, colour bar, title in the element colour) with a fixed line to a small dot on its part. Placed once, left and right, sorted by height, never overlapping each other or the model in the front view. They turn, move and zoom with the model and never re-arrange, change side, face you or fade. The back of each card shows the same text, readable. Hidden during the lift, in the 3-arch frame, while apart (Animate) and in Snap. `?models` uses the same labels. To keep the text readable I made the cards as big as fit beside the model (about 30 % of the screen width each) and removed the old "short screen" shrink.
+- **Small extra:** the focused arch now sits at the same place and size as the other elements (so its cards fit the screen). With Reset gone, the 3 arch buttons fit in one row on the iPhone SE (old known issue fixed).
+- **Files:** new `js/labels3d.js`; changed `js/world-room.js`, `js/world-gyro.js`, `js/explore-scene.js`, `js/element-view.js`, `js/gestures.js`, `js/main.js`, `js/model-preview.js`, `js/config.js`, `index.html`, `css/style.css`, `tools/make-sounds.py`, `tools/test-labels.js` (rewritten), `tools/test-element.js`, `tools/test-animate.js`, `tools/test-explore.js` (new "room" variant), `tools/test-f1.js`, `tools/test-snap.js`, `tools/test-sounds.js`, `README.md`; removed `js/labels2d.js`, `assets/sounds/real.mp3`, `tools/test-place.js`, `tools/test-scale.js`.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** facade shows at once in pretend room AR (Pixel 7 + SE) and camera mode, Recenter works; element still over 5 s (0 mm change); drag turns, pinch zooms (stops at 0.5 × and 3 ×), twist and two-finger move change nothing; labels 14 / 14 on all 3 phones (5 elements + 3 arches + `?models`): same place relative to the model after a full 360° turn + zoom (exactly), no card overlaps, all cards on screen, back face readable, hidden while apart / back on Assemble, hidden in Snap; Back ends in the slot (0.06 mm). All other tests pass: element, animate, explore (all variants), intro, Snap (photo + video, Animate while recording, Switch to camera mode), F1, sounds, facade, models, solid. No errors.
+- **Not testable here:** real room AR on your Oppo (walking round the model with the cards, Recenter), how readable the cards are on your real screen outdoors.
+
 ### 2026-12-20 – Clean-up + Placement (replaces Float / Floor)
 - **Your Oppo test:** G1 confirmed (Teal pastel + all gamelan sounds OK, no changes).
 - **PROGRESS.md clean-up:** removed known issues, next steps and questions that your F1 / F2 / G1 tests had already settled (room-AR video, 3D facade on a real phone, the old check-lists, Float height, hands-free limit, sounds, A+ readability). Kept "labels in real room AR untested" (your change). Next steps now: placement → E1 + card → G2.
@@ -277,18 +284,14 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- The Move button in room AR (facade, and soon the element view) is untested on a real phone. **Explore + Element view.** Fix: you test on your Oppo (checklist in chat); if Move still fails, open the link with `?debug` and send a screenshot of the green log.
-- Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: 🔄 Recenter (by design).
+- Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: Recenter (by design).
+- The label cards have a fixed size, so on small phones the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
 - Pilaster and Brick share the same orange (your palette has 4 accent colours for 5 elements). **Explore.** Fix: tell me if you want a different pairing.
-- Labels in real room AR (walking round) are untested. **Element view.** Fix: you test on your Oppo.
+- Labels in real room AR (walking round the model with the new 3D cards) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR places it in front of you again (floor found again). **Snap.** Fix: by design.
+- After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR puts it back in front of you. **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
-- At real size the model stays at its spot (about 2–3 m away), so a tall model (tower 17 m, dome 12.5 m) is much bigger than the screen: walk back, or use them outdoors. **Element view.** Fix: by design (tell me if you want it to move further away).
-- iPhone (gyro) uses a "virtual floor" 1.5 m below the phone, so the model may look a little above or below the real floor. **Element view.** Fix: by design (gyro mode can't see the floor).
-- On the small iPhone SE the 4 element buttons wrap onto 2 rows when an arch is chosen, and the camera button touches "All arches". **Element view.** Fix: OK for now (tell me if you want it fixed).
-- A model standing on the floor sits low on the screen when you hold the phone straight up (on the iPhone SE emulator it starts partly behind the buttons). **Element view.** Fix: by design, tilt the phone down a little; tell me if it should start further away.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
 - Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
@@ -304,7 +307,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Placement fix** ✅ built (element model stands on the floor, Move like the facade; replaces Float / Floor). Now your Oppo test: open an element → Move → tap the floor → Animate → Assemble → pinch to real size → Back.
+1. **Calm & still** ✅ built (no floor, model floats still, drag + pinch only, fixed 3D labels). Now your Oppo test: start → facade floats in front → walk round it → Recenter → open each element → turn it all the way round → zoom → Animate → Back.
 2. **E1 + card:** real content, exhibition readiness, printable QR, and your card artwork (send a draft early for a scan check).
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
@@ -314,12 +317,11 @@
 
 ## Questions for me
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
-- Placement: does the model land where you tap? Is the start spot OK, or should it start further away so it fits on the screen?
-- Real size: does the arch or brick stand properly on your floor in room AR?
+- Are the 3D label cards easy to read on your Oppo? Should they be bigger?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
 - Tower v3: do the stair openings, band and the 2 doors match the real tower?
-- In room AR, do the labels stay calm when you walk round the model?
+- Does the facade start at a good distance and height in room AR?
 - Pilaster v2: is anything missing on the entrance bay?
-- Do the gestures feel natural (turn, zoom, move, twist)?
+- Do the gestures feel natural (turn, zoom)?
 - Is the plinth about 0.40 m (street → ground floor level)? That makes your heights add up to 29.43 m.
 - Do the models look like the real building? What should change first?

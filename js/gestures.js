@@ -2,8 +2,7 @@
    GESTURES on a full-screen transparent layer (element view only):
    - 1 finger drag  → onRotate(dx, dy)          (pixels)
    - pinch          → onPinch(ratio)            (>1 = bigger)
-   - 2 finger drag  → onPan(dx, dy)             (pixels)
-   - 2 finger twist → onTwist(radians)
+   (two-finger move and twist were removed: calm gestures only)
    - short tap      → onTap(x, y)               (screen pixels)
    ========================================================= */
 export function attachGestures(layer, cb) {
@@ -12,7 +11,7 @@ export function attachGestures(layer, cb) {
 
   const two = () => {
     const [a, b] = [...pts.values()];
-    return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, dist: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x) };
+    return { dist: Math.hypot(b.x - a.x, b.y - a.y) };
   };
 
   const down = (e) => {
@@ -35,10 +34,6 @@ export function attachGestures(layer, cb) {
       const now = two();
       if (prev2) {
         if (prev2.dist > 10) cb.onPinch && cb.onPinch(now.dist / prev2.dist);
-        cb.onPan && cb.onPan(now.cx - prev2.cx, now.cy - prev2.cy);
-        let da = now.ang - prev2.ang;
-        if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
-        cb.onTwist && cb.onTwist(da);
       }
       prev2 = now;
     }

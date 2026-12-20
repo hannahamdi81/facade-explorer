@@ -26,10 +26,8 @@
 
   <!-- Everything below floats ON TOP of the camera -->
   <div id="ui">
-    <!-- Element view: catches drag / pinch / twist on the 3D model (sits under the buttons) -->
+    <!-- Element view: catches drag (turn) / pinch (zoom) on the 3D model (sits under the buttons) -->
     <div id="gesture-layer" class="gesture-layer" hidden></div>
-    <!-- Element view: the flat labels with leader lines (js/labels2d.js) -->
-    <div id="labels-layer" class="labels-layer"></div>
 
     <div class="chip chip-title">Facade Explorer <span>Muzium Tekstil Negara</span></div>
 
@@ -64,8 +62,7 @@
         <div class="progress-bar"><div id="progress-fill"></div></div>
       </div>
       <div id="explore-bar" class="bottom-bar">
-        <button id="btn-move" class="ar-btn ar-btn-small" hidden>Move</button>
-        <button id="btn-recenter" class="ar-btn ar-btn-small" hidden>Recenter</button>
+        <button id="btn-recenter" class="ar-btn ar-btn-small">Recenter</button>
         <button id="btn-restart" class="ar-btn ar-btn-small">Restart</button>
       </div>
     </div>
@@ -79,29 +76,14 @@
       </svg>
     </button>
 
-    <div id="floor-hint" class="center-msg" hidden>
-      <div class="phone-sweep"></div>
-      <p class="pill">Move your phone slowly to find the floor</p>
-    </div>
-    <p id="move-hint" class="pill pill-top" hidden>Tap the floor where you want the facade, or tap Place here</p>
-    <div id="move-bar" class="bottom-bar" hidden>
-      <button id="btn-place" class="ar-btn ar-btn-primary-flat">Place here</button>
-      <button id="btn-move-cancel" class="ar-btn ar-btn-small">Cancel</button>
-    </div>
-
     <!-- ===== C. ELEMENT VIEW ===== -->
     <div id="element-ui" hidden>
       <p id="element-title" class="pill pill-top element-title"></p>
       <p id="element-hint" class="pill element-hint" hidden></p>
-      <p id="scale-chip" class="pill scale-chip" hidden>1 : 20</p>
-      <!-- Move (room AR) / Recenter (gyro): put the model somewhere else, like the facade's Move -->
-      <button id="btn-el-move" class="ar-btn ar-btn-small el-place" hidden>Move</button>
-      <button id="btn-el-recenter" class="ar-btn ar-btn-small el-place" hidden>Recenter</button>
       <div class="bottom-bar">
         <button id="btn-back" class="ar-btn ar-btn-small">Back</button>
         <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate">Animate</button>
         <button id="btn-all-arches" class="ar-btn ar-btn-small" hidden>All arches</button>
-        <button id="btn-reset-view" class="ar-btn ar-btn-small">Reset</button>
       </div>
     </div>
 

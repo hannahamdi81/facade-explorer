@@ -1,6 +1,8 @@
 /* =========================================================
    ROOM AR (Android Chrome, WebXR "immersive-ar").
-   The facade stays fixed in the real room; the visitor can walk around.
+   The facade appears floating in front of the visitor as soon as AR starts
+   (no floor finding) and stays fixed in the real room; the visitor can walk
+   around it. Recenter puts it back in front.
    Buttons float on top using WebXR "DOM overlay".
    ========================================================= */
 import * as THREE from "three";
@@ -15,15 +17,15 @@ export function startRoom(opts) {
   const sessionPromise = navigator.xr.requestSession("immersive-ar", {
     requiredFeatures: [],
     // camera-access (Chrome Android): lets SNAP photos/videos include the camera picture. Optional: AR starts without it too.
-    optionalFeatures: ["hit-test", "dom-overlay", "local-floor", "camera-access"],
+    optionalFeatures: ["dom-overlay", "camera-access"],
     domOverlay: { root: overlayRoot },
   });
   return setup(sessionPromise, opts);
 }
 
 /* place(camera, time) = optional: put the facade (and element view) back where it was relative to the phone
-   (returning from camera mode after a photo) instead of waiting for the floor; t0 = carry the clock on */
-async function setup(sessionPromise, { container, overlayRoot, scenePromise, onFloorFound, onMoveDone, onMoveFail, onTap, onEnded, onFrame, onAfterFrame, log = () => {}, place = null, t0 = 0 }) {
+   (returning from camera mode after a photo); t0 = carry the clock on */
+async function setup(sessionPromise, { container, overlayRoot, scenePromise, onShown, onTap, onEnded, onFrame, onAfterFrame, log = () => {}, place = null, t0 = 0 }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
   const scene3d = await scenePromise;        // the 3D facade, building in the meantime
 
@@ -41,47 +43,14 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 50);
   scene.add(camera);
 
-  // floor finder ring
-  const reticle = new THREE.Mesh(
-    new THREE.RingGeometry(0.12, 0.16, 40).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.95 }));
-  reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
-
-  // soft shadow on the floor under the facade
-  const shadowTex = (() => {
-    const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
-    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    r.addColorStop(0, "rgba(0,0,0,0.45)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(scene3d.width * 1.1, Math.max(0.4, scene3d.depth * 1.5)).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-  shadow.visible = false; scene.add(shadow);
-
   scene3d.group.visible = false;
   scene.add(scene3d.group);
-
-  // floor detection (hit-test)
-  let hitSource = null;
-  if (session.requestHitTestSource) {
-    try {
-      const viewer = await session.requestReferenceSpace("viewer");
-      hitSource = await session.requestHitTestSource({ space: viewer });
-    } catch (e) { hitSource = null; }
-  }
-  // floor under the FINGER when the visitor taps (more precise than the ring)
-  let fingerSource = null;
-  if (session.requestHitTestSourceForTransientInput) {
-    try { fingerSource = await session.requestHitTestSourceForTransientInput({ profile: "generic-touchscreen" }); }
-    catch (e) { fingerSource = null; }
-  }
-  log(`floor finder: ${hitSource ? "yes" : "NO"} · finger finder: ${fingerSource ? "yes" : "no"}`);
 
   // taps on buttons must not also count as taps "into the room"
   const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel, .gesture-layer")) e.preventDefault(); };
   overlayRoot.addEventListener("beforexrselect", blockSelect);
 
-  let estFloor = null, frames = 0;
+  let frames = 0;
   // ----- SNAP: the camera picture (WebXR raw camera access) -----
   let camAccess = null, glBinding = null, curFrame = null, inFrame = false;          // camAccess: null = not known yet
   const gl = renderer.getContext();
@@ -90,36 +59,11 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
   const offscreen = createOffscreen(renderer);
   const capCam = new THREE.PerspectiveCamera();
   capCam.matrixAutoUpdate = false; capCam.matrixWorldAutoUpdate = false;
-  let floorY = null, placed = false, moveMode = false, elementMode = false, startTime = null;
-  let onPlace = null;                 // Move in the element view: the tapped floor point goes to the element, not the facade
+  let placed = false, elementMode = false;
   const clock = new THREE.Clock();
-  // MOVE FIX: remember where the floor was last seen (under the ring, and under the finger),
-  // so a tap still works if the ring "blinks" for a split-second during the tap.
-  const lastRing = { p: new THREE.Vector3(), t: -99 };
-  const lastFinger = { p: new THREE.Vector3(), t: -99 };
 
-  function placeAt(p, why) {
-    const handler = onPlace;
-    moveMode = false; onPlace = null;
-    if (handler) handler(p, camera);                              // element view: the model goes to this floor spot
-    else scene3d.placeInFront(camera, clock.getElapsedTime(), floorY, p);
-    log(`placed (${why}${handler ? ", element" : ""})`); onMoveDone && onMoveDone(!!handler);
-  }
-  function placeAtRing() {
-    const t = clock.getElapsedTime();
-    if (t - lastRing.t < 1.5) { placeAt(lastRing.p.clone(), "ring"); return true; }
-    return false;
-  }
-
-  // MOVE FIX: listen to taps on the AR session itself (not just three.js "controller 0")
+  // taps "into the room" come from the AR session itself (not just three.js "controller 0")
   session.addEventListener("select", (e) => {
-    const t = clock.getElapsedTime();
-    log(`tap received · move=${moveMode} · ring ${(t - lastRing.t).toFixed(1)}s ago`);
-    if (moveMode) {                                        // Move (facade OR element view): tap the floor
-      if (t - lastFinger.t < 0.6) placeAt(lastFinger.p.clone(), "finger");
-      else if (!placeAtRing()) { log("no floor yet"); onMoveFail && onMoveFail(); }
-      return;
-    }
     if (elementMode) return;                               // element view: taps are handled by gestures
     const pose = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
     if (!pose) { log("tap: no pose"); return; }
@@ -133,53 +77,17 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
 
   renderer.setAnimationLoop((t, frame) => {
     const time = clock.getElapsedTime() + t0;
-    if (startTime === null) startTime = time;
     curFrame = frame; frames++;
     if (camAccess === null && frame) {                     // is the camera picture available? (first frame with a pose)
       const pose = frame.getViewerPose(renderer.xr.getReferenceSpace());
       if (pose && pose.views.length) { camAccess = !!pose.views[0].camera && typeof XRWebGLBinding !== "undefined"; log(`camera-access: ${camAccess ? "yes" : "no"}`); }
     }
-
-    // look for the floor
-    let hit = null;
-    if (frame && hitSource) {
-      const results = frame.getHitTestResults(hitSource);
-      if (results.length) hit = results[0].getPose(renderer.xr.getReferenceSpace());
-    }
-    if (frame && fingerSource) {
-      for (const r of frame.getHitTestResultsForTransientInput(fingerSource)) {
-        if (!r.results.length) continue;
-        const fp = r.results[0].getPose(renderer.xr.getReferenceSpace());
-        if (fp) { const q = fp.transform.position; lastFinger.p.set(q.x, q.y, q.z); lastFinger.t = time; }
-      }
-    }
-    if (hit) {
-      reticle.matrix.fromArray(hit.transform.matrix);
-      lastRing.p.set(hit.transform.position.x, hit.transform.position.y, hit.transform.position.z); lastRing.t = time;
-      const y = hit.transform.position.y;
-      if (floorY === null) { floorY = y; onFloorFound && onFloorFound(); }
-      else floorY = Math.min(floorY, y);                 // the floor is the lowest flat surface seen
-    }
-    reticle.visible = !!hit && (moveMode || !placed);
-
-    // back from camera mode: put everything where it was relative to the phone (no need to wait for the floor)
-    if (!placed && place && frames > 2) {
-      estFloor = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld).y - 1.4;
-      place(camera, time); scene3d.group.visible = true; placed = true;
-      onFloorFound && onFloorFound();
-    }
-    // first placement: when the floor is found, or after a few seconds anyway
-    if (!placed && !place && (floorY !== null || time - startTime > EXPLORE.floorTimeout)) {
-      if (floorY === null) onFloorFound && onFloorFound();
-      estFloor = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld).y - 1.4;   // until the real floor is found
-      scene3d.placeInFront(camera, time, floorY);
+    // show the facade at once (after 2 frames, so the camera has a real pose): in front of the phone,
+    // or back where it was relative to the phone (returning from camera mode)
+    if (!placed && frames > 2) {
+      if (place) place(camera, time); else scene3d.placeInFront(camera, time);
       scene3d.group.visible = true; placed = true;
-    }
-    if (placed && floorY !== null) {
-      shadow.visible = true;
-      shadow.position.set(scene3d.group.position.x, floorY + 0.005, scene3d.group.position.z);
-      shadow.rotation.y = scene3d.group.rotation.y;
-      shadow.scale.setScalar(scene3d.zoom || 1);              // pinch zoom: the shadow grows with the facade
+      onShown && onShown();
     }
 
     scene3d.update(time, camera);
@@ -195,14 +103,9 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
     camera,
     scene,
     scene3d,
-    placeAtRing,
-    setElementMode(on) { elementMode = on; moveMode = false; onPlace = null; },
-    floorFound: () => floorY !== null,
-    /* the floor height (world metres): the real floor, or an estimate 1.4 m below the phone */
-    floorY: () => (floorY !== null ? floorY : estFloor),
-    /* Move: on = show the ring and wait for a floor tap. handler(point, camera) = where the point goes
-       (element view); without it the facade moves. */
-    setMoveMode(on, handler = null) { moveMode = on; onPlace = on ? handler : null; },
+    setElementMode(on) { elementMode = on; },
+    /* Recenter: the facade back in front of the phone */
+    recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, clock.getElapsedTime() + t0); },
     time: () => clock.getElapsedTime() + t0,
     /* SNAP: true / false once known (null = not yet) */
     cameraAccess: () => camAccess,
@@ -223,7 +126,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onF
       renderer.properties.get(camTex).__webglTexture = glTex;
       capCam.projectionMatrix.fromArray(view.projectionMatrix); capCam.projectionMatrixInverse.copy(capCam.projectionMatrix).invert();
       capCam.matrixWorld.fromArray(view.transform.matrix); capCam.matrixWorldInverse.copy(capCam.matrixWorld).invert();
-      offscreen.capture(g, W, H, { scene, camera: capCam, bgTexture: camTex, flipBg: FLIP, hide: [reticle] });
+      offscreen.capture(g, W, H, { scene, camera: capCam, bgTexture: camTex, flipBg: FLIP, hide: [] });
       return true;
     },
     stop() {

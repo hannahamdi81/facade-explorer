@@ -1,6 +1,6 @@
 // Feedback round 3, part F1. Serve the site on :8080 first. Uses the fake camera (card.y4m).
 // A. facade pinch zoom (×1 → ×4, grows from its base, dots stay on, no dot opens right after a pinch, Recenter resets)
-// B. element view: no tilt (vertical drag, tilted phone), standing on the floor (placement: see tools/test-place.js)
+// B. element view: no tilt (vertical drag, tilted phone), the model stays upright and floats (no floor)
 // C. video file length = recording time (WebCodecs, hold 5 s; MediaRecorder fallback ?rec=mr; pretend room AR ?fakeroom=cam)
 // D. hands-free: tap start / tap stop, Animate switched while recording, auto-stop at 30 s
 // Usage: S=<folder with card.y4m> node tools/test-f1.js "Pixel 7" pixel [quick]   (quick = no 30 s hands-free run)
@@ -85,7 +85,7 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     const Bv = {};
     await p.evaluate(() => FE.openElement(ELEMENTS.find((e) => e.id === 'tower')));
     await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 90000 }); await p.waitForTimeout(2500);
-    const st = () => p.evaluate(() => ({ bottom: +FE.view.modelBottomWorld().toFixed(3), height: +FE.view.modelHeightWorld().toFixed(3), tilt: +FE.view.modelTilt().toFixed(4), floor: FE.world.floorY(), mode: FE.view.mode, info: FE.view.scaleInfo() }));
+    const st = () => p.evaluate(() => ({ bottom: +FE.view.modelBottomWorld().toFixed(3), height: +FE.view.modelHeightWorld().toFixed(3), tilt: +FE.view.modelTilt().toFixed(4) }));
     Bv.start = await st();
     // vertical drag (was: tilt) + a tilted phone
     await touch('touchStart', [[cx, cy]]); for (let i = 1; i <= 6; i++) await touch('touchMove', [[cx + 10 * i, cy + 40 * i]]); await touch('touchEnd', []);
@@ -96,7 +96,7 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     await p.waitForTimeout(800);
     Bv.after = await st();
     await p.screenshot({ path: `${pre}-f1-upright.png` });
-    Bv.ok = Bv.start.tilt < 1e-3 && near(Bv.start.bottom, Bv.start.floor, 0.01) && Bv.after.tilt < 1e-3 && near(Bv.after.bottom, Bv.after.floor, 0.01);
+    Bv.ok = Bv.start.tilt < 1e-3 && Bv.after.tilt < 1e-3;
     R.upright = Bv;
 
     step('// C + D. video');

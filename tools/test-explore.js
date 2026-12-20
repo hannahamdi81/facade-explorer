@@ -1,5 +1,6 @@
 // Tests Phase B (explore) with a fake camera + fake phone motion. Serve the site on :8080 first.
-// Usage: S=<folder with card.y4m> node tools/test-explore.js "Pixel 7" pixel [fallback|ios]
+// Usage: S=<folder with card.y4m> node tools/test-explore.js "Pixel 7" pixel [fallback|ios|edit|room]
+// room = pretend room AR (?skip&fakeroom): the facade appears floating in front at once, Recenter works (no Move, no floor).
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp', variant = process.argv[4] || '';
 (async () => {
@@ -23,12 +24,20 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   const dots = () => p.evaluate(([w, h]) => FE.world.scene3d.screenPositions(FE.world.camera, w, h), [vp.width, vp.height]);
   const result = {};
 
+  if (variant === 'room') {
+    await p.goto('http://localhost:8080/?debug&skip&fakeroom');
+    await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 });
+    // the facade must show at once (no "find the floor" wait): visible within 1.5 s of the explore UI
+    result.facadeShownAtOnce = await p.waitForFunction(() => FE.world && FE.world.scene3d.group.visible, null, { timeout: 1500 }).then(() => true, () => false);
+    await p.waitForTimeout(500);
+  } else {
   await p.goto('http://localhost:8080/?debug' + (variant === 'edit' ? '&edit' : ''));
   await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 240000 });
   await p.click('#btn-explore');
   await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 }); await p.waitForTimeout(500);
+  }
   result.mode = await p.evaluate(() => FE.world.mode);
-  result.moveBtn = await p.isVisible('#btn-move'); result.recenterBtn = await p.isVisible('#btn-recenter');
+  result.noMoveBtn = !(await p.$('#btn-move')) && !(await p.$('#floor-hint')); result.recenterBtn = await p.isVisible('#btn-recenter');
   result.arcoreCard = await p.isVisible('#arcore-card');
   result.askedMotion = await p.evaluate(() => !!window.__askedMotion);
   // phone held upright, facing forward
@@ -61,6 +70,9 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   result.restartShowsIntro = await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);
   result.exploreHiddenAfterRestart = await p.evaluate(() => document.getElementById('explore-ui').hidden);
   result.errors = errs.filter(e => !/fonts\.g/.test(e));
+  result.recenterCentres = Math.abs(result.afterRecenterDot1X - result.screenCentreX) < Math.abs(result.turnShiftPx) / 2 + 40;
+  result.ok = result.noMoveBtn && result.recenterBtn && result.restartShowsIntro && !result.errors.length &&
+    (variant === 'room' ? result.mode === 'room' && result.facadeShownAtOnce : true) && (variant === 'edit' || result.dotOpensElementView);
   console.log(JSON.stringify(result, null, 1));
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

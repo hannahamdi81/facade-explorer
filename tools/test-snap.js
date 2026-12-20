@@ -129,7 +129,7 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     await p.evaluate(() => FE.openElement(ELEMENTS.find((e) => e.id === 'brick')));
     await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 90000 }); await p.waitForTimeout(1500);
     await tap(p, '#btn-snap'); await p.waitForFunction(() => FE.snap.isOpen, null, { timeout: 10000 }); await p.waitForTimeout(600);
-    r.el = { animateBtn: await visible(p, '#btn-snap-animate'), labelsHidden: !(await visible(p, '#labels-layer')), elementUIHidden: !(await visible(p, '#element-ui')) };
+    r.el = { animateBtn: await visible(p, '#btn-snap-animate'), labelsHidden: await p.evaluate(() => { const s = FE.view.labelsInfo(); return !!s && !s.visible; }), elementUIHidden: !(await visible(p, '#element-ui')) };
     await p.click('#btn-snap-animate');
     await p.waitForFunction(() => FE.view.animState === 'exploded', null, { timeout: 30000 });
     r.el.animActive = await p.evaluate(() => document.getElementById('btn-snap-animate').classList.contains('active'));
@@ -186,12 +186,12 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     await p.click('#btn-snap-switch'); await p.waitForFunction(() => FE.world && FE.world.mode === 'gyro', null, { timeout: 60000 }); await p.waitForTimeout(800);
     await p.click('#btn-snap-close');
     await p.waitForFunction(() => FE.world && FE.world.mode === 'room', null, { timeout: 60000 }); await p.waitForTimeout(800);
-    r.closeReturnsToRoom = true; r.exploreUI = await visible(p, '#explore-ui'); r.moveBtn = await visible(p, '#btn-move');
+    r.closeReturnsToRoom = true; r.exploreUI = await visible(p, '#explore-ui'); r.recenterBtn = await visible(p, '#btn-recenter');
     // outside Snap a session end still restarts the intro (unchanged behaviour)
     await p.evaluate(() => FE.world.simulateEnd()); await p.waitForTimeout(1500);
     r.introWhenNotSnapping = await p.evaluate(() => !FE.world && !document.body.classList.contains('exploring'));
     r.ok = r.mode === 'room' && r.fallbackPanel && r.shutterHidden && r.switched && r.samePlace && r.backBtn && r.shutterNow && r.photoCream && r.photoMid > 40 &&
-      r.panelAgain && !r.afterEnd.world && !r.afterEnd.introLoading && !r.afterEnd.scanHint && r.afterEnd.backBtn && r.exploreUI && r.moveBtn && r.introWhenNotSnapping;
+      r.panelAgain && !r.afterEnd.world && !r.afterEnd.introLoading && !r.afterEnd.scanHint && r.afterEnd.backBtn && r.exploreUI && r.recenterBtn && r.introWhenNotSnapping;
     R.fakeroom = r;
     await p.close();
   }

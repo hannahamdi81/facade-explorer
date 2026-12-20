@@ -3,8 +3,8 @@
    View each 3D model alone, turn it, and compare it with the
    reference photos side by side. No camera, no card.
    - Tabs: one per model (with its version number)
-   - Drag = turn · pinch / wheel = zoom · two fingers = move
-   - Labels: the same flat labels as in AR, from js/elements.js
+   - Drag = turn · pinch / wheel = zoom
+   - Labels: the same 3D labels (cards stuck onto the model) as in AR, from js/elements.js
    - Parts: list of the named parts; tap one to highlight it
    - Person: a 1.7 m figure for scale
    - Full facade: the 5 dots on their 3D anchor points (Dots button)
@@ -12,7 +12,7 @@
    ========================================================= */
 import * as THREE from "three";
 import { MODELS, buildModel, modelVersion } from "./models/index.js";
-import { createLabels2D } from "./labels2d.js";
+import { createLabels3D, loadLabelFonts } from "./labels3d.js";
 import { attachGestures } from "./gestures.js";
 import { stats } from "./models/common.js";
 import { createFacadeDots } from "./facade-dots.js";
@@ -80,7 +80,7 @@ export async function startPreview() {
 
   const orbit = { yaw: 0.45, pitch: 0.12, dist: 10, target: new THREE.Vector3(), pan: new THREE.Vector3() };
   let home = { dist: 10, target: new THREE.Vector3() };
-  let current = null, currentId = null, labels2d = null, labelsOn = params.has("labels"), refIndex = 0;
+  let current = null, currentId = null, labels3d = null, labelsOn = params.has("labels"), refIndex = 0;
   let dots = null, dotsOn = true;                                  // Full facade only
   const partMeshes = new Map();   // part path → meshes
 
@@ -101,17 +101,17 @@ export async function startPreview() {
     orbit.dist = home.dist; orbit.target.copy(c); orbit.pan.set(0, 0, 0);
   }
 
-  // labels: the same flat 2D labels as in the AR element view, so the model is framed with room at the sides
+  // labels: the same 3D labels as in the AR element view (children of the model); framing includes them
   function setLabels(on) {
     labelsOn = on; bLabels.classList.toggle("on", on); info.hidden = on;
     if (on) { partsBox.hidden = true; bParts.classList.remove("on"); }
-    if (labels2d) { labels2d.destroy(); labels2d = null; }
+    if (labels3d) { labels3d.group.removeFromParent(); labels3d = null; }
     if (on && current) {
       const { labels, color } = labelsFor(currentId);
-      labels2d = createLabels2D({ layer: view, labels, color });
-      labels2d.setModel(current);
+      labels3d = createLabels3D({ model: current, labels, color });
+      current.add(labels3d.group);
     }
-    if (current) { frame(current); if (on) { orbit.dist *= 2.1; home.dist = orbit.dist; } }
+    if (current) frame(current);
   }
 
   function highlight(path) {
@@ -128,7 +128,7 @@ export async function startPreview() {
     tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
     info.textContent = "Building…";
     if (current) { scene.remove(current); current = null; }
-    if (labels2d) { labels2d.destroy(); labels2d = null; }
+    labels3d = null;
     dots = null; bDots.hidden = id !== "facade";
     const proto = await buildModel(id);
     if (currentId !== id) return;
@@ -198,17 +198,11 @@ export async function startPreview() {
   attachGestures(renderer.domElement, {
     onRotate: (dx, dy) => { orbit.yaw -= dx * 0.008; orbit.pitch = THREE.MathUtils.clamp(orbit.pitch + dy * 0.006, -0.2, 1.4); },
     onPinch: (r) => { orbit.dist = THREE.MathUtils.clamp(orbit.dist / r, home.dist * 0.15, home.dist * 3); },
-    onPan: (dx, dy) => {
-      const k = orbit.dist / renderer.domElement.clientHeight * 0.9;
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-      orbit.pan.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
-    },
   });
   renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); orbit.dist = THREE.MathUtils.clamp(orbit.dist * Math.exp(e.deltaY * 0.001), home.dist * 0.15, home.dist * 3); }, { passive: false });
 
-  window.PV = { select, setLabels, highlight, get labels() { return labels2d; }, get camera() { return camera; }, get dots() { return dots; }, get model() { return current; }, orbit, stats: null, ready: false };
+  window.PV = { select, setLabels, highlight, get labels() { return labels3d; }, get camera() { return camera; }, get dots() { return dots; }, get model() { return current; }, orbit, stats: null, ready: false };
   resize();
-  let lastT = 0;
   renderer.setAnimationLoop(() => {
     const t = orbit.target.clone().add(orbit.pan);
     camera.position.set(
@@ -218,9 +212,8 @@ export async function startPreview() {
     camera.lookAt(t);
     if (dots) { if (dotsOn) dots.update(performance.now() / 1000, camera, 1); else dots.setVisible(false); }
     renderer.render(scene, camera);
-    const now = performance.now() / 1000, dt = Math.min(0.1, now - (lastT || now)); lastT = now;
-    if (labels2d) labels2d.update(camera, dt, [tools]);
   });
+  await loadLabelFonts();
   const first = MODELS[params.get("models")] ? params.get("models") : "horseshoe";
   await select(first);
   window.PV.ready = true;

@@ -15,16 +15,16 @@ facade-explorer/
 ├── js/intro.js         ← A: card scanning + "comes alive" animation
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
 ├── js/facade-dots.js   ← B: the 5 numbered dots on the 3D facade (also used by ?models)
-├── js/world-room.js    ← B: room AR on Android (floor, 📍 Move)
+├── js/world-room.js    ← B: room AR on Android (facade floats in front, Recenter)
 ├── js/world-gyro.js    ← B: gyro AR on iPhone / fallback (🔄 Recenter)
 ├── js/device.js        ← picks room AR or gyro automatically
 ├── js/element-view.js  ← C: 3D model view, lift-out / put-back, 3-arch frame
 ├── js/models/          ← ✏️ the 3D models, BUILT IN CODE (one file per model + the full facade, see below)
 ├── js/model-preview.js ← the ?models page: view each model next to its reference photos
-├── js/labels2d.js     ← C: flat labels + leader lines (never overlapping)
+├── js/labels3d.js     ← C: 3D label cards + lines + dots, fixed onto the model
 ├── js/ui-paint.js     ← A+ Sunburst decorations for canvas-drawn dots, tags, frame
 ├── js/style-preview.js ← ?style page: style variants A+ / A++ / A
-├── js/gestures.js      ← C: drag / pinch / two-finger move / twist
+├── js/gestures.js      ← C: drag (turn) / pinch (zoom)
 ├── js/animate.js       ← D: Animate (poster colours, parts pop apart, spin) + Assemble
 ├── js/sound.js         ← sound effects (Web Audio, no overlaps, throttled landing notes) + the mute button (remembered)
 ├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
@@ -55,7 +55,7 @@ facade-explorer/
 | **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
 | **Float / Floor** | `FLOAT_LIFT` (0.4 m), `FLOAT_BOB`, `FLOOR_HEIGHT` (2.5 m), `FLOOR_PUSH` (0.9 m) at the top of `js/element-view.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
-| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically so labels never overlap; with no room they become numbered markers + a list |
+| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically (placed once, cards never overlap in the front view) |
 | **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
 
 ## Testing links
@@ -63,7 +63,7 @@ facade-explorer/
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
 - `?style`: style preview page (A+, A++, A and **Teal pastel**)
-- `?debug`: small on-screen log (taps, floor, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
+- `?debug`: small on-screen log (taps, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
 - `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
@@ -77,7 +77,7 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - Every model is split into **named parts** (e.g. `drum`, `onionDome`, `pierLeft/chhatri/roof`). Open `?models` → **Parts** to see them.
 - Sizes come from the measured drawing: `reference/measurements.txt` (numbers only; the drawing itself is not in this project).
 - The tower (`tower.js`, v3) uses face names N, NW, NE, E, SE, S, SW, W (N = street, E = outer side, W = front wing / verandah). `build(PARAMS, { mirror: true })` gives the left tower (or `buildModel("tower", { mirror: true })`).
-- Real size in metres, so human scale in Phase D is correct. Each model stays well under 2 MB (they are a few KB of code) and under 30,000 triangles.
+- Real size in metres (the AR views shrink them to fit the screen). Each model stays well under 2 MB (they are a few KB of code) and under 30,000 triangles.
 
 ## The full 3D facade (Explore)
 - `js/models/facade.js` (Facade v1) builds the whole front, tower to tower (about 77.7 m wide, 29.4 m tall at the spires), from the element models plus simple parts made only here (pinnacle bays, walls, verandah corridors, cornice, balustrade parapet, hip roof, plain sides/back, stone base board).
@@ -86,9 +86,9 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - The facade is built in small steps in the background after the card animation, so the intro never stutters.
 - Shown 1.5 m wide in AR (`EXPLORE.facadeWidth` in `js/config.js`).
 
-## Animate + free scale (element view, Phase D1)
+## Animate (element view, Phase D1)
 - **Animate:** every part gets a flat poster colour (palette), the parts pop apart with a bounce and the model spins slowly. **Assemble** puts them back exactly with the real colours. Labels hide while animated. Sounds: a gamelan / bonang set (dot, lift, pop, landing notes, kenong, gong, kentongan shutter, record start/stop, 5 / 5 flourish); the speaker button mutes all sounds (remembered on the phone).
-- **Free scale:** pinch from very small up to **real size** (1 : 1, it snaps there and vibrates on Android). A big model stands on the floor and grows upwards (no spin while standing). The chip under the title shows the scale. Reset = start size.
+- **Calm gestures:** drag = turn, pinch = zoom (0.5 × to 3 ×). The model floats still in front of you (no floor, no Move, no real size).
 
 ## Snap: photo + video (Phase D2)
 - The camera button (bottom right) opens **Snap mode**: the A+ frame shows, everything else hides. **Tap** the shutter = photo, **hold** = video (max 15 s, silent, MP4 or WebM), **3s** = timer, the sparkle button = Animate / Assemble. Preview: Save · Share · Retake.

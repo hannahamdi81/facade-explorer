@@ -39,7 +39,6 @@ const EXPLORE = {
   facadeWidth: 1.5,     // how wide the facade looks in the room (tower to tower), table-top size
   distance: 1.8,        // minimum distance in front of the visitor (it moves further away if needed so it fits on screen)
   height: -0.1,         // centre height, relative to the phone (0 = eye level)
-  floorTimeout: 8,      // seconds to look for the floor before showing the facade anyway
   dotSize: 0.09,        // size of each visible dot (it never gets smaller than about 34 px on screen)
   tapSize: 0.24,        // size of each (invisible) tap area: bigger = easier to tap
   minTapAngle: 4,       // degrees: taps this close to a dot always count, even from far away
@@ -57,7 +56,6 @@ const SOUNDS = {
   pop: "assets/sounds/pop.mp3",           // ANIMATE: the parts pop apart (bonang double hit)
   land: "assets/sounds/land.mp3",         // ASSEMBLE: each piece landing (one note, played at the scale pitches below)
   click: "assets/sounds/click.mp3",       // ASSEMBLE done: low kenong "tok"
-  real: "assets/sounds/real.mp3",         // snap to "Real size": kenong chime
   shutter: "assets/sounds/shutter.mp3",   // photo: wooden kentongan click
   recStart: "assets/sounds/rec-start.mp3",// video starts: two bonang notes going up
   recStop: "assets/sounds/rec-stop.mp3",  // video stops: two bonang notes going down

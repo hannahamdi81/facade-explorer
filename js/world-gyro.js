@@ -117,8 +117,6 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     scene,
     setElementMode(on) { elementMode = on; },
     hasSensors: () => !!latest,
-    /* a "virtual floor" 1.5 m below the phone (gyro mode can't see the real floor) */
-    floorY: () => 0,
     recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, now()); },
     time: now,
     /* SNAP: call right after a frame is drawn (onAfterFrame): camera picture + 3D into a 2D canvas of W × H */

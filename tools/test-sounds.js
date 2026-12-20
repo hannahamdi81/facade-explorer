@@ -53,15 +53,7 @@ const { chromium, devices } = require('playwright');
   R.land.ok = lands.length >= 1 && lands.length <= cfg.max && (!gaps.length || Math.min(...gaps) >= cfg.gap * 1000 - 5) && lands.every((s, i) => !i || s.rate > lands[i - 1].rate);
   ok = R.land.ok && ok;
 
-  // 3. pinch to Real size → kenong chime once (more pinching: no repeat)
-  await clear();
-  for (let i = 0; i < 80; i++) await p.evaluate(() => FE.view.pinch(1.08));
-  for (let i = 0; i < 10; i++) await p.evaluate(() => FE.view.pinch(1.05));
-  await p.waitForTimeout(400);
-  ok = once('real', await log(), 'real') && ok;
-  await p.click('#btn-reset-view'); await p.waitForTimeout(500);
-
-  // 4. Snap: photo → kentongan; video → rising + falling bonang
+  // 3. Snap: photo → kentongan; video → rising + falling bonang
   await p.click('#btn-snap'); await p.waitForSelector('#btn-shutter:not([hidden])', { timeout: 10000 }); await p.waitForTimeout(600);
   await clear();
   await p.click('#btn-shutter');
@@ -81,13 +73,13 @@ const { chromium, devices } = require('playwright');
   await p.click('#btn-snap-retake'); await p.waitForTimeout(300);
   await p.click('#btn-snap-close'); await p.waitForTimeout(500);
 
-  // 5. never on top of itself: the same sound 4× quickly → only ONE copy is still sounding
+  // 4. never on top of itself: the same sound 4× quickly → only ONE copy is still sounding
   await p.evaluate(() => { for (let i = 0; i < 4; i++) FE.sound.play('dot'); });
   await p.waitForTimeout(150);
   R.copiesAfter4Plays = await p.evaluate(() => FE.sound.active().dot);
   ok = R.copiesAfter4Plays === 1 && ok;
 
-  // 6. explore all 5 → the 5/5 flourish once (and not on the earlier ones)
+  // 5. explore all 5 → the 5/5 flourish once (and not on the earlier ones)
   await clear();
   await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 });
   for (const id of ['arch', 'dome', 'pilaster', 'brick']) {
@@ -100,7 +92,7 @@ const { chromium, devices } = require('playwright');
   ok = once('done', await log(), 'done') && !R.doneTooEarly && ok;
   R.progress = await p.textContent('#progress-text');
 
-  // 7. muted: requests still logged, nothing sounds
+  // 6. muted: requests still logged, nothing sounds
   await p.click('#btn-mute');
   await clear();
   const d2 = (await p.evaluate(([w, h]) => FE.world.scene3d.screenPositions(FE.world.camera, w, h), [vp.width, vp.height])).find((x) => x.id === 'dome');

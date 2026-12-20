@@ -1,4 +1,5 @@
 // Tests Phase C (element view, 3-arch frame, gestures, Back + progress) in gyro mode,
+// calm gestures (drag = turn, pinch = zoom; two-finger move / twist do nothing), the model stays still when untouched,
 // and the lift-out / put-back transition (Prompt 2): every frame is recorded and checked for jumps.
 // Serve the site on :8080 first.  Usage: S=<screenshot folder> node tools/test-element.js "Pixel 7" pixel
 const { chromium, devices } = require('playwright');
@@ -60,13 +61,30 @@ const S = process.env.S || '/tmp';
   R.pilasterTitle = await p.textContent('#element-title');
   R.facadeHidden = await p.evaluate(() => FE.world.scene3d.faded);
   await p.screenshot({ path: pre + '-c1-pilaster.png' });
-  // gestures
+  // still: nothing moves for 5 s when nobody touches it (no bob, no drift, no settle)
+  const pose = () => p.evaluate(() => { const h = FE.view.holderWorld().find((x) => x.visible); return { pos: h.pos, scale: h.scale, yaw: FE.view.rootYaw() }; });
+  const s0 = await pose(); let still = 0;
+  for (let i = 0; i < 10; i++) { await p.waitForTimeout(500); const s1 = await pose();
+    still = Math.max(still, Math.hypot(...s1.pos.map((v, k) => v - s0.pos[k])), Math.abs(s1.scale - s0.scale), Math.abs(s1.yaw - s0.yaw)); }
+  R.stillMaxChangeMm = +(still * 1000).toFixed(3);
+  R.noRemovedButtons = !(await p.$('#btn-reset-view')) && !(await p.$('#scale-chip')) && !(await p.$('#btn-el-move')) && !(await p.$('#btn-move'));
+  // gestures: drag turns, pinch zooms; two-finger move and twist change nothing
+  const g0 = await g();
   await drag1(120, 0); R.afterDrag = await g();
   await two(i => [[cx - 60 - i * 15, cy], [cx + 60 + i * 15, cy]]); R.afterPinch = await g();
+  const pos0 = await pose();
   await two(i => [[cx - 80, cy - i * 12], [cx + 80, cy - i * 12]]); R.afterPan = await g();
   await two(i => { const a = i * 0.08; return [[cx - 80 * Math.cos(a), cy - 80 * Math.sin(a)], [cx + 80 * Math.cos(a), cy + 80 * Math.sin(a)]]; }); R.afterTwist = await g();
+  await p.waitForTimeout(400);
+  const pos1 = await pose();
+  R.panTwistMoveMm = +(1000 * Math.hypot(...pos1.pos.map((v, k) => v - pos0.pos[k]))).toFixed(2);
+  R.gesturesOk = R.afterDrag.yaw !== g0.yaw && R.afterPinch.zoom > R.afterDrag.zoom &&
+    Math.abs(R.afterTwist.yaw - R.afterPinch.yaw) < 1e-9 && Math.abs(R.afterTwist.zoom - R.afterPinch.zoom) < 0.02 && R.panTwistMoveMm < 1;
+  // zoom is clamped (0.5 … 3)
+  await p.evaluate(() => { for (let i = 0; i < 40; i++) FE.view.pinch(1.2); }); R.zoomMax = (await g()).zoom;
+  await p.evaluate(() => { for (let i = 0; i < 60; i++) FE.view.pinch(0.8); }); R.zoomMin = (await g()).zoom;
+  await p.evaluate(() => FE.view.resetView()); await p.waitForTimeout(600);
   await p.waitForTimeout(800); await p.screenshot({ path: pre + '-c2-gestures.png' });
-  await p.click('#btn-reset-view'); R.afterReset = await g();
   await drag1(150, 20); await p.waitForTimeout(300);                   // turn it, so the put-back has to turn it home too
   await startRec();
   await p.click('#btn-back'); await p.waitForTimeout(450);
@@ -115,6 +133,8 @@ const S = process.env.S || '/tmp';
   R.toast = await p.textContent('#toast');
   await p.screenshot({ path: pre + '-c8-all-done.png' });
   R.errors = errs.filter(e => !/fonts\.g/.test(e));
+  R.ok = R.stillMaxChangeMm < 1 && R.noRemovedButtons && R.gesturesOk && R.zoomMax <= 3.0001 && R.zoomMin >= 0.4999 &&
+    R.backEndsInSlotMm < 1 && R.progressFinal.startsWith('5') && !R.errors.length;
   console.log(JSON.stringify(R, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v, 1));
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

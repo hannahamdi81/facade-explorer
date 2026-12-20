@@ -54,44 +54,22 @@ function log(msg) {
   $("debug-log").textContent = logLines.join("\n"); show("debug-log");
 }
 
-/* scale chip: "1 : 25" … "Real size" */
-function scaleText(info) {
-  if (info.real) return "Real size";
-  const n = 1 / info.ratio;
-  const r = n < 3 ? Math.round(n * 10) / 10 : n < 20 ? Math.round(n) : n < 100 ? Math.round(n / 5) * 5 : Math.round(n / 10) * 10;
-  return `1 : ${r}`;
-}
-let chipText = "";
-function updateScaleChip() {
-  const info = elementView && elementView.phase === "open" && !$("element-ui").hidden ? elementView.scaleInfo() : null;
-  const txt = info ? scaleText(info) : "";
-  if (txt === chipText) return;
-  chipText = txt;
-  $("scale-chip").textContent = txt; show("scale-chip", !!txt);
-  $("scale-chip").classList.toggle("real", !!(info && info.real));
-}
-
 /* called every frame by room / gyro mode */
 const onFrame = (t) => {
   if (world) keepUpright(world.scene3d.group);           // the facade only ever turns round the vertical
   if (!elementView) return;
   elementView.update(t);
-  updateScaleChip();
   if (world && elementView.phase !== "idle") world.scene3d.setFade(elementView.facadeFade);   // the facade fades with the lift (0 while open, 1 once back)
 };
-/* after each frame is drawn: place the 2D labels, keeping clear of the title, hint and buttons */
-let lastLabelT = 0;
-const LABEL_AVOID = () => [$("scale-chip"), $("btn-el-move"), $("btn-el-recenter"), $("btn-mute"), $("btn-snap"), document.querySelector(".chip-title"), document.querySelector("#explore-ui .progress"), $("element-title"), $("element-hint"), document.querySelector("#element-ui .bottom-bar")];
-const onAfterFrame = (t) => {
-  const dt = Math.min(0.1, Math.max(0, t - (lastLabelT || t))); lastLabelT = t;
-  if (elementView && world) elementView.updateLabels(world.camera, dt, LABEL_AVOID());
+/* after each frame is drawn (the 3D labels are part of the model: nothing to place here) */
+const onAfterFrame = () => {
   snap.afterFrame();                                  // SNAP: photos / video frames are made right after drawing
   if (DEBUG && window.FE_AFTER) { const f = window.FE_AFTER; window.FE_AFTER = null; f(world); }   // tests: run code right after a frame
 };
 
 /* ===================== A. CARD INTRO ===================== */
 async function runIntro() {
-  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "floor-hint", "arcore-card", "move-hint", "move-bar", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
+  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
     .forEach((id) => show(id, false));
   if (snap.isOpen) snap.close();
   document.body.classList.remove("snapping");
@@ -141,12 +119,8 @@ function onEditTap(origin, dir) {
   if (p) { $("edit-readout").textContent = `anchor: [${p.join(", ")}]`; show("edit-readout"); }
 }
 
-/* Move finished (floor tapped or Place here): element = it was the element view's Move */
-const onMoveDone = (element) => (element || elMoving ? endElementMove() : showExploreBar());
 function showExploreBar() {
-  show("explore-ui"); show("explore-bar"); show("move-bar", false); show("move-hint", false);
-  show("btn-move", world.mode === "room"); show("btn-recenter", world.mode === "gyro");
-  $("btn-move").classList.remove("active");
+  show("explore-ui"); show("explore-bar");
 }
 
 function enterExploreUI(mode) {
@@ -176,13 +150,9 @@ function onRoomEnded() {
 }
 async function startRoomMode() {
   // Note: AR must be requested immediately inside the tap, before any waiting.
-  show("floor-hint");
   const ctrl = await roomStarter({
     container: $("ar-container"), overlayRoot: $("ui"),
     scenePromise: createExploreScene(explored),
-    onFloorFound: () => show("floor-hint", false),
-    onMoveDone,
-    onMoveFail: () => toast("Point at the floor until you see the yellow ring"),
     onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
     onEnded: onRoomEnded,
     onFrame, onAfterFrame, log,
@@ -202,7 +172,7 @@ $("btn-explore").addEventListener("click", async () => {
 
   if (roomSupported) {
     try { await startRoomMode(); return; }
-    catch (err) { console.warn("Room AR not available, using gyro mode", err); show("floor-hint", false); $("ar-container").innerHTML = ""; }
+    catch (err) { console.warn("Room AR not available, using gyro mode", err); $("ar-container").innerHTML = ""; }
     await startGyroMode(motionPromise, true);
   } else {
     await startGyroMode(motionPromise, false);
@@ -210,20 +180,7 @@ $("btn-explore").addEventListener("click", async () => {
 });
 
 /* ----- explore buttons ----- */
-$("btn-move").addEventListener("click", () => {
-  if (!world || world.mode !== "room") return;
-  world.setMoveMode(true);
-  show("explore-bar", false); show("move-bar"); show("move-hint");
-  if (!world.floorFound()) toast("Move your phone slowly to find the floor first");
-});
-$("btn-place").addEventListener("click", () => {          // backup: place at the yellow ring
-  if (world && world.placeAtRing && !world.placeAtRing()) toast("Point at the floor until you see the yellow ring");
-});
-$("btn-move-cancel").addEventListener("click", () => {     // Cancel: nothing moves
-  if (world) world.setMoveMode(false);
-  if (elMoving) endElementMove(); else showExploreBar();
-});
-$("btn-recenter").addEventListener("click", () => world && world.recenter && world.recenter());
+$("btn-recenter").addEventListener("click", () => world && !elementView && world.recenter && world.recenter());   // facade back in front of you
 $("btn-restart").addEventListener("click", () => {
   if (world) { const w = world; world = null; w.stop(); }
   runIntro();
@@ -252,40 +209,6 @@ window.addEventListener("pointerup", pinchEnd);
 window.addEventListener("pointercancel", pinchEnd);
 
 /* ===================== C. ELEMENT VIEW ===================== */
-/* MOVE (room AR) / RECENTER (gyro) in the element view: the same ring + floor tap as the facade (world-room.js) */
-let elMoving = false;
-const MOVE_HINT_FACADE = "Tap the floor where you want the facade, or tap Place here";
-function startElementMove() {
-  const v = elementView;
-  if (!v || !v.canMove || !world || world.mode !== "room" || busy) return;
-  elMoving = true;
-  world.setMoveMode(true, (p, cam) => { if (elementView === v) v.placeAt(p, cam); });
-  // the gesture layer would swallow the floor tap (beforexrselect), so it goes away while moving
-  show("gesture-layer", false); show("element-title", false); show("element-hint", false); show("btn-snap", false); show("btn-el-move", false);
-  document.querySelector("#element-ui .bottom-bar").hidden = true;
-  $("move-hint").textContent = "Tap the floor where you want the model, or tap Place here";
-  show("move-bar"); show("move-hint");
-  if (world.floorFound && !world.floorFound()) toast("Move your phone slowly to find the floor first");
-  log("element move: tap the floor");
-}
-function endElementMove() {
-  if (!elMoving) return;
-  elMoving = false;
-  show("move-bar", false); show("move-hint", false);
-  $("move-hint").textContent = MOVE_HINT_FACADE;
-  if (!elementView) return;
-  document.querySelector("#element-ui .bottom-bar").hidden = false;
-  show("element-title"); show("gesture-layer"); show("btn-el-move", world && world.mode === "room");
-  if (!snap.isOpen) show("btn-snap");
-}
-$("btn-el-move").addEventListener("click", startElementMove);
-$("btn-el-recenter").addEventListener("click", () => {     // gyro: facade (hidden) + model back in front of you
-  const v = elementView;
-  if (!v || !v.canMove || !world || !world.recenter) return;
-  world.recenter();
-  const g = world.scene3d.group, fy = world.floorY ? world.floorY() : 0;
-  v.placeAt(new THREE.Vector3(g.position.x, fy, g.position.z), world.camera, fy);
-});
 function updateElementUI() {
   const v = elementView;
   const focusedName = v && v.isArches ? v.focusedName : null;
@@ -293,8 +216,6 @@ function updateElementUI() {
   show("btn-all-arches", !!focusedName);
   show("btn-animate", !v || !v.isArches || !!focusedName);     // arch frame: only once an arch is chosen
   updateAnimateButton();
-  show("btn-reset-view", !v || !v.isArches || !!focusedName);
-  show("btn-el-move", world && world.mode === "room"); show("btn-el-recenter", world && world.mode !== "room");
   $("element-hint").textContent = v && v.isArches && !focusedName ? "Tap an arch to explore it" : "Drag to turn · Pinch to zoom";
   show("element-hint");
   clearTimeout(updateElementUI.t);                       // the hint disappears after a few seconds
@@ -303,20 +224,16 @@ function updateElementUI() {
 
 async function openElement(el) {
   busy = true; currentEl = el;
-  if (world.mode === "room") world.setMoveMode(false);
   world.setElementMode(true);
-  elMoving = false; $("move-hint").textContent = MOVE_HINT_FACADE;
-  show("explore-bar", false); show("move-bar", false); show("move-hint", false); show("edit-readout", false);
+  show("explore-bar", false); show("edit-readout", false);
   show("element-ui"); show("gesture-layer");
   $("element-title").textContent = el.name;
   $("element-title").style.setProperty("--el", el.color);
   try {
     const hero = world.scene3d.heroSlots(el.id);
     const v = await openElementView({
-      el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, labelLayer: $("labels-layer"), hero,
-      floorY: () => (world && world.floorY ? world.floorY() : null),
+      el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, hero,
       onPop: () => sound.play("pop"), onClick: () => sound.play("click"), onLand: () => sound.land(),
-      onSnap: () => { sound.play("real"); if (navigator.vibrate) navigator.vibrate(20); },     // real size reached (Android vibrates; iPhones can't)
     });
     // LIFT-OUT: in the same frame, the facade's light piece is hidden and the full model appears in its place,
     // then the model glides forward and grows while the rest of the facade fades out
@@ -339,10 +256,9 @@ async function openElement(el) {
 
 async function closeElement(markDone = true) {
   if (busy && elementView) return;
-  if (elMoving) { if (world) world.setMoveMode(false); endElementMove(); }
   busy = true;
   const v = elementView, el = currentEl;                   // keep them: nothing may change them while we wait
-  show("element-ui", false); show("gesture-layer", false); show("scale-chip", false); chipText = "";
+  show("element-ui", false); show("gesture-layer", false);
   if (v && v.animated) await v.assembleNow();            // animated: fly back together first (quick), then put back
   if (v) {
     // PUT-BACK: the model shrinks back into its place while the facade fades in; then the light piece returns
@@ -382,15 +298,12 @@ $("btn-animate").addEventListener("click", () => {
 /* sound on / off */
 sound.onChange((m) => { $("btn-mute").classList.toggle("muted", m); $("btn-mute").setAttribute("aria-label", m ? "Sound on" : "Sound off"); });
 $("btn-mute").addEventListener("click", () => sound.toggle());
-$("btn-reset-view").addEventListener("click", () => elementView && elementView.resetView());
 
 /* gestures on the model (element view only) */
 const ndc = new THREE.Vector2(), ray = new THREE.Raycaster();
 attachGestures($("gesture-layer"), {
   onRotate: (dx, dy) => elementView && elementView.rotate(dx, dy),
   onPinch: (r) => elementView && elementView.pinch(r),
-  onTwist: (a) => elementView && elementView.twist(a),
-  onPan: (dx, dy) => elementView && world && elementView.pan(dx, dy, world.camera, window.innerHeight),
   onTap: (x, y) => {
     if (!elementView || !elementView.isArches || !world) return;
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
@@ -427,7 +340,7 @@ function savePoses() {
 }
 const placeFrom = (poses) => (cam) => {
   applyPose(cam, scene3dRef.group, poses.facade);
-  if (poses.view && elementView) { applyPose(cam, elementView.root, poses.view); elementView.clearSpot(); }   // new world, new floor
+  if (poses.view && elementView) applyPose(cam, elementView.root, poses.view);
 };
 let scene3dRef = null;           // the explore scene survives switching worlds
 /* put the element view (if open) into the new world's scene */
@@ -459,9 +372,6 @@ async function backToRoom() {
     p = roomStarter({                                    // requested first, still inside the tap
       container: $("ar-container"), overlayRoot: $("ui"),
       scenePromise: Promise.resolve(scene3dRef),
-      onFloorFound: () => show("floor-hint", false),
-      onMoveDone,
-      onMoveFail: () => toast("Point at the floor until you see the yellow ring"),
       onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
       onEnded: onRoomEnded, onFrame, onAfterFrame, log,
       place: placeFrom(poses), t0: poses.t,
@@ -516,14 +426,7 @@ async function fakeRoom(opts) {
   const ctrl = await startGyro({ container: opts.container, scene3d: s3, motionAllowed: true, onTap: opts.onTap,
     onFrame: opts.onFrame, onAfterFrame: opts.onAfterFrame, place: opts.place, t0: opts.t0 || 0 });
   let ended = opts.onEnded;
-  opts.onFloorFound && opts.onFloorFound();
   const cam = FAKE_ROOM === "cam" || FAKE_ROOM === "fail";
-  let moving = false, moveHandler = null;
-  const fakePlace = (p) => {
-    const h = moveHandler; moving = false; moveHandler = null;
-    if (h) h(p, ctrl.camera); else s3.placeInFront(ctrl.camera, ctrl.time(), 0, p);
-    log(`placed (fake${h ? ", element" : ""})`); opts.onMoveDone && opts.onMoveDone(!!h);
-  };
   const off = createOffscreen(ctrl.renderer);
   const vid = opts.container.querySelector("video");
   const vt = vid ? new THREE.VideoTexture(vid) : null;
@@ -535,17 +438,6 @@ async function fakeRoom(opts) {
       if (FAKE_ROOM === "fail") throw new Error("forced test error");
       return off.capture(g, W, H, { scene: ctrl.scene, camera: ctrl.camera, bgTexture: vt });
     },
-    // pretend Move: the "ring" is 2 m in front of the phone on the (virtual) floor; simulateFloorTap = a tap on the floor
-    setMoveMode(on, handler = null) { moving = on; moveHandler = on ? handler : null; },
-    get moving() { return moving; },
-    placeAtRing() {
-      if (!moving) return false;
-      const c = ctrl.camera; c.updateMatrixWorld();
-      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion())); fwd.y = 0; fwd.normalize();
-      fakePlace(new THREE.Vector3().setFromMatrixPosition(c.matrixWorld).addScaledVector(fwd, 2).setY(0)); return true;
-    },
-    simulateFloorTap(p) { if (!moving) return false; fakePlace(new THREE.Vector3(...p)); return true; },
-    floorFound: () => true,
     stop() { ended = null; ctrl.stop(); },
     simulateEnd() { const cb = ended; ended = null; ctrl.stop(); cb && cb(); } };
 }
@@ -559,7 +451,7 @@ $("btn-arcore-retry").addEventListener("click", async () => {
   if (world) { const w = world; world = null; w.stop(); }
   $("loading-text").textContent = "Getting ready…"; show("loading");
   try { await startRoomMode(); }
-  catch (err) { show("floor-hint", false); $("ar-container").innerHTML = ""; await startGyroMode(Promise.resolve(true), true); }
+  catch (err) { $("ar-container").innerHTML = ""; await startGyroMode(Promise.resolve(true), true); }
 });
 
 /* ----- intro buttons ----- */

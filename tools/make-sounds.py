@@ -138,11 +138,6 @@ write("land.mp3", bonang(note(0), 0.3, soft=True), db=-18.0)
 # CLICK (Assemble done): low kenong "tok" (damped)
 write("click.mp3", kenong(note(0, ROOT / 2), 0.4, damp=9), db=-13.0)
 
-# REAL (snap to Real size): kenong chime, higher and ringing
-real = kenong(note(4, ROOT / 2), 0.5, damp=4)
-real = place(real, bonang(note(7), 0.3, soft=True) * 0.35, 0.0)
-write("real.mp3", fade_end(real[:int(SR * 0.5)], 0.12))
-
 # SHUTTER (photo): wooden kentongan click
 write("shutter.mp3", kentongan(0.15), db=-14.0)
 
