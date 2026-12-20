@@ -37,7 +37,7 @@ facade-explorer/
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
 ├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
 ├── assets/
-│   ├── card/           ← YOUR card: card.png, card.mind, facade cut-out + popup.json (not published until "OK to publish")
+│   ├── card/           ← YOUR card: card.png, card.mind, facade cut-out + popup.json (published)
 │   ├── images/         ← card-placeholder.png (the old test card)
 │   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
@@ -84,7 +84,7 @@ facade-explorer/
 2. Run `node tools/new-card.js` (or ask Claude: "compile the new card"). It needs no web server.
 3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade for the pop-up intro, updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
 4. Read `cards/report/scan-report.md` (good / OK / poor + why) and check the cut line in `cards/report/cutout-check.png`.
-5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (only after "OK to publish").
+5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (done: your card is live).
 
 Card design tips (for MindAR scanning): lots of small details and sharp edges · high contrast · few repeating patterns · few empty areas · matte paper · keep it flat and well lit.
 

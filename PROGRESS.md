@@ -11,7 +11,7 @@
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card files wait for your **"OK to publish"**. Real label texts still to come.
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). Real label texts still to come.
 - **Overall: about 97% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -21,7 +21,7 @@
 - **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`, and the QR on your card)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
-- **Your card:** MTN-kad-AR-scan-target-v5 (4R). Scan report: **GOOD**. Not published yet (only on Claude's computer) until you say "OK to publish"; the live site still uses the old test card.
+- **Your card:** MTN-kad-AR-scan-target-v5 (4R). Scan report: **GOOD**. **Published** (live site uses it since 2026-12-20).
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
@@ -61,6 +61,13 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – Your card published
+- You said **"OK to publish"**. Your card (picture, scan file, pop-up cut-out) is now on the live site; the app uses it by default. The stand sign and test copies stay on Claude's computer.
+- Small fix: the loading screen now downloads only your card's scan file (not the old test card's too): about 0.7 MB less on the first visit.
+- **Files:** `.gitignore`, `js/config.js` (`USE_CARD = "final"`), `tools/stamp-version.js`, `version.json`, new `assets/card/` (card.png, card.mind, facade-cutout/mask/shadow.png, popup.json).
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE, pretend camera showing your card, no test switch):** card found, pop-up plays, still after it settles, Explore starts; old test card still works with `?card=placeholder`; loading %, offline second visit, update, in-app card all pass; content + version tests pass. GitHub publish: success.
+- **Not testable here:** your printed card with your Oppo's real camera.
+
 ### 2026-12-20 – E1: exhibition ready + your final card
 - **Your Oppo test:** Calm & still all OK.
 - **Your answers:** two-step publishing (card files wait for "OK to publish"), pop-up cut-out intro, 4R sign with your drawing, use the lossless PNG (it came in a zip; the chat turns pictures into WebP).
@@ -314,13 +321,11 @@
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first visit downloads about 3.9 MB of AR code (a loading % shows); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
 - WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: the sign says "open in Chrome / Safari".
-- Your card files are not published yet, so the live site still shows the old test card. **Intro.** Fix: say "OK to publish".
 - The Bahasa Melayu text on the sign is Claude's draft. **Sign.** Fix: please check it.
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
 
 ## Files I still need to provide
-- **"OK to publish"** for your card (after your lecturer has seen it)
 - A check of the **Bahasa Melayu** steps on the 4R sign
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
@@ -329,7 +334,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **E1** ✅ built. You say **"OK to publish"** → I publish your card → your Oppo test: scan the QR on the card → the app opens → point at the card → the new pop-up intro → Explore → open an element.
+1. **E1** ✅ built and your card is published → **your Oppo test:** scan the QR on the card → the app opens → point at the card → the new pop-up intro → Explore → open an element.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
