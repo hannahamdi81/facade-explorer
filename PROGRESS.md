@@ -59,6 +59,9 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – Handoff to a new session
+- Nothing new built. Checked that everything is saved and published (GitHub branch = live site) and that no drawing files are in the project. A handoff note for the next session is at the top of CLAUDE.md. G2 is still on hold.
+
 ### 2026-12-17 – F2 follow-up, part G1: Teal pastel colours + gamelan sounds
 - **Your first check:** "so far so good". G2 is saved for another day.
 - **Your F2 test:** the solid pieces are good; the Songket colours were too dark and heavy.

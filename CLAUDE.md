@@ -5,6 +5,11 @@
 - The user is an architecture student and a **beginner at coding and GitHub**. Explain simply, work phase by phase, **ask before big decisions**, wait for their OK on plans.
 - Live: https://hannahamdi81.github.io/facade-explorer/ · Repo: hannahamdi81/facade-explorer (push to `main` = publish).
 
+## HANDOFF (2026-12-20): start of a new session
+- State: everything up to **G1** (Teal pastel Animate colours + gamelan sounds) is built, tested and published (main = branch, commit "Docs: G1 OK so far, G2 on hold"). The user's first check of G1 on the Oppo: "so far so good".
+- **G2 is ON HOLD** (sound in Snap videos + mic button). The plan is approved (see the G1 status section). Start it ONLY when the user says so.
+- First steps in a new session: read PROGRESS.md (Current status, Next steps, Not working yet), run `python3 -m http.server 8080` before any test, and ask the user what they want to do next (G1 feedback, G2, Phase E, model changes, card artwork). Remember: plan first for big changes, and wait for their OK.
+
 ## NEW DIRECTION (lecturer feedback, 2026-12-03)
 Everything happens **inside the AR camera view**: no normal web pages, only flat buttons over the camera. Style = Option A "Cream poster" (see below).
 - **A. Card intro** (MindAR image tracking): the camera opens straight away → scan card → the card rises and textile motifs pop out → "Explore the Facade" button. This is the only part that needs the card.
