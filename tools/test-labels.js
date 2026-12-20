@@ -83,6 +83,8 @@ const overlap = (a, b, pad = 0) => a.x0 < b.x1 - pad && b.x0 < a.x1 - pad && a.y
     r.overlaps = bad;
     const vw = await p.evaluate(() => innerWidth);
     r.cardPx = m0.cards.map((c) => Math.round(c.r.x1 - c.r.x0));            // card width on screen (readability)
+    r.cardShare = +(Math.max(...r.cardPx) / vw).toFixed(3);                  // E2: about 1/5 of the screen
+    r.cardShareOk = r.cardShare >= 0.17 && r.cardShare <= 0.23;
     r.onScreen = m0.cards.every((c) => c.r.x0 >= -2 && c.r.x1 <= vw + 2);
     r.spanPx = [Math.round(Math.min(...m0.cards.map((c) => c.r.x0))), Math.round(Math.max(...m0.cards.map((c) => c.r.x1))), vw];
     await p.screenshot({ path: `${pre}-L-${name}-front.png` });
@@ -112,7 +114,7 @@ const overlap = (a, b, pad = 0) => a.x0 < b.x1 - pad && b.x0 < a.x1 - pad && a.y
       await p.click('#btn-snap-close'); await p.waitForTimeout(600);
       r.backAfterSnap = await p.evaluate(() => FE.view.labelsInfo().visible);
     }
-    r.ok = r.labels > 0 && r.shown && r.backFace && !bad.length && r.onScreen && Math.abs(r.turned - 2 * Math.PI) < 1e-3 && r.maxRelChange < 1e-6 && r.maxLocalChange === 0 &&
+    r.ok = r.labels > 0 && r.cardShareOk && r.shown && r.backFace && !bad.length && r.onScreen && Math.abs(r.turned - 2 * Math.PI) < 1e-3 && r.maxRelChange < 1e-6 && r.maxLocalChange === 0 &&
       r.hiddenApart && r.backOnAssemble && r.hiddenDuringLift !== false && r.hiddenInFrame !== false && r.hiddenInSnap !== false && r.backAfterSnap !== false;
     R.push(r);
     if (!(id === 'arch' && arch < 2)) { await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 }); await p.waitForTimeout(300); }

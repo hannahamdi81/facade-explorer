@@ -65,7 +65,7 @@ async function cameraRun(video, mind, label) {
   const p = await ctx.newPage();
   const res = { label, found: false, seconds: null, lost: 0 };
   try {
-    await p.goto(URL + `?card=final&cardmind=${encodeURIComponent(mind)}`);
+    await p.goto(URL + `?autostart&card=final&cardmind=${encodeURIComponent(mind)}`);
     await p.waitForFunction(() => window.FE_INTRO && window.FE_INTRO.ready, null, { timeout: 120000 });
     try {
       await p.waitForFunction(() => window.FE_INTRO.found !== null, null, { timeout: 15000 });

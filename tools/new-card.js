@@ -78,6 +78,7 @@ print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "form
 
     step(4, "cutting out the facade for the pop-up …");
     console.log("   " + run("python3", ["-I", "tools/card-cutout.py", "assets/card/card.png", "assets/card", "--check", "cards/report/cutout-check.png"]).trim());
+    console.log("   " + run("python3", ["-I", "tools/card-layers.py", "assets/card/card.png", "assets/card", "--check", "cards/report/layers-check.png"]).trim());
     console.log("   check the cut line by eye: cards/report/cutout-check.png");
 
     step(5, "card size in js/config.js");

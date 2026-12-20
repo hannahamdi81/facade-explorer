@@ -153,4 +153,18 @@ for k, i in enumerate([0, 1, 2, 3, 4, 5]): done = place(done, bonang(note(i), 0.
 done = place(done, bonang(note(7), 0.9) * 0.8, 0.56)
 done = place(done, gong(1.15) * 1.3, 0.62)
 write("done.mp3", fade_end(done[:int(SR * 1.8)], 0.35), db=-14.0)
+# INTRO BURST (E2): the layers open: a long rising whoosh + a saron run up two octaves
+burst = whoosh(0.9)
+for k, i in enumerate(range(8)): burst = place(burst, saron(note(i, ROOT / 2), 0.26) * (0.45 + 0.05 * k), 0.12 + k * 0.09)
+write("burst.mp3", fade_end(burst[:int(SR * 1.3)], 0.2), db=-15.0)
+
+# SPARKLE (E2): the motifs burst out: a quick shimmer of high bonang notes
+sp = silence(0.02)
+for k, i in enumerate([7, 9, 8, 10, 9, 11]): sp = place(sp, bonang(note(i), 0.3, soft=True) * (0.7 - 0.06 * k), k * 0.055)
+write("sparkle.mp3", fade_end(sp[:int(SR * 0.75)], 0.2), db=-17.0)
+
+# TITLE (E2): the 3D title lands: a bonang chord + a soft gong
+tt = place(bonang(note(5), 0.6) * 0.7, bonang(note(7), 0.6) * 0.6, 0.0)
+tt = place(tt, gong(1.0) * 1.2, 0.03)
+write("title.mp3", fade_end(tt[:int(SR * 1.2)], 0.3), db=-15.0)
 print("ok")

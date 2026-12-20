@@ -35,7 +35,7 @@ const CARD = (() => {
 /* ---------- 2. INTRO "COMES ALIVE" GRAPHICS ----------
    Transparent PNG images (square, about 512 × 512 px).
    Replace these files with your own designs (same names), or
-   add/remove lines. Each motif appears twice around the card. */
+   add/remove lines. They burst out many times around the facade. */
 const INTRO = {
   motifs: [
     "assets/intro/motif-1-songket.png",
@@ -45,10 +45,19 @@ const INTRO = {
     "assets/intro/motif-5-clove-star.png",
     "assets/intro/motif-6-awan-larat.png",
   ],
-  colors: ["#B23B2C", "#1E2A4A", "#FBF6EC", "#EDBBA9"], // card colours: brick red, navy, cream, light red (confetti, sun, pattern)
-  popup: { angle: 42, time: 1.1 },  // the drawn facade folds up to this angle (degrees from the card) in this many seconds
+  colors: ["#B23B2C", "#1E2A4A", "#FBF6EC", "#EDBBA9", "#CBD3E4"], // card colours: brick red, navy, cream, light red, light navy
+  // E2 pop-up burst (the card's layers rise, motifs spiral out, glitter, 3D title). Numbers for the BEST quality;
+  // a slow phone automatically uses about half, then a third.
+  title: ["MUZIUM TEKSTIL", "NEGARA"],   // the 3D title above the facade (letters must be in assets/intro/title-font.json)
+  titleFont: "assets/intro/title-font.json",
+  motifCount: 60,                   // textile motifs bursting out in a spiral
+  glitter: 520,                     // twinkling sparkles all over the screen
+  ribbons: 3,                       // awan larat ribbons swirling round the facade
+  facadeScale: 1.3,                 // how much bigger the facade stands than on the card
+  lean: [32, 72],                   // the layers lean towards your phone: min / max degrees from the card
+  hold: 2.0,                        // seconds the scene stays when the card is lost, before it fades out
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
-  buttonDelay: 2.2,                 // seconds after the card is found before the button appears
+  buttonDelay: 3.0,                 // seconds after the card is found before the button appears
 };
 
 /* ---------- 3. EXPLORE: the floating facade (Phase B) ----------
@@ -79,6 +88,9 @@ const SOUNDS = {
   recStart: "assets/sounds/rec-start.mp3",// video starts: two bonang notes going up
   recStop: "assets/sounds/rec-stop.mp3",  // video stops: two bonang notes going down
   done: "assets/sounds/done.mp3",         // 5 / 5 explored: a short flourish ending on a gong
+  burst: "assets/sounds/burst.mp3",       // E2 intro: the pop-up layers open (whoosh + saron run)
+  sparkle: "assets/sounds/sparkle.mp3",   // E2 intro: the motifs burst out (high bonang shimmer)
+  title: "assets/sounds/title.mp3",       // E2 intro: the 3D title lands (bonang chord + soft gong)
   scale: [1, 1.0718, 1.1688, 1.4723, 1.5734],  // pelog-like steps (0, 120, 270, 670, 785 cents) for the landing notes
   landGap: 0.09,                          // s: landing notes at least this far apart …
   landMax: 6,                             // … and at most this many per Assemble (never noisy)

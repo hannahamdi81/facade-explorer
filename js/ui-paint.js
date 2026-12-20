@@ -4,7 +4,15 @@
    hard navy offset shadows (no blur), half-suns, diagonal stripes, 4-point sparkles,
    coloured titles with a navy print edge.
    ========================================================= */
-export const C = { orange: "#FF6F3C", cream: "#F2EBD7", teal: "#5D8A8A", navy: "#0D1B2A", lavender: "#B39ACD", yellow: "#F2B705" };
+/* E2: the CARD palette (same as css/style.css). The old A+ names point at the card colours. */
+const RED = "#B23B2C", NAVY = "#1E2A4A", CREAM = "#FBF6EC", BLUSH = "#EDBBA9", MIST = "#CBD3E4", NAVY2 = "#34497A";
+export const C = { red: RED, navy: NAVY, cream: CREAM, blush: BLUSH, mist: MIST, navy2: NAVY2,
+  orange: RED, yellow: BLUSH, teal: NAVY2, lavender: MIST };
+/* the readable ink on a colour: cream on dark colours, navy on light ones */
+export function inkOn(hex) {
+  const n = parseInt(String(hex).slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.42 ? CREAM : NAVY;
+}
 
 /* 4-point sparkle star centred at x, y */
 export function sparkle(g, x, y, r, fill) {

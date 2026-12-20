@@ -10,14 +10,14 @@ facade-explorer/
 ├── sw.js               ← keeps a copy of the app on the phone (fast second visit, works offline)
 ├── version.json        ← the app's version + file list (made by tools/stamp-version.js: run before every push)
 ├── CONTENT-TEMPLATE.md ← ✏️ fill-in sheet: every label, its DRAFT text and its length limit
-├── css/style.css       ← ✏️ the look (Option A "Cream poster"): palette + fonts at the top
+├── css/style.css       ← ✏️ the look (A+ shapes in the card colours): palette + fonts at the top
 ├── css/fonts.css       ← the fonts stored in assets/fonts/ (free, open licence)
 ├── js/content.js       ← ✏️ ALL THE WORDS: element names, label cards, buttons, hints, messages (one file)
 ├── js/config.js        ← ✏️ CARD (scan target, USE_CARD), intro motifs + colours, sounds
 ├── js/elements.js      ← the 5 elements, technical part: dot anchors (3D points), arrow points, colours, models
 ├── js/boot.js          ← runs first: in-app browser card, version check, loading screen with %, saved copy
 ├── js/main.js          ← the order of the experience + buttons
-├── js/intro.js         ← A: card scanning + "comes alive" animation
+├── js/intro.js         ← A: Start tap, card scanning + the pop-up burst (layers, 3D title, motifs, glitter)
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
 ├── js/facade-dots.js   ← B: the 5 numbered dots on the 3D facade (also used by ?models)
 ├── js/world-room.js    ← B: room AR on Android (facade floats in front, Recenter)
@@ -28,7 +28,7 @@ facade-explorer/
 ├── js/model-preview.js ← the ?models page: view each model next to its reference photos
 ├── js/labels3d.js     ← C: 3D label cards + lines + dots, fixed onto the model
 ├── js/ui-paint.js     ← A+ Sunburst decorations for canvas-drawn dots, tags, frame
-├── js/style-preview.js ← ?style page: style variants A+ / A++ / A
+├── js/style-preview.js ← ?style page: Card colours (now) + older variants A+ / A++ / A
 ├── js/gestures.js      ← C: drag (turn) / pinch (zoom)
 ├── js/animate.js       ← D: Animate (poster colours, parts pop apart, spin) + Assemble
 ├── js/sound.js         ← sound effects (Web Audio, no overlaps, throttled landing notes) + the mute button (remembered)
@@ -40,8 +40,8 @@ facade-explorer/
 │   ├── card/           ← YOUR card: card.png, card.mind, facade cut-out + popup.json (published)
 │   ├── images/         ← card-placeholder.png (the old test card)
 │   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
-│   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
-│   └── sounds/         ← intro.mp3 + the gamelan set (dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
+│   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG) + title-font.json (3D title letters)
+│   └── sounds/         ← intro.mp3 + the gamelan set (burst, sparkle, title, dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
 ├── cards/inbox/        ← put a new card picture here, then run node tools/new-card.js (never published)
@@ -72,7 +72,7 @@ facade-explorer/
 - `?mode=room`: force room AR (Android) · `?mode=gyro`: force gyro mode
 - `?skip`: jump straight to the facade (no card) · `?edit`: tap the facade to read 3D dot anchors (dots don't open in edit mode)
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
-- `?style`: style preview page (A+, A++, A and **Teal pastel**)
+- `?style`: style preview page (**Card colours** = the app now, A+, A++, A and Teal pastel)
 - `?debug`: small on-screen log (taps, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
 - `?card=final`: use your card (assets/card/) even before it is published · `?cardmind=…`: another scan file (tests)
 - `?sw`: turn the saved copy (service worker) on at localhost (it is always on at the live site) · `?nosw`: off anywhere · `?inapp`: show the "Open in Chrome / Safari" card · `?progress`: loading screen without the saved copy (tests)
@@ -82,7 +82,7 @@ facade-explorer/
 ## New card (one command)
 1. Put the new card picture in `cards/inbox/` (PNG is best; JPG / WebP work too).
 2. Run `node tools/new-card.js` (or ask Claude: "compile the new card"). It needs no web server.
-3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade for the pop-up intro, updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
+3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade and splits the card into pop-up layers (sun, clouds, border: `tools/card-layers.py`), updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
 4. Read `cards/report/scan-report.md` (good / OK / poor + why) and check the cut line in `cards/report/cutout-check.png`.
 5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (done: your card is live).
 

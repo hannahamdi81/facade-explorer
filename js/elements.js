@@ -31,7 +31,7 @@ const ELEMENTS = [
   {
     id: "arch",
     anchor: [-26.72, 7.6, 0.25],      // left wing, rounded arch bay
-    color: "#F2B705",
+    color: "#B23B2C",
     // 3 arch types in a frame: [top-left, top-right, bottom-centre]
     types: [
       {
@@ -68,7 +68,7 @@ const ELEMENTS = [
     model: "tower",
     mirror: true,                     // the LEFT tower (mirror copy of the right one; label points follow)
     anchor: [-35.3, 13.6, 1.62],      // left tower body (top tier, above the Arches dot)
-    color: "#5D8A8A",
+    color: "#34497A",
     labels: [
       // Tower v3 faces: N = +z (street), E = +x (outer side), W = −x (front wing / verandah)
       { key: "jali", point: [0, 14.2, 2.97] },
@@ -82,7 +82,7 @@ const ELEMENTS = [
     id: "dome",
     model: "dome",
     anchor: [35.3, 21.0, 1.0],        // dome of the right tower
-    color: "#B39ACD",
+    color: "#9DAACB",
     labels: [
       { key: "finial", point: [0, 7.6, 1.1] },
       { key: "onion", point: [-1.5, 3.68, 2.26] },
@@ -94,7 +94,7 @@ const ELEMENTS = [
     id: "pilaster",
     model: "pilaster",
     anchor: [0, 8.4, 0.35],           // central entrance bay
-    color: "#FF6F3C",
+    color: "#E39780",
     labels: [
       { key: "chhatri", point: [4.34, 16.2, 0.24] },
       { key: "crown", point: [-0.95, 13.55, 0.14] },
@@ -106,7 +106,7 @@ const ELEMENTS = [
     id: "brick",
     model: "brick",
     anchor: [28.58, 9.9, 0.3],        // brick wall, right wing
-    color: "#FF6F3C",
+    color: "#6E2018",
     labels: [
       { key: "bond", point: [1.1, 2.19, 0.17] },
       { key: "band", point: [0.3, 1.9, 0.195] },

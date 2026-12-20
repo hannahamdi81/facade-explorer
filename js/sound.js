@@ -74,6 +74,13 @@ function start(name, buf, rate = 1, vol = 1) {
 const land = { last: -1e9, count: 0 };
 
 export const sound = {
+  /* E2: call inside the first tap (Start AR): phones only allow sound after a tap */
+  unlock() {
+    const c = context(); if (!c) return;
+    if (c.state !== "running") c.resume().catch(() => {});
+    try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* ignore */ }
+    if (window.FE_SOUND_LOG) window.FE_SOUND_LOG.push({ name: "unlock", t: performance.now() });
+  },
   /* decode the sounds early (they are tiny); safe before any tap (the context waits, "suspended") */
   preload(...names) { names.forEach(load); },
   preloadAll() { Object.keys(SOUNDS).forEach((k) => { if (typeof SOUNDS[k] === "string") load(k); }); },

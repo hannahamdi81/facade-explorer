@@ -26,7 +26,7 @@ function labelsFor(id) {
     if (E.types) { const t = E.types.find((t) => t.model === id); if (t) return { labels: t.labels, color: E.color }; }
     else if (E.model === id) return { labels: E.labels, color: E.color };
   }
-  return { labels: [], color: "#FF6F3C" };
+  return { labels: [], color: "#B23B2C" };
 }
 
 /* a simple 1.7 m person, for scale */

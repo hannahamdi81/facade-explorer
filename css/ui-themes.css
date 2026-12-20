@@ -24,6 +24,11 @@
 .theme-tp { --orange: #74A7AB; --cream: #DEE8E5; --teal: #82AFB0; --navy: #2F5D62; --lavender: #D0D4D6; --yellow: #EFCB8F;
   --panel-soft: rgba(47,93,98,.75); --track: rgba(47,93,98,.15); }
 .theme-app { --shadow: 3px 3px 0 var(--navy); }
+/* Card colours (E2, the app now): A+ shapes in the card palette, headings in the card serif */
+.theme-card { --orange: #B23B2C; --cream: #FBF6EC; --teal: #34497A; --navy: #1E2A4A; --lavender: #CBD3E4; --yellow: #EDBBA9;
+  --panel-soft: rgba(30,42,74,.75); --track: rgba(30,42,74,.15); }
+.theme-card .ui-title > span { font-family: "Playfair Display", Georgia, serif; font-weight: 900; letter-spacing: .01em; }
+.theme-card .ui-progress > i { background: repeating-linear-gradient(-45deg, #34497A 0 4px, #1E2A4A 4px 7px); }
 
 /* ---------- base components (all themes) ---------- */
 .ui-btn { position: relative; overflow: hidden; font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase;
@@ -138,3 +143,7 @@
 .theme-app .ui-dotname > span { padding: 4px 0; }
 .theme-app .ui-dot { box-shadow: 2px 2px 0 var(--navy); }
 .theme-app .ui-hint { border-left: 6px solid var(--lavender); }
+/* Card colours: dot numbers in cream on the dark element colours (as in the app: ui-paint inkOn) */
+.theme-card .sp-d2, .theme-card .sp-d3, .theme-card .sp-d5 { color: #FBF6EC; }
+.theme-card { --sparkles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5Q9.9 13.1 18 14Q9.9 14.9 9 23Q8.1 14.9 0 14Q8.1 13.1 9 5Z' fill='%231E2A4A'/%3E%3Cpath d='M19.5 0.5Q19.95 4.55 24 5Q19.95 5.45 19.5 9.5Q19.05 5.45 15 5Q19.05 4.55 19.5 0.5Z' fill='%23B23B2C'/%3E%3C/svg%3E");
+  --sparkle1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0Q13.2 10.8 24 12Q13.2 13.2 12 24Q10.8 13.2 0 12Q10.8 10.8 12 0Z' fill='%23B23B2C'/%3E%3C/svg%3E"); }

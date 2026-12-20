@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Facade Explorer · Muzium Tekstil Negara</title>
-  <meta name="theme-color" content="#0D1B2A">
+  <meta name="theme-color" content="#1E2A4A">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 
@@ -35,6 +35,16 @@
       <div class="spinner"></div>
       <p id="loading-text" data-text="loadingAR">Loading AR…</p>
       <div id="loading-bar" class="loading-bar" hidden><div id="loading-fill"></div></div>
+    </div>
+
+    <!-- E2: one tap before the camera opens, so the pop-up burst can play with sound -->
+    <div id="start-panel" class="center-msg" hidden>
+      <div class="start-card panel">
+        <p class="start-kicker" data-text="appName">Facade Explorer</p>
+        <h2 class="start-title" data-text="museum">Muzium Tekstil Negara</h2>
+        <p class="start-text" data-text="startText">Turn your sound on, then point your camera at the card.</p>
+        <button id="btn-start" class="ar-btn ar-btn-primary" data-text="startButton">Start AR</button>
+      </div>
     </div>
 
     <div id="scan-hint" class="center-msg" hidden>

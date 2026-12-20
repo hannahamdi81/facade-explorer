@@ -32,7 +32,12 @@ const UA = {
 };
 
 async function browser() { return chromium.launch({ args: ARGS }); }
-const waitCamera = (p, t = 240000) => p.waitForFunction(() => window.FE_INTRO && window.FE_INTRO.ready, null, { timeout: t });
+// E2: the app waits for the "Start AR" tap first: press it whenever it shows, then wait for the camera
+const waitCamera = (p, t = 240000) => p.waitForFunction(() => {
+  const s = document.getElementById("btn-start");
+  if (s && s.offsetParent !== null && !s.dataset.tested) { s.dataset.tested = "1"; s.click(); }
+  return window.FE_INTRO && window.FE_INTRO.ready;
+}, null, { timeout: t, polling: 250 });
 
 (async () => {
   const version = JSON.parse(fs.readFileSync(__dirname + "/../version.json", "utf8"));
@@ -73,7 +78,7 @@ const waitCamera = (p, t = 240000) => p.waitForFunction(() => window.FE_INTRO &&
     const ctx = await b.newContext({ ...devices[DEV], permissions: ["camera"] });
     let p = await ctx.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(URL + "?sw");
+    await p.goto(URL + "?sw&autostart");
     await waitCamera(p);
     await p.waitForFunction(() => navigator.serviceWorker.controller !== null || window.FE_BOOT.precache, null, { timeout: 30000 });
     await p.waitForFunction(() => window.FE_BOOT.precache && window.FE_BOOT.precache.done === window.FE_BOOT.precache.total, null, { timeout: 120000 });
@@ -146,7 +151,7 @@ const waitCamera = (p, t = 240000) => p.waitForFunction(() => window.FE_INTRO &&
     const b2 = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--deny-permission-prompts"] });
     const ctx2 = await b2.newContext({ ...devices[DEV] });
     const p2 = await ctx2.newPage();
-    await p2.goto(URL);
+    await p2.goto(URL + "?autostart");
     await p2.waitForSelector("#camera-help:not([hidden])", { timeout: 120000 });
     await p2.click("#btn-camera-inapp");
     ok(await p2.isVisible("#inapp-card") && await p2.isVisible("#btn-inapp-continue"), "camera blocked → camera help → \"Open in Chrome or Safari\" card");

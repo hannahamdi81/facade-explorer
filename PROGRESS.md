@@ -11,21 +11,21 @@
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). Real label texts still to come.
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done (smaller labels, Start AR tap + lively pop-up burst, card colours everywhere). Real label texts still to come.
 - **Overall: about 97% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
   - Full facade **v1** (`?models=facade`)
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
-- **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
+- **Style:** **A+ shapes in your card colours** (brick red, navy, cream, light red, light navy; Playfair Display headings). Element colours: Arches brick red, Tower navy-blue, Dome light navy, Pilaster light red, Brick deep red. Animate keeps Teal pastel. Older variants at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`, and the QR on your card)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Your card:** MTN-kad-AR-scan-target-v5 (4R). Scan report: **GOOD**. **Published** (live site uses it since 2026-12-20).
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
-- ✅ **Intro, step 1:** loading screen ("Loading AR… %") → the camera opens → scan the card → **pop-up:** your drawn facade lifts off the card along its skyline and folds up from its base line (soft shadow, its cut-out shape stays in the card), a soft light-red sun glow and the songket diamond pattern float up behind, 12 textile motifs pop out and confetti bursts, all in your card colours; calm, nothing wobbles → "Explore the Facade" button. (With the old test card, the card itself lifts.)
+- ✅ **Intro, step 1 (E2):** loading screen → **Start AR** (your tap turns the sound on) → the camera opens → scan the card → **pop-up burst** (about 3 s): your card opens in layers like a pop-up book: songket backdrop, the sun with turning rays, 4 drifting clouds, your facade standing big with a flash of light, the songket border as a step, and a thick 3D title "MUZIUM TEKSTIL / NEGARA" with a little bounce; textile motifs spiral out towards you past the screen edges, awan larat ribbons swirl, glitter twinkles everywhere; gamelan sounds in sync (follow mute). It stays alive until "Explore the Facade". Card lost: the scene stays 2 s, then fades; it comes back when the card is found. Slow phones get fewer sparkles automatically.
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
 - ✅ **Exhibition ready** (E1): the app is saved on the phone after the first visit (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
@@ -38,13 +38,14 @@
 - ✅ **Full 3D facade** (replaces the photo): both towers + domes, the entrance bay, all arcades on both floors, pinnacle bays, real 3D verandahs (the tower doors sit at the end of each verandah), cornice, balustrade parapet, hip roof, stone base. 1.5 m wide in AR. Light version for phones: about 80,000 triangles, 39 draw calls.
 - ✅ 5 numbered pulsing dots ON the 3D elements, with big, easy tap areas; they keep a minimum size when the facade is far away.
 - ✅ **Lift-out:** tap a dot → that element lifts out of the facade and grows into the element view while the facade fades; Back = the exact reverse, then the dot turns green.
-- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model floats in front of you, still (no bob, no drift). **3D labels:** flat cards (title + one short line, DRAFT text) left and right of the model, each with a thin line to a small dot on its part. They are part of the model, like signs stuck onto it: they turn and zoom with it and never move by themselves; the back of each card is readable too. Gestures: drag = turn, pinch = zoom (0.5 × to 3 ×). ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
+- ✅ **Element view, steps 3–4:** tap a dot → the facade fades, and the element's 3D model floats in front of you, still (no bob, no drift). **3D labels:** small flat cards, about 1/5 of the screen wide (short title + 2 short lines, DRAFT text) left and right of the model, each with a thin line to a small dot on its part. They are part of the model, like signs stuck onto it: they turn and zoom with it and never move by themselves; the back of each card is readable too. Gestures: drag = turn, pinch = zoom (0.5 × to 3 ×). ← Back → facade returns, dot turns green ✓, progress x / 5 (🎉 at 5 / 5).
 - ✅ **Arches:** a songket-style frame with 3 arches (Horseshoe + Pointed on top, Rounded below) → tap one: it comes forward and grows, and the other 2 arches, their name tags and the frame disappear → All arches brings them back.
 - ✅ **Arches v2:** the grey floor slab and grey back wall are gone; the back is open, like Pilaster and Brick.
 - ✅ **Tower v3:** openings face by face, as on the real tower. Only the 5 free faces have arches: ground tier = 5 blind pointed arches; first floor = 3 round arches at one level on the front faces (deep recesses with a small lattice window at the back) + 2 open spiral-stair openings on the outer side that step up above the sloping white band; the 2 faces joined to the building are plain; the verandah face (W) is white plaster with the ground-floor gate (star grille) and the first-floor door (4 panels, keyhole fanlight). Jali windows on all 8 faces. The stair was on the wrong (mirrored) side in v2: fixed. A `mirror` option makes the left tower.
 - ✅ (old) **Tower v2:** the spiral stair shows on the middle tier: on the left and front-left faces the openings are short and step up (with small balustrades), and a sloping white band rises between them, as in your photos. 2 new tower photos on `?models`.
 - ✅ **Real 3D models, built in code** from your measured drawing and photos, at real size in metres, with red brick + white plaster bands, mouldings, cornices, capitals, jali, finials. Each model is split into named parts (for labels and Phase D).
 - ✅ **Pilaster v2:** the full entrance bay: main horseshoe entrance arch with fan grille + gate, big pointed window with 3 casements, slim columns, balustrade and tracery, the crown arch with its scalloped (petal) edge; on each pier a small arched opening (ground floor) and a narrow window with columns and a small balcony; chhatris kept.
+- ✅ **Card colours (E2)** everywhere: brick red main buttons, cream panels, navy text, lines and hard shadows, light red / light navy accents, navy-blue striped progress bar; Playfair Display headings; the A+ shapes below are kept.
 - ✅ **A+ Sunburst graphic layer** everywhere: hard navy offset shadows on buttons and panels, striped button ends, half-suns on the title, progress chip and panels, sparkles by the title and hints, a striped teal progress bar. Element names and label titles are in the element colour with a navy print edge; description text stays dark. Dots have a hard shadow; dot names and arch name tags have a half-sun, coloured name and sparkle; the arch frame has striped top/bottom edges, half-suns and sparkles. Decorations stay inside their own boxes, so they never cover the model, labels, lines or dots.
 - ✅ **Base look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
@@ -61,6 +62,14 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – E2: smaller labels, pop-up burst intro, card colours
+- **Your Oppo test of E1:** the card scans well and the app works. Your changes: labels too big, intro too flat, use the card colours.
+- **Labels:** each card is now about **1/5 of the screen wide** (was about 1/3 on the tower), the same for every element. Title about 13 px (up to about 11 letters), text about 10–11 px on at most 2 short lines (about 22 letters). Thinner lines, smaller dots. They still turn and zoom with the model and never move. All 29 DRAFT texts shortened (listed in the chat). `CONTENT-TEMPLATE.md` + content test have the new limits.
+- **Intro:** new **Start AR** tap (so sound can play), then the pop-up burst (see Done so far). Your card art was split into layers by a new script (`tools/card-layers.py`: sun, clouds, border, card base). 3D title letters made from the card's serif font (Playfair Display). New gamelan sounds: burst, sparkle, title.
+- **Colours:** the whole app uses your card palette; A+ shapes kept; headings in Playfair Display; 5 new element colours (this also fixes Pilaster and Brick sharing one colour). `?style` has a new first option "Card".
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** labels 19.5–21.6 % of the screen wide, no overlaps, all on screen, fixed after turning + zoom; intro with a pretend camera showing your card (straight and on a table, tilted): Start tap, card found in 0.3 s, all 11 layers, title, motifs, glitter, alive after the burst, each sound once, card lost → held → faded → back; 4× slower CPU: still plays, quality drops to the light level by itself (6.6 fps in the burst on the test computer, which has no graphics chip; your Oppo will be faster); old test card still works; all earlier tests pass.
+- **Not testable here:** real speed on your Oppo, how the burst feels in your hand, colours on your real screen.
+
 ### 2026-12-20 – Your card published
 - You said **"OK to publish"**. Your card (picture, scan file, pop-up cut-out) is now on the live site; the app uses it by default. The stand sign and test copies stay on Claude's computer.
 - Small fix: the loading screen now downloads only your card's scan file (not the old test card's too): about 0.7 MB less on the first visit.
@@ -311,8 +320,8 @@
 
 ## Not working yet / known issues
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: Recenter (by design).
-- The label cards have a fixed size, so on small phones the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
-- Pilaster and Brick share the same orange (your palette has 4 accent colours for 5 elements). **Explore.** Fix: tell me if you want a different pairing.
+- The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
+- The pop-up burst speed on a real mid-range phone is untested (the test computer has no graphics chip, so it uses the light level there). **Intro.** Fix: you test on your Oppo; it lowers the detail by itself if slow.
 - Labels in real room AR (walking round the model with the new 3D cards) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
@@ -334,16 +343,17 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **E1** ✅ built and your card is published → **your Oppo test:** scan the QR on the card → the app opens → point at the card → the new pop-up intro → Explore → open an element.
+1. **E2** ✅ built and published → **your Oppo test:** Start AR → scan the card → the pop-up burst → Explore → open the tower (label size) → check the colours.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
 
 ## Questions for me
-- Pop-up intro: is 42° a good fold angle when you hold the phone over the card? Should the facade stand up more (looks thinner from above) or less?
+- Pop-up burst: is it lively enough? Too busy? Is the 3D title easy to read?
+- Labels: are the new small cards still readable on your Oppo?
+- Colours: can you tell the 5 element colours apart easily (Dome light navy vs Pilaster light red)?
 - Sign: is the Bahasa Melayu right? Is the QR big enough for your stand?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
-- Are the 3D label cards easy to read on your Oppo? Should they be bigger?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
 - Tower v3: do the stair openings, band and the 2 doors match the real tower?
 - Does the facade start at a good distance and height in room AR?

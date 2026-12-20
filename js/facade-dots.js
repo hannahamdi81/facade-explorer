@@ -9,7 +9,7 @@
    - fades out when you look at the facade from behind
    ========================================================= */
 import * as THREE from "three";
-import { C, nameTag } from "./ui-paint.js";
+import { C, inkOn, nameTag } from "./ui-paint.js";
 
 export const MIN_DOT_ANGLE = 2.4;     // degrees: smallest size of a dot on screen (≈ 34 px on a phone)
 
@@ -38,7 +38,7 @@ export function dotTexture(num, color, done) {
       g.beginPath(); g.moveTo(cx - 21, cy + 2); g.lineTo(cx - 6, cy + 17); g.lineTo(cx + 23, cy - 16);
       g.lineWidth = 10; g.lineCap = "square"; g.strokeStyle = C.cream; g.stroke();
     } else {
-      g.fillStyle = C.navy;
+      g.fillStyle = inkOn(color);                          // E2: cream numbers on the dark element colours
       g.font = '700 52px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
       g.fillText(String(num), cx, cy + 4);
     }

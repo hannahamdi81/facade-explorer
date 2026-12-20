@@ -59,7 +59,7 @@ function frameTexture() {
   return canvasTex(1024, 1024, (g, W, H) => {
     const o = 12, x = 6, y = 6, w = W - 12 - o, h = H - 12 - o;
     g.fillStyle = C.navy; g.beginPath(); g.roundRect(x + o, y + o, w, h, 18); g.fill();            // hard shadow
-    g.fillStyle = "rgba(242,235,215,0.94)"; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill();
+    g.fillStyle = "rgba(251,246,236,0.94)"; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill();
     // striped bands between the outer and inner line (top and bottom only)
     stripes(g, x + 60, y + 6, w - 120, 22, C.orange, C.cream, 18);
     stripes(g, x + 60, y + h - 28, w - 120, 22, C.orange, C.cream, 18);
@@ -82,23 +82,25 @@ function frameTexture() {
 
 /* name tag under each arch (A+ Sunburst): same tag as the facade dot names, in the arch colour */
 function nameTexture(text) {
-  return canvasTex(512, 110, (g, W, H) => nameTag(g, W, H, text, C.yellow, '700 50px "Barlow Condensed", "Arial Narrow", sans-serif'));
+  return canvasTex(512, 110, (g, W, H) => nameTag(g, W, H, text, C.red, '700 50px "Barlow Condensed", "Arial Narrow", sans-serif'));
 }
 
 /* a "holder" is what the gestures move: the model, turning around its centre.
    Its labels are 3D cards beside the model, in the same group (they turn and zoom with it). */
+const LABEL_SHARE = 0.235;  // card width ÷ the facade-fit width ≈ 1/5 of the screen width
 function makeHolder(model, labels, color, W) {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
   // the model sits in the middle third of the view, leaving room for a label column on each side.
   // Width = about its widest when turned, so turning it doesn't push the labels into the list.
   const turnW = Math.max(size.x, size.z) * 1.08;
-  const focusScale = Math.min(W * 0.38 / turnW, W * 0.53 / size.y);   // the model + its 3D label cards fill about the screen width
+  const focusScale = Math.min(W * 0.46 / turnW, W * 0.68 / size.y);   // E2: smaller cards (1/5 each) leave room for a bigger model
   const inner = new THREE.Group();
   inner.add(model);
   inner.position.copy(centre).negate();
   const holder = new THREE.Group(); holder.add(inner);
-  const info = labels && labels.length ? createLabels3D({ model, labels, color }) : null;
+  // label cards: about 1/5 of the view's width each at the start zoom (E2: half the old size)
+  const info = labels && labels.length ? createLabels3D({ model, labels, color, cardWidth: LABEL_SHARE * W / focusScale }) : null;
   if (info) { inner.add(info.group); info.setVisible(false); }   // a sibling of the model: Animate never touches it
   holder.userData = {
     info, size, centre, focusScale, model,

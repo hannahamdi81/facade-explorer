@@ -1,7 +1,7 @@
 /* =========================================================
    TEST CONTENT: do all the words in js/content.js fit?
    - every label title fits on ONE line of its card (no shrinking)
-   - every label text fits on at most TWO lines
+   - every label text fits on at most TWO lines of the small (1/5 screen) card
    - every element / arch name fits in its dot name tag
    - every label in js/elements.js has its text in content.js (and no text is unused)
    - every data-text / data-html key in index.html exists

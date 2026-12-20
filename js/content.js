@@ -7,8 +7,8 @@
       names before the colons (title:, text:, name: …).
    2. If your text needs a double quote inside, write \" (single ' is fine)
    3. Length limits (checked by `node tools/test-content.js`):
-      - label title : ONE line on the card (about 16–18 letters)
-      - label text  : at most TWO lines (about 38 letters)
+      - label title : ONE line on the card (about 11 letters)
+      - label text  : at most TWO short lines (about 22 letters in total)
       The full list with every limit is in CONTENT-TEMPLATE.md.
    4. When a label is checked against the Measured Drawing Report,
       change `draft: true` to `draft: false`.
@@ -29,28 +29,28 @@ const CONTENT = {
         horseshoe: {
           name: "Horseshoe Arch", draft: true,
           labels: {
-            curve:   { title: "Horseshoe curve",  text: "Curves in past a half-circle.", draft: true },
-            ring:    { title: "Arch ring",        text: "White ring, a slight point on top.", draft: true },
-            impost:  { title: "Impost block",     text: "Moulded block where the arch rises.", draft: true },
-            grille:  { title: "Fan-light grille", text: "Iron bars fan out above the gate.", draft: true },
+            curve:   { title: "Curve", text: "Past a half-circle", draft: true },
+            ring:    { title: "Arch ring", text: "White, a slight point", draft: true },
+            impost:  { title: "Impost", text: "Block where it rises", draft: true },
+            grille:  { title: "Fan grille", text: "Iron fan over gate", draft: true },
           },
         },
         pointed: {
           name: "Pointed Arch", draft: true,
           labels: {
-            apex:       { title: "Pointed apex",   text: "Two curves meet at a point.", draft: true },
-            curve:      { title: "Inward curve",   text: "Turns inward where it springs.", draft: true },
-            column:     { title: "Slender column", text: "Thin columns carry the arcade.", draft: true },
-            balustrade: { title: "Balustrade",     text: "Low pierced wall on the verandah.", draft: true },
+            apex:       { title: "Apex", text: "Two curves meet", draft: true },
+            curve:      { title: "Curve", text: "Turns in at the base", draft: true },
+            column:     { title: "Columns", text: "Slim, carry the arcade", draft: true },
+            balustrade: { title: "Balustrade", text: "Low pierced wall", draft: true },
           },
         },
         rounded: {
           name: "Rounded Arch", draft: true,
           labels: {
-            round:   { title: "Round arch",       text: "A half-circle over the wide bays.", draft: true },
-            curve:   { title: "Inward curve",     text: "Turns inward below its centre.", draft: true },
-            capital: { title: "Column + capital", text: "A tall block above each column.", draft: true },
-            pier:    { title: "Banded pier",      text: "Brick with white plaster bands.", draft: true },
+            round:   { title: "Round arch", text: "Half-circle, wide bay", draft: true },
+            curve:   { title: "Curve", text: "Turns in, low", draft: true },
+            capital: { title: "Capital", text: "Tall block on a column", draft: true },
+            pier:    { title: "Pier", text: "Brick + white bands", draft: true },
           },
         },
       },
@@ -58,38 +58,38 @@ const CONTENT = {
     tower: {
       name: "Octagonal Corner Tower", draft: true,
       labels: {
-        jali:   { title: "Jali windows",   text: "Lattice crowns on all 8 faces.", draft: true },
-        front:  { title: "Front arches",   text: "3 round arches at one level.", draft: true },
-        stair:  { title: "Stair openings", text: "Two step up with the spiral stair.", draft: true },
-        doors:  { title: "Verandah doors", text: "Ground + first floor.", draft: true },
-        blind:  { title: "Blind arches",   text: "5 pointed arches on the outer faces.", draft: true },
+        jali:   { title: "Jali", text: "Lattice on all 8 faces", draft: true },
+        front:  { title: "Arches", text: "3 round, one level", draft: true },
+        stair:  { title: "Stairs", text: "Step up the stair", draft: true },
+        doors:  { title: "Doors", text: "Ground + first floor", draft: true },
+        blind:  { title: "Blind arch", text: "5 on the outer faces", draft: true },
       },
     },
     dome: {
       name: "Dome", draft: true,
       labels: {
-        finial:   { title: "Stepped finial",   text: "Stacked rings and a tall spire.", draft: true },
-        onion:    { title: "Onion dome",       text: "Mughal bulb shape on a round drum.", draft: true },
-        small:    { title: "Small domes",      text: "8 little domes, each with a finial.", draft: true },
-        parapet:  { title: "Serrated parapet", text: "Pointed petals around the base.", draft: true },
+        finial:   { title: "Finial", text: "Rings + a tall spire", draft: true },
+        onion:    { title: "Onion dome", text: "Mughal bulb on a drum", draft: true },
+        small:    { title: "8 domes", text: "Each with a finial", draft: true },
+        parapet:  { title: "Parapet", text: "Petals at the base", draft: true },
       },
     },
     pilaster: {
       name: "Pilaster", draft: true,
       labels: {
-        chhatri:  { title: "Chhatri",       text: "Domed pavilion with a wide eave.", draft: true },
-        crown:    { title: "Crown arch",    text: "Half-circle crown, petal edge.", draft: true },
-        pier:     { title: "Stepped pier",  text: "Banded layers step out from the wall.", draft: true },
-        entrance: { title: "Entrance arch", text: "Horseshoe arch with a fan grille.", draft: true },
+        chhatri:  { title: "Chhatri", text: "Domed, wide eave", draft: true },
+        crown:    { title: "Crown arch", text: "Half-circle, petal edge", draft: true },
+        pier:     { title: "Pier", text: "Bands step out", draft: true },
+        entrance: { title: "Entrance", text: "Horseshoe + fan grille", draft: true },
       },
     },
     brick: {
       name: "Red & White Brick", draft: true,
       labels: {
-        bond:   { title: "Brick bond", text: "Bricks overlap row by row.", draft: true },
-        band:   { title: "White band", text: "'Blood and bandage' plaster stripes.", draft: true },
-        red:    { title: "Red brick",  text: "Exposed clay gives the warm red.", draft: true },
-        plinth: { title: "Plinth",     text: "Protects the wall from rain splash.", draft: true },
+        bond:   { title: "Brick bond", text: "Rows overlap", draft: true },
+        band:   { title: "White band", text: "'Blood and bandage'", draft: true },
+        red:    { title: "Red brick", text: "Warm bare clay", draft: true },
+        plinth: { title: "Plinth", text: "Guards from splash", draft: true },
       },
     },
   },
@@ -108,6 +108,8 @@ const CONTENT = {
     loadingAR: "Loading AR…",
     updating: "Updating…",
     startingCamera: "Starting camera…",
+    startButton: "Start AR",
+    startText: "Turn your sound on, then point your camera at the card.",
     gettingReady: "Getting ready…",
     scanHint: "Point your camera at the facade card",
     lostHint: "Point back at the card to see it again",

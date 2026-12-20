@@ -1,5 +1,5 @@
 /* =========================================================
-   STYLE: A+ "Sunburst" (chosen 2026-12-12) = Option A "Cream poster" + a graphic layer
+   STYLE: A+ "Sunburst" shapes (chosen 2026-12-12) in the CARD colours (E2, 2026-12-20)
    Flat, poster-like: solid colour blocks, thin navy lines, small corners, no glow, no blur.
    Graphic layer (see the end of this file): hard navy offset shadows, half-suns, diagonal stripes,
    4-point sparkles, coloured titles with a navy print edge. RULE: decorations stay INSIDE their own
@@ -7,23 +7,27 @@
    Change the palette here to restyle everything. Canvas-drawn pieces use js/ui-paint.js.
    ========================================================= */
 :root {
-  --orange: #FF6F3C;      /* burnt orange: main buttons, highlights */
-  --cream: #F2EBD7;       /* space cream: panels, buttons */
-  --teal: #5D8A8A;        /* retro teal: progress, secondary accents */
-  --navy: #0D1B2A;        /* cosmic navy: text and lines */
-  --lavender: #B39ACD;    /* vintage lavender: accent */
-  --yellow: #F2B705;      /* sunburst yellow: small accents only */
+  /* E2 (2026-12-20): the CARD palette (from the user's AR card) replaces the A+ Sunburst colours */
+  --red: #B23B2C;         /* brick red: main buttons, highlights */
+  --navy: #1E2A4A;        /* navy: text, lines, hard shadows */
+  --cream: #FBF6EC;       /* cream: panels, buttons */
+  --blush: #EDBBA9;       /* light red: small accents, half-suns, stripes */
+  --mist: #CBD3E4;        /* light navy: soft accents */
+  --navy2: #34497A;       /* navy-blue (a lighter navy): progress bar */
+  /* the old A+ names point at the card colours, so every rule follows */
+  --orange: var(--red); --yellow: var(--blush); --teal: var(--navy2); --lavender: var(--mist);
   --radius: 6px; --line: 1.5px;
   /* panel colours (also used by the ?style preview) */
-  --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(13,27,42,.72); --edge: var(--navy); --leader: var(--cream);
+  --panel: var(--cream); --panel-text: var(--navy); --panel-soft: rgba(30,42,74,.72); --edge: var(--navy); --leader: var(--cream);
   --head: "Barlow Condensed", "Arial Narrow", sans-serif; --head-w: 700; --head-track: .02em;
+  --display: "Playfair Display", Georgia, serif;   /* the card's serif: big headings */
   --body: "Inter", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
   /* A+ graphic layer */
   --shadow: 3px 3px 0 var(--navy);
-  --sparkles: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%230D1B2A' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23FF6F3C' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
-  --sparkles-cream: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23F2EBD7' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23F2B705' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
-  --sparkle1: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23FF6F3C' d='M12 0Q13.68 10.32 24 12Q13.68 13.68 12 24Q10.32 13.68 0 12Q10.32 10.32 12 0Z'/></svg>");
-  --stripes: repeating-linear-gradient(-45deg, var(--orange) 0 3px, var(--cream) 3px 6px);
+  --sparkles: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%231E2A4A' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23B23B2C' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
+  --sparkles-cream: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23FBF6EC' d='M9 5Q10.26 12.74 18 14Q10.26 15.26 9 23Q7.74 15.26 0 14Q7.74 12.74 9 5Z'/><path fill='%23EDBBA9' d='M19.5 0.5Q20.13 4.37 24.0 5Q20.13 5.63 19.5 9.5Q18.87 5.63 15.0 5Q18.87 4.37 19.5 0.5Z'/></svg>");
+  --sparkle1: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23B23B2C' d='M12 0Q13.68 10.32 24 12Q13.68 13.68 12 24Q10.32 13.68 0 12Q10.32 10.32 12 0Z'/></svg>");
+  --stripes: repeating-linear-gradient(-45deg, var(--red) 0 3px, var(--cream) 3px 6px);
 }
 
 * { box-sizing: border-box; }
@@ -35,7 +39,7 @@ html, body {
   user-select: none; -webkit-user-select: none;
   touch-action: none;
 }
-h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; margin: 0 0 8px; }
+h2 { font: 900 1.3rem/1.08 var(--display); letter-spacing: .01em; text-transform: uppercase; margin: 0 0 8px; }
 [hidden] { display: none !important; }
 
 /* ----- camera + 3D layer (full screen) ----- */
@@ -53,7 +57,7 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
   border: var(--line) solid var(--navy); border-radius: var(--radius);
 }
 .chip-title { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 11px 6px;
-  font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; }
+  font: 900 14px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
 .chip-title::before { content: ""; width: 8px; height: 8px; background: var(--orange); align-self: center; }
 .chip-title span { font: 400 10px/1 var(--mono); letter-spacing: .1em; opacity: .75; }
 .chip-title b { font: inherit; }
@@ -86,7 +90,7 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
 #loading p { font: 400 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--navy);
   background: var(--cream); border: var(--line) solid var(--navy); border-radius: var(--radius); padding: 7px 10px; }
 .spinner { width: 40px; height: 40px; border-radius: 50%;
-  border: 4px solid rgba(242,235,215,.35); border-top-color: var(--orange);
+  border: 4px solid rgba(251,246,236,.35); border-top-color: var(--orange);
   animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* loading progress bar (boot.js) */
@@ -97,7 +101,7 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
 /* card-shaped scanning frame with moving scan line */
 .scan-frame { position: relative; width: 58vw; max-width: 280px; aspect-ratio: var(--card-ratio, 1240 / 1748);
   border: var(--line) solid var(--cream); border-radius: var(--radius); overflow: hidden;
-  box-shadow: 0 0 0 9999px rgba(13,27,42,.22); }
+  box-shadow: 0 0 0 9999px rgba(30,42,74,.22); }
 .scan-frame::before, .scan-frame::after { content: ""; position: absolute; width: 22px; height: 22px; border: 4px solid var(--orange); }
 .scan-frame::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
 .scan-frame::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
@@ -111,7 +115,7 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
   background: var(--cream); color: var(--navy); border: var(--line) solid var(--navy);
   border-top: 6px solid var(--orange); }
 .panel p { line-height: 1.45; margin: 0 0 10px; }
-.panel .small { font-size: 12px; color: rgba(13,27,42,.75); }
+.panel .small { font-size: 12px; color: rgba(30,42,74,.75); }
 .panel .col { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .link-btn { display: block; margin: 12px auto 0; padding: 10px 8px; min-height: 44px; background: none; border: 0;
   font: 500 13px/1.2 var(--body); color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -130,7 +134,7 @@ body.exploring .chip-title { display: none; }    /* more room for AR */
 .progress { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 10px; padding: 7px 11px; white-space: nowrap;
   font: 400 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.progress-bar { width: 64px; height: 6px; background: rgba(13,27,42,.15); overflow: hidden; }
+.progress-bar { width: 64px; height: 6px; background: rgba(30,42,74,.15); overflow: hidden; }
 #progress-fill { height: 100%; width: 0; background: var(--teal); transition: width .6s; }
 
 .ar-btn-small { min-height: 46px; padding: 0 16px; font-size: 15px; }
@@ -150,11 +154,11 @@ body.exploring .chip-title { display: none; }    /* more room for AR */
 /* ===================== C. ELEMENT VIEW ===================== */
 .gesture-layer { position: absolute; inset: 0; pointer-events: auto; touch-action: none; background: transparent; }
 .element-title { top: max(64px, calc(env(safe-area-inset-top) + 52px)); display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-  padding: 8px 13px 7px; font: var(--head-w) 18px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; margin: 0; }
+  padding: 8px 13px 7px; font: 900 17px/1.05 var(--display); letter-spacing: .01em; text-transform: uppercase; margin: 0; }
 .element-title::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--el, var(--orange)); }
 .element-hint { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; }
 .debug-log { position: absolute; left: 8px; right: 8px; bottom: 170px; margin: 0; max-height: 190px; overflow: hidden;
-  background: rgba(13,27,42,.85); color: #9f9; font: 11px/1.35 monospace; padding: 6px 8px; border-radius: var(--radius); white-space: pre-wrap; }
+  background: rgba(30,42,74,.85); color: #9f9; font: 11px/1.35 monospace; padding: 6px 8px; border-radius: var(--radius); white-space: pre-wrap; }
 #element-ui .bottom-bar { gap: 8px; }
 #element-ui .ar-btn-small { white-space: nowrap; }
 
@@ -168,8 +172,8 @@ body.preview { background: var(--navy); touch-action: none; }
 .pv-tab small { font: 400 10px/1 var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
 .pv-tab.on, .pv-btn.on { background: var(--orange); color: var(--cream); }
 .pv-main { flex: 1; min-height: 0; display: grid; grid-template-rows: 58fr 42fr; gap: 8px; }
-.pv-3d { position: relative; min-height: 0; border-radius: var(--radius); overflow: hidden; background: #E7DFC8; border: var(--line) solid var(--cream); }
-.pv-3d { --leader: #0D1B2A; }            /* dark leader lines on the light preview background */
+.pv-3d { position: relative; min-height: 0; border-radius: var(--radius); overflow: hidden; background: #F1E9DA; border: var(--line) solid var(--cream); }
+.pv-3d { --leader: #1E2A4A; }            /* dark leader lines on the light preview background */
 .pv-3d canvas { display: block; position: absolute; inset: 0; touch-action: none; }
 .pv-info { position: absolute; left: 8px; top: 8px; color: var(--navy); font: 400 11.5px/1.35 var(--body);
   background: var(--cream); border: var(--line) solid var(--navy); border-radius: var(--radius); padding: 6px 9px; pointer-events: none; }
@@ -219,7 +223,7 @@ body.preview { background: var(--navy); touch-action: none; }
 .progress { overflow: hidden; padding-left: 22px; }
 .progress::before { content: ""; position: absolute; left: -9px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
   background: radial-gradient(circle, var(--orange) 0 48%, transparent 49% 62%, var(--yellow) 63% 74%, transparent 75%); }
-#progress-fill { background: repeating-linear-gradient(-45deg, var(--teal) 0 4px, #3f6b6b 4px 7px); }
+#progress-fill { background: repeating-linear-gradient(-45deg, var(--navy2) 0 4px, var(--navy) 4px 7px); }
 
 /* element title: name in the element colour with a navy print edge, half-sun + sparkles */
 .element-title { overflow: hidden; padding: 9px 34px 8px 30px; color: var(--el, var(--orange)); text-shadow: 1px 1px 0 var(--navy); }
@@ -307,11 +311,11 @@ body.snap-xr .snap-ui { --snap-top: max(env(safe-area-inset-top, 0px), 30px); } 
 .shutter .dot { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
   background: var(--orange); border: 2px solid var(--navy); box-shadow: 3px 3px 0 var(--navy); transition: all .15s; }
 .shutter:active .dot { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
-.shutter.recording .dot { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 6px; background: #d9342b; }
+.shutter.recording .dot { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 6px; background: var(--red); }
 /* 3-2-1 */
 .snap-count { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 120px; height: 120px; border-radius: 50%;
   display: grid; place-items: center; background: var(--cream); border: 2px solid var(--navy); box-shadow: 5px 5px 0 var(--navy);
-  font: 700 72px/1 var(--head); color: var(--orange); text-shadow: 2px 2px 0 var(--navy); }
+  font: 900 68px/1 var(--display); color: var(--orange); text-shadow: 2px 2px 0 var(--navy); }
 .snap-count.pop { animation: count-pop .9s ease-out; }
 @keyframes count-pop { 0% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.9); } }
 .snap-flash { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; }
@@ -339,3 +343,22 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
   .shutter.recording .dot { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
 }
 .snap-side svg rect, .snap-side svg path { stroke-linejoin: round; }
+
+/* =========================================================
+   E2: Start AR panel (one tap unlocks the sound for the pop-up burst)
+   ========================================================= */
+#start-panel { pointer-events: none; }
+.start-card { position: relative; top: auto; left: auto; right: auto; transform: none; width: min(320px, calc(100% - 32px));
+  text-align: center; padding: 18px 18px 20px; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--cream) var(--card-pattern, none); }
+.start-kicker { font: 400 10.5px/1 var(--mono) !important; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 4px !important; }
+.start-title { font: 900 26px/1.02 var(--display); color: var(--red); text-shadow: 1px 1px 0 var(--navy); margin: 0 0 6px; }
+.start-text { font-size: 13px; margin: 0 0 12px !important; }
+.start-card .ar-btn-primary { min-width: 190px; }
+
+/* E2: narrow phones (iPhone SE): the Playfair app name is wider than the old font */
+@media (max-width: 380px) {
+  .chip-title { max-width: calc(100vw - 92px); }
+  .chip-title span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .element-title { font-size: 15px; }
+}

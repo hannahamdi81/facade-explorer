@@ -31,7 +31,7 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
     result.facadeShownAtOnce = await p.waitForFunction(() => FE.world && FE.world.scene3d.group.visible, null, { timeout: 1500 }).then(() => true, () => false);
     await p.waitForTimeout(500);
   } else {
-  await p.goto('http://localhost:8080/?debug' + (variant === 'edit' ? '&edit' : ''));
+  await p.goto('http://localhost:8080/?debug&autostart' + (variant === 'edit' ? '&edit' : ''));
   await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 240000 });
   await p.click('#btn-explore');
   await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 }); await p.waitForTimeout(500);

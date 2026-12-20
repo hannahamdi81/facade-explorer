@@ -7,25 +7,29 @@
    the model in the front view). After that nothing moves relative to the
    model: no re-layout, no side changes, no facing the camera, no fading.
    The back of each card shows the same text, readable (not mirrored).
-   Sizes come from the model's own size ("unit"), so the labels look the same
-   in the AR element view and on the ?models page.
+   Size (E2, half the old size): the AR element view passes `cardWidth` so a card
+   is about 1/5 of the screen wide (on a 360-pt phone: title ≈ 13 px, text ≈ 10–11 px,
+   at most 2 lines). ?models uses a width-based size. Lines and dots follow the card size.
    ========================================================= */
 import * as THREE from "three";
 import { C, shadowBox, printText } from "./ui-paint.js";
 
-export const LABEL_FONTS = ['700 60px "Barlow Condensed"', '500 42px Inter'];
+export const LABEL_FONTS = ['700 92px "Barlow Condensed"', '500 74px Inter'];
 /* load the fonts the cards are drawn with (call before createLabels3D) */
 export function loadLabelFonts() { return Promise.all(LABEL_FONTS.map((f) => document.fonts.load(f))).catch(() => {}); }
 
-const PX = 512;                 // canvas width of one card
-const PAD = 22, OFF = 6;        // canvas padding, hard-shadow offset
-const TITLE = '700 60px "Barlow Condensed", "Arial Narrow", sans-serif', TITLE_H = 60;
-const BODY = '500 42px Inter, "Helvetica Neue", Arial, sans-serif', BODY_LH = 50;
-const CARD_W = 0.34;            // card width  (× unit): as big as fits beside the model, so the text stays readable
+const PX = 512;                 // canvas width of one card (on a 360-pt phone the card is ~72 px: 1 px ≈ 7 canvas px)
+const PAD = 22, OFF = 14;       // canvas padding, hard-shadow offset (≈ 2 px on the phone)
+const TITLE_PX = 92;            // ≈ 13 px on the phone
+const TITLE = `700 ${TITLE_PX}px "Barlow Condensed", "Arial Narrow", sans-serif`, TITLE_H = 86;
+const BODY = '500 74px Inter, "Helvetica Neue", Arial, sans-serif', BODY_LH = 82;   // ≈ 10.5 px on the phone
+const MAX_LINES = 2;
+const CARD_W = 0.34;            // card width (× unit): unit = card width / CARD_W
 const GAP = 0.03;               // model ↔ card gap (× unit)
 const VGAP = 0.022;
-const LINE_R = 0.0042;          // leader line radius (× unit)
-const DOT_R = 0.011;            // dot radius (× unit)
+const LINE_R = 0.0034;          // leader line radius (× unit): thin
+const DOT_R = 0.0095;           // dot radius (× unit): small
+const PREVIEW_CARD = 0.5;       // ?models: card width = 0.5 × the model's turning width
 
 function wrap(g, text, maxW) {
   const words = String(text).split(/\s+/), lines = [];
@@ -42,7 +46,7 @@ function wrap(g, text, maxW) {
    title width at full size, the available width, the short line's wrapped lines */
 export function measureLabel(title, text) {
   const g = document.createElement("canvas").getContext("2d");
-  const textX = PAD + 18, maxW = PX - textX - PAD - OFF;
+  const textX = PAD + 20, maxW = PX - textX - PAD - OFF;
   g.font = TITLE;
   const titleW = g.measureText(String(title).toUpperCase()).width;
   g.font = BODY;
@@ -54,34 +58,36 @@ export function measureLabel(title, text) {
    the title in the element colour with a navy print edge, the short line in navy */
 function cardTexture(title, text, color) {
   const meas = document.createElement("canvas").getContext("2d");
-  const textX = PAD + 18, maxW = PX - textX - PAD - OFF;
+  const textX = PAD + 20, maxW = PX - textX - PAD - OFF;
   meas.font = BODY;
-  const lines = wrap(meas, text, maxW);
-  const H = Math.round(PAD + TITLE_H + 8 + lines.length * BODY_LH + PAD - 6 + OFF);
+  let lines = wrap(meas, text, maxW);
+  if (lines.length > MAX_LINES) lines = [...lines.slice(0, MAX_LINES - 1), lines.slice(MAX_LINES - 1).join(" ")];   // the content test keeps texts short
+  const H = Math.round(PAD + TITLE_H + 6 + lines.length * BODY_LH + PAD - 4 + OFF);
   const c = document.createElement("canvas"); c.width = PX; c.height = H;
   const g = c.getContext("2d");
   const bw = PX - OFF - 4, bh = H - OFF - 4, x0 = 2, y0 = 2;
-  const stroke = shadowBox(g, x0, y0, bw, bh, 12, { line: 4, off: OFF });
-  g.save(); g.beginPath(); g.roundRect(x0, y0, bw, bh, 12); g.clip();
-  g.fillStyle = color; g.fillRect(x0, y0, 12, bh);             // element-colour bar
+  const stroke = shadowBox(g, x0, y0, bw, bh, 18, { line: 7, off: OFF });
+  g.save(); g.beginPath(); g.roundRect(x0, y0, bw, bh, 18); g.clip();
+  g.fillStyle = color; g.fillRect(x0, y0, 16, bh);             // element-colour bar
   g.restore();
   stroke();
   g.textAlign = "left"; g.textBaseline = "top";
   g.font = TITLE;
   const T = String(title).toUpperCase(), tw = g.measureText(T).width;
-  if (tw > maxW) g.font = TITLE.replace("60px", Math.floor(60 * maxW / tw) + "px");   // a long title shrinks to fit
-  printText(g, T, textX, PAD, color, 2);
+  if (tw > maxW) g.font = TITLE.replace(`${TITLE_PX}px`, Math.floor(TITLE_PX * maxW / tw) + "px");   // a long title shrinks to fit
+  printText(g, T, textX, PAD, color, 3);
   g.font = BODY; g.fillStyle = C.navy;
-  lines.forEach((l, i) => g.fillText(l, textX, PAD + TITLE_H + 8 + i * BODY_LH));
+  lines.forEach((l, i) => g.fillText(l, textX, PAD + TITLE_H + 6 + i * BODY_LH));
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   return { tex, aspect: H / PX };
 }
 
 /* model = the model object (its own space = label point space), labels = [{ title, text, point }],
-   color = element colour. Returns { group, setVisible, info }. Add `group` to the model's parent
+   color = element colour, cardWidth = card width in the model's space (optional).
+   Returns { group, setVisible, info }. Add `group` to the model's parent
    (same transform as the model) or as a child of the model. */
-export function createLabels3D({ model, labels, color }) {
+export function createLabels3D({ model, labels, color, cardWidth }) {
   const group = new THREE.Group();
   group.name = "labels3d";
   group.userData.label = true;
@@ -92,8 +98,9 @@ export function createLabels3D({ model, labels, color }) {
   const box = new THREE.Box3().setFromObject(model).applyMatrix4(inv);   // in the model's own space
   const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
   const turnW = Math.max(size.x, size.z) * 1.08;
-  const unit = Math.max(turnW / 0.4, size.y / 0.55);                     // the same numbers as the view's fit
-  const cw = CARD_W * unit, zFront = box.max.z + 0.02 * unit;
+  const cw = cardWidth || PREVIEW_CARD * turnW;
+  const unit = cw / CARD_W;
+  const zFront = box.max.z + 0.02 * unit;
 
   // cards (texture + world height)
   const items = labels.map((l) => {

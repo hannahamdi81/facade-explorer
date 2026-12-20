@@ -1,11 +1,17 @@
 // ?style page: shows the same mock AR screens in each style option so the user can pick one.
 // Nothing here is used by the real experience; it only previews the look (see css/ui-themes.css).
-// A = "Cream poster" (now) · A+ = "Sunburst" · A++ = "Colour blocks" · Teal pastel = A+ in the Animate palette "Teal pastel".
+// Card = the app now (E2: A+ shapes in the card colours) · A = "Cream poster" · A+ = "Sunburst" · A++ = "Colour blocks" · Teal pastel = A+ in the Animate palette "Teal pastel".
 
 const OPTIONS = [
-  { cls: "theme-ap", key: "A+", name: "A+ · Sunburst", note: "Hard offset shadows, half-suns, stripes, sparkles. Coloured titles with a navy print edge." },
+  { cls: "theme-ap theme-card", key: "Card", name: "Card colours · the app now (E2)",
+    note: "The A+ shapes in your card's colours. Headings in the card's serif (Playfair Display). Animate keeps Teal pastel.",
+    el: { arches: "#B23B2C", tower: "#34497A", dome: "#9DAACB", pilaster: "#E39780", brick: "#6E2018" },
+    swatches: [["#B23B2C", "Brick red · main buttons, Arches"], ["#1E2A4A", "Navy · text, lines, shadows"], ["#FBF6EC", "Cream · panels"],
+      ["#EDBBA9", "Light red · accents"], ["#CBD3E4", "Light navy · accents"],
+      ["#34497A", "Navy-blue · Tower, progress"], ["#9DAACB", "Deep light navy · Dome"], ["#E39780", "Deep light red · Pilaster"], ["#6E2018", "Deep red · Brick"]] },
+  { cls: "theme-ap", key: "A+", name: "A+ · Sunburst (before E2)", note: "Hard offset shadows, half-suns, stripes, sparkles. Coloured titles with a navy print edge." },
   { cls: "theme-app", key: "A++", name: "A++ · Colour blocks", note: "Coloured top strips, two-tone blocks, spirals. Label titles on a navy strip." },
-  { cls: "theme-a", key: "A", name: "A · Cream poster (now)", note: "What is live today, for comparison." },
+  { cls: "theme-a", key: "A", name: "A · Cream poster", note: "The first style, for comparison." },
   { cls: "theme-ap theme-tp", key: "Teal pastel", name: "Teal pastel · A+ in the Animate colours",
     note: "These colours are used for Animate only (the pieces of the models). This shows how the buttons and panels would look in them. The app UI stays A+.",
     el: { arches: "#EFCB8F", tower: "#74A7AB", dome: "#D0D4D6", pilaster: "#82AFB0", brick: "#74A7AB" },

@@ -122,7 +122,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     /* SNAP: call right after a frame is drawn (onAfterFrame): camera picture + 3D into a 2D canvas of W × H */
     hasCameraPicture: () => !!(stream && video.videoWidth),
     capture(g, W, H) {
-      g.fillStyle = "#0D1B2A"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#1E2A4A"; g.fillRect(0, 0, W, H);
       if (stream && video.videoWidth) drawCover(g, video, video.videoWidth, video.videoHeight, W, H);
       g.drawImage(renderer.domElement, 0, 0, W, H);       // the 3D canvas has the screen's shape
       return true;

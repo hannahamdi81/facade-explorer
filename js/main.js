@@ -68,8 +68,21 @@ const onAfterFrame = () => {
 };
 
 /* ===================== A. CARD INTRO ===================== */
+/* E2: the Start AR tap (sound needs a tap before the pop-up burst); ?autostart skips it (tests) */
+function showStart() {
+  show("loading", false);
+  if (params.has("autostart")) { sound.unlock(); sound.preloadAll(); runIntro(); return; }
+  show("start-panel");
+}
+$("btn-start").addEventListener("click", () => {
+  sound.unlock();                 // inside the tap: phones allow sound from now on
+  sound.preloadAll();
+  show("start-panel", false);
+  runIntro();
+});
+
 async function runIntro() {
-  ["camera-help", "inapp-card", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
+  ["start-panel", "camera-help", "inapp-card", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
     .forEach((id) => show(id, false));
   if (snap.isOpen) snap.close();
   document.body.classList.remove("snapping");
@@ -82,7 +95,7 @@ async function runIntro() {
   try {
     intro = await startIntro({
       container: $("ar-container"),
-      onReady: () => { show("loading", false); show("scan-hint"); },
+      onReady: () => { show("loading", false); show("scan-hint"); show("btn-mute"); },   // the burst has sound: offer mute
       onFound: () => {
         show("scan-hint", false); show("lost-hint", false);
         if (!everFound) {
@@ -402,7 +415,7 @@ const snap = createSnap({
       const f = elementView.isArches ? elementView.focusedName : null;
       return { title: f || currentEl.name, color: currentEl.color, view: elementView };
     }
-    return { title: T("snapFacadeTitle"), color: "#FF6F3C", view: null };
+    return { title: T("snapFacadeTitle"), color: "#B23B2C", view: null };
   },
   onOpen: () => { if (world) { scene3dRef = world.scene3d; if (world.mode === "room") savePoses(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
   onClose: () => {
@@ -468,4 +481,4 @@ if (DEBUG) window.FE = { get world() { return world; }, get view() { return elem
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */
 if (params.has("skip") && FAKE_ROOM) { $("ar-container").innerHTML = ""; startRoomMode(); }
 else if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = T("gettingReady"); startGyroMode(Promise.resolve(true)); }
-else runIntro();   // the camera opens straight away
+else showStart();   // E2: one tap (Start AR) unlocks the sound, then the camera opens
