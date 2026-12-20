@@ -27,14 +27,14 @@ const FAKE_ROOM = DEBUG && params.has("fakeroom") ? (params.get("fakeroom") || "
 /* progress: which elements the visitor has explored */
 const explored = new Set();
 function updateProgress() {
-  $("progress-text").textContent = `${explored.size} / ${ELEMENTS.length} explored`;
+  $("progress-text").textContent = T("progress", { n: explored.size, total: ELEMENTS.length });
   $("progress-fill").style.width = (explored.size / ELEMENTS.length) * 100 + "%";
 }
 function markExplored(id) {
   const isNew = !explored.has(id);
   explored.add(id); updateProgress();
   if (world) world.scene3d.refreshDots();
-  if (isNew && explored.size === ELEMENTS.length) { toast("You explored the whole facade!", 4000); sound.play("done"); }
+  if (isNew && explored.size === ELEMENTS.length) { toast(T("allExplored"), 4000); sound.play("done"); }
 }
 
 let intro = null, world = null, buttonTimer = null;
@@ -69,13 +69,13 @@ const onAfterFrame = () => {
 
 /* ===================== A. CARD INTRO ===================== */
 async function runIntro() {
-  ["camera-help", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
+  ["camera-help", "inapp-card", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
     .forEach((id) => show(id, false));
   if (snap.isOpen) snap.close();
   document.body.classList.remove("snapping");
   if (elementView) elementView.destroy();
   elementView = null; currentEl = null; busy = false;
-  $("loading-text").textContent = "Starting camera…";
+  $("loading-text").textContent = T("startingCamera");
   show("loading"); show("scan-hint", false); show("lost-hint", false); show("btn-explore", false);
   document.body.classList.remove("exploring");
   let everFound = false;
@@ -100,8 +100,11 @@ async function runIntro() {
     });
   } catch (err) {
     console.warn("Camera could not start", err);
-    show("loading", false); show("camera-help");
+    show("loading", false);
     $("ar-container").innerHTML = "";
+    // inside WhatsApp / Instagram …: their browser often blocks the camera → "Open in Chrome / Safari"
+    if (window.FE_BOOT && window.FE_BOOT.inApp && window.showInAppCard) window.showInAppCard(() => runIntro());
+    else show("camera-help");
   }
 }
 
@@ -129,7 +132,7 @@ function enterExploreUI(mode) {
   showExploreBar();
   updateProgress();
   show("btn-mute"); show("btn-snap");
-  if (mode === "gyro" && isIOS) toast("Tip: hold your phone steady and turn around slowly", 3500);
+  if (mode === "gyro" && isIOS) toast(T("iosTip"), 3500);
 }
 
 async function startGyroMode(motionPromise, showArcoreCard = false) {
@@ -167,7 +170,7 @@ $("btn-explore").addEventListener("click", async () => {
   const motionPromise = requestMotionPermission();     // iPhone asks permission here
   clearTimeout(buttonTimer);
   show("btn-explore", false); show("lost-hint", false);
-  $("loading-text").textContent = "Getting ready…"; show("loading");
+  $("loading-text").textContent = T("gettingReady"); show("loading");
   if (intro) { intro.stop(); intro = null; }
 
   if (roomSupported) {
@@ -216,7 +219,7 @@ function updateElementUI() {
   show("btn-all-arches", !!focusedName);
   show("btn-animate", !v || !v.isArches || !!focusedName);     // arch frame: only once an arch is chosen
   updateAnimateButton();
-  $("element-hint").textContent = v && v.isArches && !focusedName ? "Tap an arch to explore it" : "Drag to turn · Pinch to zoom";
+  $("element-hint").textContent = v && v.isArches && !focusedName ? T("tapArch") : T("dragHint");
   show("element-hint");
   clearTimeout(updateElementUI.t);                       // the hint disappears after a few seconds
   updateElementUI.t = setTimeout(() => show("element-hint", false), 4500);
@@ -248,7 +251,7 @@ async function openElement(el) {
     log(`element view: ${el.name}`);
   } catch (err) {
     console.error("Could not open element view", err && err.stack ? err.stack : err);
-    toast("Sorry, this model could not load");
+    toast(T("modelFailed"));
     await closeElement(false);
   }
   busy = false;
@@ -287,7 +290,7 @@ $("btn-all-arches").addEventListener("click", async () => {
 /* ANIMATE / ASSEMBLE */
 function updateAnimateButton() {
   const apart = !!elementView && ["exploding", "exploded"].includes(elementView.animState);
-  $("btn-animate").textContent = apart ? "Assemble" : "Animate";
+  $("btn-animate").textContent = apart ? T("assemble") : T("animate");
   $("btn-animate").classList.toggle("active", apart);
 }
 $("btn-animate").addEventListener("click", () => {
@@ -389,7 +392,7 @@ async function backToRoom() {
       onTap: onTapDot, onEditTap, onFrame, onAfterFrame, place: placeFrom(poses), t0: poses.t });
     world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
     adoptWorld();
-    toast("Room AR could not reopen: staying in camera mode");
+    toast(T("roomReopenFailed"));
   }
 }
 const snap = createSnap({
@@ -399,7 +402,7 @@ const snap = createSnap({
       const f = elementView.isArches ? elementView.focusedName : null;
       return { title: f || currentEl.name, color: currentEl.color, view: elementView };
     }
-    return { title: "The Facade", color: "#FF6F3C", view: null };
+    return { title: T("snapFacadeTitle"), color: "#FF6F3C", view: null };
   },
   onOpen: () => { if (world) { scene3dRef = world.scene3d; if (world.mode === "room") savePoses(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
   onClose: () => {
@@ -449,13 +452,14 @@ $("btn-arcore-close").addEventListener("click", () => show("arcore-card", false)
 $("btn-arcore-retry").addEventListener("click", async () => {
   show("arcore-card", false);
   if (world) { const w = world; world = null; w.stop(); }
-  $("loading-text").textContent = "Getting ready…"; show("loading");
+  $("loading-text").textContent = T("gettingReady"); show("loading");
   try { await startRoomMode(); }
   catch (err) { $("ar-container").innerHTML = ""; await startGyroMode(Promise.resolve(true), true); }
 });
 
 /* ----- intro buttons ----- */
 $("btn-retry").addEventListener("click", () => { if (intro) intro.stop(); runIntro(); });
+$("btn-camera-inapp").addEventListener("click", () => { show("camera-help", false); window.showInAppCard(() => runIntro()); });
 
 /* testing helpers (only with ?debug in the address) */
 if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, createOffscreen, THREE,
@@ -463,5 +467,5 @@ if (DEBUG) window.FE = { get world() { return world; }, get view() { return elem
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */
 if (params.has("skip") && FAKE_ROOM) { $("ar-container").innerHTML = ""; startRoomMode(); }
-else if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = "Getting ready…"; startGyroMode(Promise.resolve(true)); }
+else if (params.has("skip")) { $("ar-container").innerHTML = ""; $("loading-text").textContent = T("gettingReady"); startGyroMode(Promise.resolve(true)); }
 else runIntro();   // the camera opens straight away

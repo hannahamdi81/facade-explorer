@@ -1,0 +1,344 @@
+{
+ "version": "4403b9f8a199",
+ "stamped": "2026-12-20T09:33:55.278Z",
+ "boot": [
+  {
+   "path": "assets/targets/card.mind",
+   "size": 687916
+  },
+  {
+   "path": "vendor/mindar/controller-mGt1s8dJ.js",
+   "size": 2199370
+  },
+  {
+   "path": "vendor/mindar/mindar-image-three.prod.js",
+   "size": 385065
+  },
+  {
+   "path": "vendor/mindar/ui-fBadYuor.js",
+   "size": 4552
+  },
+  {
+   "path": "vendor/three/build/three.module.min.js",
+   "size": 670681
+  },
+  {
+   "path": "vendor/three/examples/jsm/renderers/CSS3DRenderer.js",
+   "size": 7804
+  }
+ ],
+ "files": [
+  {
+   "path": "assets/fonts/barlow-condensed-latin-600-normal.woff2",
+   "size": 22308
+  },
+  {
+   "path": "assets/fonts/barlow-condensed-latin-700-normal.woff2",
+   "size": 22444
+  },
+  {
+   "path": "assets/fonts/dm-sans-latin-400-normal.woff2",
+   "size": 14200
+  },
+  {
+   "path": "assets/fonts/dm-sans-latin-600-normal.woff2",
+   "size": 14144
+  },
+  {
+   "path": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
+   "size": 14648
+  },
+  {
+   "path": "assets/fonts/ibm-plex-mono-latin-500-normal.woff2",
+   "size": 14904
+  },
+  {
+   "path": "assets/fonts/inter-latin-400-normal.woff2",
+   "size": 23664
+  },
+  {
+   "path": "assets/fonts/inter-latin-600-normal.woff2",
+   "size": 24452
+  },
+  {
+   "path": "assets/fonts/oswald-latin-500-normal.woff2",
+   "size": 12704
+  },
+  {
+   "path": "assets/fonts/oswald-latin-600-normal.woff2",
+   "size": 12740
+  },
+  {
+   "path": "assets/fonts/space-mono-latin-400-normal.woff2",
+   "size": 16520
+  },
+  {
+   "path": "assets/fonts/space-mono-latin-700-normal.woff2",
+   "size": 16724
+  },
+  {
+   "path": "assets/images/card-placeholder.png",
+   "size": 302374
+  },
+  {
+   "path": "assets/images/facade-placeholder.svg",
+   "size": 2779
+  },
+  {
+   "path": "assets/intro/motif-1-songket.png",
+   "size": 20510
+  },
+  {
+   "path": "assets/intro/motif-2-batik-flower.png",
+   "size": 45731
+  },
+  {
+   "path": "assets/intro/motif-3-pucuk-rebung.png",
+   "size": 36891
+  },
+  {
+   "path": "assets/intro/motif-4-kawung.png",
+   "size": 56202
+  },
+  {
+   "path": "assets/intro/motif-5-clove-star.png",
+   "size": 39174
+  },
+  {
+   "path": "assets/intro/motif-6-awan-larat.png",
+   "size": 90762
+  },
+  {
+   "path": "assets/sounds/click.mp3",
+   "size": 3693
+  },
+  {
+   "path": "assets/sounds/done.mp3",
+   "size": 14637
+  },
+  {
+   "path": "assets/sounds/dot.mp3",
+   "size": 4461
+  },
+  {
+   "path": "assets/sounds/intro.mp3",
+   "size": 27316
+  },
+  {
+   "path": "assets/sounds/land.mp3",
+   "size": 2925
+  },
+  {
+   "path": "assets/sounds/lift.mp3",
+   "size": 5229
+  },
+  {
+   "path": "assets/sounds/pop.mp3",
+   "size": 3693
+  },
+  {
+   "path": "assets/sounds/rec-start.mp3",
+   "size": 4269
+  },
+  {
+   "path": "assets/sounds/rec-stop.mp3",
+   "size": 4269
+  },
+  {
+   "path": "assets/sounds/shutter.mp3",
+   "size": 1773
+  },
+  {
+   "path": "assets/targets/card.mind",
+   "size": 687916
+  },
+  {
+   "path": "css/fonts.css",
+   "size": 2248
+  },
+  {
+   "path": "css/style.css",
+   "size": 26150
+  },
+  {
+   "path": "css/ui-themes.css",
+   "size": 12622
+  },
+  {
+   "path": "index.html",
+   "size": 9490
+  },
+  {
+   "path": "js/animate.js",
+   "size": 26886
+  },
+  {
+   "path": "js/boot.js",
+   "size": 8485
+  },
+  {
+   "path": "js/config.js",
+   "size": 5518
+  },
+  {
+   "path": "js/content.js",
+   "size": 8790
+  },
+  {
+   "path": "js/device.js",
+   "size": 954
+  },
+  {
+   "path": "js/element-view.js",
+   "size": 25391
+  },
+  {
+   "path": "js/elements.js",
+   "size": 5188
+  },
+  {
+   "path": "js/explore-scene.js",
+   "size": 8127
+  },
+  {
+   "path": "js/facade-dots.js",
+   "size": 7660
+  },
+  {
+   "path": "js/gestures.js",
+   "size": 2348
+  },
+  {
+   "path": "js/intro.js",
+   "size": 13569
+  },
+  {
+   "path": "js/labels3d.js",
+   "size": 8507
+  },
+  {
+   "path": "js/main.js",
+   "size": 22498
+  },
+  {
+   "path": "js/model-preview.js",
+   "size": 11420
+  },
+  {
+   "path": "js/models/arch-horseshoe.js",
+   "size": 6109
+  },
+  {
+   "path": "js/models/arch-pointed.js",
+   "size": 3966
+  },
+  {
+   "path": "js/models/arch-rounded.js",
+   "size": 3426
+  },
+  {
+   "path": "js/models/brick.js",
+   "size": 2671
+  },
+  {
+   "path": "js/models/common.js",
+   "size": 25559
+  },
+  {
+   "path": "js/models/dome.js",
+   "size": 5381
+  },
+  {
+   "path": "js/models/facade.js",
+   "size": 24623
+  },
+  {
+   "path": "js/models/index.js",
+   "size": 2756
+  },
+  {
+   "path": "js/models/pilaster.js",
+   "size": 23472
+  },
+  {
+   "path": "js/models/tower.js",
+   "size": 18847
+  },
+  {
+   "path": "js/offscreen-capture.js",
+   "size": 4192
+  },
+  {
+   "path": "js/snap-frame.js",
+   "size": 4275
+  },
+  {
+   "path": "js/snap.js",
+   "size": 17483
+  },
+  {
+   "path": "js/solid-cut.js",
+   "size": 13083
+  },
+  {
+   "path": "js/sound.js",
+   "size": 5692
+  },
+  {
+   "path": "js/style-preview.js",
+   "size": 10986
+  },
+  {
+   "path": "js/ui-paint.js",
+   "size": 3619
+  },
+  {
+   "path": "js/video-writer.js",
+   "size": 9121
+  },
+  {
+   "path": "js/world-gyro.js",
+   "size": 6655
+  },
+  {
+   "path": "js/world-room.js",
+   "size": 7536
+  },
+  {
+   "path": "vendor/mindar/controller-mGt1s8dJ.js",
+   "size": 2199370
+  },
+  {
+   "path": "vendor/mindar/mindar-image-three.prod.js",
+   "size": 385065
+  },
+  {
+   "path": "vendor/mindar/mindar-image.prod.js",
+   "size": 266
+  },
+  {
+   "path": "vendor/mindar/ui-fBadYuor.js",
+   "size": 4552
+  },
+  {
+   "path": "vendor/mp4-muxer/mp4-muxer.mjs",
+   "size": 69011
+  },
+  {
+   "path": "vendor/three/build/three.module.min.js",
+   "size": 670681
+  },
+  {
+   "path": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+   "size": 108522
+  },
+  {
+   "path": "vendor/three/examples/jsm/renderers/CSS3DRenderer.js",
+   "size": 7804
+  },
+  {
+   "path": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+   "size": 31906
+  }
+ ]
+}

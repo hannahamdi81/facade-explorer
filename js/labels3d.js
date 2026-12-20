@@ -38,6 +38,18 @@ function wrap(g, text, maxW) {
   return lines;
 }
 
+/* measure a label exactly as its card draws it (used by tools/test-content.js):
+   title width at full size, the available width, the short line's wrapped lines */
+export function measureLabel(title, text) {
+  const g = document.createElement("canvas").getContext("2d");
+  const textX = PAD + 18, maxW = PX - textX - PAD - OFF;
+  g.font = TITLE;
+  const titleW = g.measureText(String(title).toUpperCase()).width;
+  g.font = BODY;
+  const lines = wrap(g, text, maxW);
+  return { titleW, maxW, titleFits: titleW <= maxW, lines: lines.length, lineTexts: lines };
+}
+
 /* one card texture: cream box with a hard navy shadow, an element-colour bar on the left,
    the title in the element colour with a navy print edge, the short line in navy */
 function cardTexture(title, text, color) {

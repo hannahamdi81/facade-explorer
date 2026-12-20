@@ -1,0 +1,11 @@
+# ---- kept on this computer only, until the user says "OK to publish" ----
+# (the final card picture, its scan file, the facade cut-out, the stand sign)
+assets/card/
+print/
+cards/inbox/*
+!cards/inbox/README.txt
+cards/report/
+
+# test output
+tools/out/
+node_modules/

@@ -7,10 +7,15 @@ Live: https://hannahamdi81.github.io/facade-explorer/
 ```
 facade-explorer/
 ├── index.html          ← the camera screen + floating buttons
+├── sw.js               ← keeps a copy of the app on the phone (fast second visit, works offline)
+├── version.json        ← the app's version + file list (made by tools/stamp-version.js: run before every push)
+├── CONTENT-TEMPLATE.md ← ✏️ fill-in sheet: every label, its DRAFT text and its length limit
 ├── css/style.css       ← ✏️ the look (Option A "Cream poster"): palette + fonts at the top
 ├── css/fonts.css       ← the fonts stored in assets/fonts/ (free, open licence)
-├── js/config.js        ← ✏️ CARD (scan target), intro motifs, sounds
-├── js/elements.js      ← ✏️ the 5 elements: info text (DRAFT), dot anchors (3D points), models
+├── js/content.js       ← ✏️ ALL THE WORDS: element names, label cards, buttons, hints, messages (one file)
+├── js/config.js        ← ✏️ CARD (scan target, USE_CARD), intro motifs + colours, sounds
+├── js/elements.js      ← the 5 elements, technical part: dot anchors (3D points), arrow points, colours, models
+├── js/boot.js          ← runs first: in-app browser card, version check, loading screen with %, saved copy
 ├── js/main.js          ← the order of the experience + buttons
 ├── js/intro.js         ← A: card scanning + "comes alive" animation
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
@@ -32,19 +37,24 @@ facade-explorer/
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
 ├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
 ├── assets/
-│   ├── images/         ← card-placeholder.png
-│   ├── targets/        ← card.mind (the scanner's memory of the card)
+│   ├── card/           ← YOUR card: card.png, card.mind, facade cut-out + popup.json (not published until "OK to publish")
+│   ├── images/         ← card-placeholder.png (the old test card)
+│   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG)
-│   └── sounds/         ← intro.mp3 + the gamelan set (dot, lift, pop, land, click, mode, real, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
+│   └── sounds/         ← intro.mp3 + the gamelan set (dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
-└── tools/              ← helper scripts Claude uses (compile card, tests)
+├── cards/inbox/        ← put a new card picture here, then run node tools/new-card.js (never published)
+├── cards/report/       ← scan report + cut-out check + test video (never published)
+├── print/              ← the 4R stand sign (PDF + PNG), made by tools/make-sign.js (not published: it has your drawing)
+└── tools/              ← helper scripts Claude uses (new card, sign, version stamp, tests)
 ```
 
 ## Swapping things
 | What | How |
 |---|---|
-| **Scan card** | Send Claude your card image → it compiles a new `assets/targets/card.mind` and updates `CARD` in `js/config.js` |
+| **Scan card** | See **New card** below (one command) |
+| **Words (labels, names, buttons)** | `js/content.js` only. Fill-in sheet with limits: `CONTENT-TEMPLATE.md`. Check: `node tools/test-content.js` |
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
 | **App sounds** | Replace any file in `assets/sounds/` (same name), change `SOUNDS` in `js/config.js`, or edit + run `python3 tools/make-sounds.py` (gamelan set, one pelog-like scale) |
@@ -53,9 +63,9 @@ facade-explorer/
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |
 | **Snap (photo / video)** | `SNAP` in `js/config.js`: video length (15 s hold, `maxHandsFree` 30 s hands-free), timer (3 s), photo / video width, fps. The frame drawing is in `js/snap-frame.js` |
 | **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
-| **Float / Floor** | `FLOAT_LIFT` (0.4 m), `FLOAT_BOB`, `FLOOR_HEIGHT` (2.5 m), `FLOOR_PUSH` (0.9 m) at the top of `js/element-view.js` |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
-| **Label texts + arrows** | `labels` in `js/elements.js` (marked DRAFT): `title`, `text` (1 short line, about 35 characters), `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`) . Left/right is chosen automatically (placed once, cards never overlap in the front view) |
+| **Label arrows** | `labels` in `js/elements.js`: `key` (matches the text in `js/content.js`) + `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`). Left/right is chosen automatically (placed once, cards never overlap in the front view) |
+| **Intro pop-up** | `INTRO.popup` in `js/config.js`: fold angle (42°) + time. The cut-out is made by `tools/card-cutout.py` |
 | **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
 
 ## Testing links
@@ -64,11 +74,33 @@ facade-explorer/
 - `?models`: model preview page (each model alone + your reference photos). `?models=dome` opens one model, `&labels` shows the labels, `?models=facade` = the full facade with its dots
 - `?style`: style preview page (A+, A++, A and **Teal pastel**)
 - `?debug`: small on-screen log (taps, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
+- `?card=final`: use your card (assets/card/) even before it is published · `?cardmind=…`: another scan file (tests)
+- `?sw`: turn the saved copy (service worker) on at localhost (it is always on at the live site) · `?nosw`: off anywhere · `?inapp`: show the "Open in Chrome / Safari" card · `?progress`: loading screen without the saved copy (tests)
 - `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
-## Card design tips (for MindAR scanning)
-A6 or bigger at 300 dpi · lots of small details and sharp edges · high contrast · asymmetric (no mirror symmetry or repeating patterns) · matte paper · keep it flat and well lit.
+## New card (one command)
+1. Put the new card picture in `cards/inbox/` (PNG is best; JPG / WebP work too).
+2. Run `node tools/new-card.js` (or ask Claude: "compile the new card"). It needs no web server.
+3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade for the pop-up intro, updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
+4. Read `cards/report/scan-report.md` (good / OK / poor + why) and check the cut line in `cards/report/cutout-check.png`.
+5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (only after "OK to publish").
+
+Card design tips (for MindAR scanning): lots of small details and sharp edges · high contrast · few repeating patterns · few empty areas · matte paper · keep it flat and well lit.
+
+## Editing the words
+- Every word visitors see is in `js/content.js` (a note at the top explains how to edit safely).
+- `CONTENT-TEMPLATE.md` lists every label with its DRAFT text and how much room is left on the card.
+- `node tools/test-content.js` checks with the real card font that every title fits on one line, every text on two lines, every name in its dot tag. When all texts are checked, set `FINAL_CONTENT = true`: then the test also fails if anything is still marked `draft: true`.
+
+## Stand sign (4R)
+`node tools/make-sign.js` → `print/sign-4r.pdf` (102 × 152 mm) + `print/sign-4r.png` (300 dpi): your facade drawing, a big QR to the live link, "Muzium Tekstil Negara" and 3 steps in Bahasa Melayu + English (texts at the top of the script). Headline font: Playfair Display (OFL, `tools/sign/fonts/`).
+
+## Saved copy, updates, loading screen
+- The first visit saves the app on the phone (`sw.js`); the next visit loads from the phone, even with no signal.
+- Every visit asks `version.json` (2.5 s at most) whether there is a new version; if yes, the saved copy is thrown away and the page reloads once.
+- **Before every push:** `node tools/stamp-version.js` (new version number). `node tools/test-version.js` fails if you forgot.
+- The loading screen shows "Loading AR… %" while the big AR files download. Links opened inside WhatsApp / Instagram / Facebook / TikTok … show an "Open in Chrome or Safari" card (Copy link, and "Open in Chrome" on Android).
 
 ## 3D models (built in code)
 Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, `arch-rounded.js`, `tower.js`, `dome.js`, `pilaster.js`, `brick.js`, and `facade.js` = the full facade).

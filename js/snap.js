@@ -87,15 +87,14 @@ export function createSnap(hooks) {
     const fb = roomNeedsFallback() && !sessionLost, w = hooks.getWorld();
     show("snap-room", fb);
     if (fb) $("snap-room-text").innerHTML = failedWorld === w
-      ? "<b>Photo tip:</b> the photo could not be made in room AR on this phone."
-      : "<b>Photo tip:</b> in room AR this phone can't add the camera picture to a photo.";
+      ? T("snapRoomFailed") : T("snapRoomNoCamera");
     show("btn-shutter", !fb && !sessionLost);
     show("btn-snap-timer", !fb && !sessionLost);
     show("btn-snap-handsfree", !fb && !sessionLost);
     const recBusy = !!rec || starting || countdown;          // while recording: only Animate can change
     $("btn-snap-timer").disabled = recBusy; $("btn-snap-handsfree").disabled = recBusy;
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
-    $("snap-hint").lastChild.textContent = handsFree ? "Tap to start and stop a video" : "Tap for a photo · Hold for a video";
+    $("snap-hint").lastChild.textContent = handsFree ? T("snapHintHandsFree") : T("snapHint");
     const c = hooks.getContext();
     show("btn-snap-animate", !!(c.view && c.view.canAnimate));
     $("btn-snap-animate").classList.toggle("active", !!(c.view && ["exploding", "exploded"].includes(c.view.animState)));
@@ -115,7 +114,7 @@ export function createSnap(hooks) {
     busy = true;
     const blob = await takePhoto();
     busy = false;
-    if (!blob) { if (!roomNeedsFallback()) toastMsg("Sorry, the photo could not be made"); return; }
+    if (!blob) { if (!roomNeedsFallback()) toastMsg(T("photoFailed")); return; }
     sound.play("shutter");
     flash();
     showPreview(blob, "photo");
@@ -128,12 +127,12 @@ export function createSnap(hooks) {
     starting = true; stopAsked = false; compMs = 0; updateUI();
     let writer = null;
     try {
-      if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg("Sorry, the video could not start"); return; }
+      if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg(T("videoStartFailed")); return; }
       writer = await createVideoWriter({ canvas: cap, width: W, height: H, fps: SNAP.fps, force: FORCE });
     } catch (e) {
       starting = false;
       hooks.log && hooks.log(`video could not start · ${pathOf(w)} · ${e.name}: ${e.message}`);
-      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg("Sorry, the video could not start"); }
+      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg(T("videoStartFailed")); }
       return;
     }
     starting = false;
@@ -163,7 +162,7 @@ export function createSnap(hooks) {
       showPreview(blob, "video", info);
     }).catch((e) => {
       hooks.log && hooks.log(`video failed while saving · ${r.method} · ${e.name}: ${e.message}`);
-      toastMsg("Sorry, the video could not be saved");
+      toastMsg(T("videoSaveFailed"));
     });
   }
 
@@ -223,7 +222,7 @@ export function createSnap(hooks) {
     preview = { blob, kind, url: URL.createObjectURL(blob) };
     const box = $("snap-media"); box.innerHTML = "";
     let m;
-    if (kind === "photo") { m = document.createElement("img"); m.alt = "Your photo"; }
+    if (kind === "photo") { m = document.createElement("img"); m.alt = T("yourPhoto"); }
     else { m = document.createElement("video"); m.muted = true; m.loop = true; m.autoplay = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.controls = true; }
     m.src = preview.url; box.append(m);
     if (kind === "video") {                                // ?debug: the file's real length, as a player reads it
@@ -259,7 +258,7 @@ export function createSnap(hooks) {
   $("btn-snap-share").addEventListener("click", async () => {
     if (!preview) return;
     hooks.beforeShare && hooks.beforeShare();          // room AR: remember where things are, in case the share sheet ends AR
-    try { await navigator.share({ files: [fileOf(preview)], title: "Muzium Tekstil Negara" }); }
+    try { await navigator.share({ files: [fileOf(preview)], title: T("museum") }); }
     catch (e) { /* cancelled */ }
   });
   $("btn-snap-retake").addEventListener("click", hidePreview);

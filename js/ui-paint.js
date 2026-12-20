@@ -51,7 +51,13 @@ export function printText(g, text, x, y, color, off) {
 export function nameTag(g, W, H, text, color, font) {
   g.font = font;
   const T = text.toUpperCase();
-  const pad = 0.16 * H, bh = H - 2 * pad - 7, tw = Math.min(W - 2 * pad - 7, g.measureText(T).width + bh * 2.1);
+  const pad = 0.16 * H, bh = H - 2 * pad - 7, boxMax = W - 2 * pad - 7, textMax = boxMax - bh * 1.28;
+  const w0 = g.measureText(T).width;
+  if (w0 > textMax) {                                    // a long name shrinks to fit the tag
+    const m = font.match(/(\d+(?:\.\d+)?)px/);
+    if (m) g.font = font.replace(m[0], Math.floor(+m[1] * textMax / w0) + "px");
+  }
+  const tw = Math.min(boxMax, g.measureText(T).width + bh * 2.1);
   const x0 = (W - tw - 7) / 2, y0 = pad;
   const stroke = shadowBox(g, x0, y0, tw, bh, 10, { line: 5, off: 7 });
   g.save(); g.beginPath(); g.roundRect(x0, y0, tw, bh, 10); g.clip();

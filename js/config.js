@@ -3,16 +3,35 @@
    ========================================================= */
 
 /* ---------- 1. THE PRINTED CARD (scan target) ----------
-   To change the card:
-   1. Put your new card picture in assets/images/
-   2. Ask Claude to "compile the new card". This makes a new
-      assets/targets/card.mind file (the scanner's memory of your card).
-   3. Update `image` and `aspect` below.                        */
-const CARD = {
-  image: "assets/images/card-placeholder.png", // the picture printed on the card
-  target: "assets/targets/card.mind",          // compiled scan target
-  aspect: 1748 / 1240,                         // card height ÷ width (in pixels)
+   To change the card (see README "New card"):
+   1. Put your new card picture in cards/inbox/
+   2. Run  node tools/new-card.js  (or ask Claude: "compile the new card").
+      It makes assets/card/card.png + card.mind (the scanner's memory of
+      your card) + the pop-up facade cut-out, and updates `aspect` below.
+   USE_CARD picks the card: "final" = your card (assets/card/),
+   "placeholder" = the old test card. Tests can force one with ?card=final.
+   The final card files stay on Claude's computer (not published) until
+   you say "OK to publish"; then USE_CARD becomes "final".            */
+const CARDS = {
+  placeholder: {
+    image: "assets/images/card-placeholder.png", // the picture printed on the card
+    target: "assets/targets/card.mind",          // compiled scan target
+    aspect: 1748 / 1240,                         // card height ÷ width (in pixels)
+  },
+  final: {
+    image: "assets/card/card.png",
+    target: "assets/card/card.mind",
+    aspect: 1794 / 1203,
+    popup: "assets/card/popup.json",             // the drawn facade that folds up (made by tools/card-cutout.py)
+  },
 };
+const USE_CARD = "placeholder";
+const CARD = (() => {
+  const q = new URLSearchParams(location.search);
+  const c = { ...(CARDS[q.get("card")] || CARDS[USE_CARD]) };
+  if (q.has("cardmind")) c.target = q.get("cardmind");      // tests: another scan file for the same card
+  return c;
+})();
 
 /* ---------- 2. INTRO "COMES ALIVE" GRAPHICS ----------
    Transparent PNG images (square, about 512 × 512 px).
@@ -27,7 +46,8 @@ const INTRO = {
     "assets/intro/motif-5-clove-star.png",
     "assets/intro/motif-6-awan-larat.png",
   ],
-  colors: ["#FF6F3C", "#F2EBD7", "#5D8A8A", "#B39ACD", "#F2B705"], // confetti colours
+  colors: ["#B23B2C", "#1E2A4A", "#FBF6EC", "#EDBBA9"], // card colours: brick red, navy, cream, light red (confetti, sun, pattern)
+  popup: { angle: 42, time: 1.1 },  // the drawn facade folds up to this angle (degrees from the card) in this many seconds
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
   buttonDelay: 2.2,                 // seconds after the card is found before the button appears
 };

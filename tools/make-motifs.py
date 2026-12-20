@@ -1,8 +1,11 @@
-# Draws 6 textile-inspired placeholder motifs (transparent PNG, 512 px).
+# Draws 6 textile-inspired motifs (transparent PNG, 512 px) in the card colours.
+# Usage: python3 tools/make-motifs.py assets/intro
 import math, sys
 from PIL import Image, ImageDraw
 OUT=sys.argv[1]; S=1024  # draw big, shrink for smooth edges
-Y,B,P,C,G,INK,W=(255,201,60),(143,211,244),(155,123,234),(255,122,107),(222,170,40),(45,37,64),(255,250,240)
+# card colours: light red #EDBBA9, cream #FBF6EC, navy #1E2A4A, brick red #B23B2C (outline navy)
+LR,CR,NV,RD=(237,187,169),(251,246,236),(30,42,74),(178,59,44)
+Y,B,P,C,G,INK,W=LR,CR,NV,RD,RD,NV,CR
 def new(): im=Image.new("RGBA",(S,S),(0,0,0,0)); return im,ImageDraw.Draw(im)
 def save(im,n): im.resize((512,512),Image.LANCZOS).save(f"{OUT}/{n}.png")
 def rot(pts,a,cx=S/2,cy=S/2): return [(cx+(x-cx)*math.cos(a)-(y-cy)*math.sin(a), cy+(x-cx)*math.sin(a)+(y-cy)*math.cos(a)) for x,y in pts]

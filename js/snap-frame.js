@@ -60,7 +60,7 @@ export function drawFrame(g, W, H, { title, color = C.orange, date = new Date() 
   const ms = Math.min(ch * 0.15, 3.3 * u);
   g.font = `400 ${ms}px "Space Mono", ui-monospace, monospace`; g.fillStyle = C.navy;
   const y2 = cy + ch * 0.78;
-  g.fillText("MUZIUM TEKSTIL NEGARA", L.x + 1.5 * u, y2);
+  g.fillText((typeof T === "function" ? T("museum") : "Muzium Tekstil Negara").toUpperCase(), L.x + 1.5 * u, y2);
   g.textAlign = "right"; g.font = `700 ${ms}px "Space Mono", ui-monospace, monospace`;
   g.fillText(fmtDate(date), W - L.x - 1.5 * u, y2);
   // small teal rule between the name and the museum line

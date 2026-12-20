@@ -56,6 +56,8 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
   font: var(--head-w) 15px/1 var(--head); letter-spacing: var(--head-track); text-transform: uppercase; }
 .chip-title::before { content: ""; width: 8px; height: 8px; background: var(--orange); align-self: center; }
 .chip-title span { font: 400 10px/1 var(--mono); letter-spacing: .1em; opacity: .75; }
+.chip-title b { font: inherit; }
+.chip-title b, .chip-title span { white-space: nowrap; }
 .pill { padding: 7px 11px; font: 400 12.5px/1.3 var(--body); text-align: center; }
 .pill-top { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); }
 
@@ -87,9 +89,13 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
   border: 4px solid rgba(242,235,215,.35); border-top-color: var(--orange);
   animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* loading progress bar (boot.js) */
+.loading-bar { width: min(220px, 60vw); height: 10px; background: var(--cream); border: var(--line) solid var(--navy);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+#loading-fill { height: 100%; width: 0; background: var(--orange); transition: width .15s linear; }
 
 /* card-shaped scanning frame with moving scan line */
-.scan-frame { position: relative; width: 58vw; max-width: 280px; aspect-ratio: 1240 / 1748;
+.scan-frame { position: relative; width: 58vw; max-width: 280px; aspect-ratio: var(--card-ratio, 1240 / 1748);
   border: var(--line) solid var(--cream); border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 0 0 9999px rgba(13,27,42,.22); }
 .scan-frame::before, .scan-frame::after { content: ""; position: absolute; width: 22px; height: 22px; border: 4px solid var(--orange); }
@@ -106,6 +112,13 @@ h2 { font: var(--head-w) 1.35rem/1.05 var(--head); letter-spacing: var(--head-tr
   border-top: 6px solid var(--orange); }
 .panel p { line-height: 1.45; margin: 0 0 10px; }
 .panel .small { font-size: 12px; color: rgba(13,27,42,.75); }
+.panel .col { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.link-btn { display: block; margin: 12px auto 0; padding: 10px 8px; min-height: 44px; background: none; border: 0;
+  font: 500 13px/1.2 var(--body); color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inapp-link { font: 400 11px/1.3 var(--mono); word-break: break-all; background: #fff; border: 1px dashed var(--navy);
+  border-radius: var(--radius); padding: 6px 8px; }
+.inapp-copied { color: var(--teal) !important; font-weight: 600; margin: 0 !important; text-align: center; }
+#inapp-card { z-index: 20; }
 
 /* ===================== B. EXPLORE ===================== */
 .gyro-video, .gyro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -29,30 +29,46 @@
     <!-- Element view: catches drag (turn) / pinch (zoom) on the 3D model (sits under the buttons) -->
     <div id="gesture-layer" class="gesture-layer" hidden></div>
 
-    <div class="chip chip-title">Facade Explorer <span>Muzium Tekstil Negara</span></div>
+    <div class="chip chip-title"><b data-text="appName">Facade Explorer</b> <span data-text="museum">Muzium Tekstil Negara</span></div>
 
     <div id="loading" class="center-msg">
       <div class="spinner"></div>
-      <p id="loading-text">Starting camera…</p>
+      <p id="loading-text" data-text="loadingAR">Loading AR…</p>
+      <div id="loading-bar" class="loading-bar" hidden><div id="loading-fill"></div></div>
     </div>
 
     <div id="scan-hint" class="center-msg" hidden>
       <div class="scan-frame"><span></span></div>
-      <p class="pill">Point your camera at the facade card</p>
+      <p class="pill" data-text="scanHint">Point your camera at the facade card</p>
     </div>
 
-    <p id="lost-hint" class="pill pill-top" hidden>Point back at the card to see it again</p>
+    <p id="lost-hint" class="pill pill-top" data-text="lostHint" hidden>Point back at the card to see it again</p>
 
     <div class="bottom-bar">
-      <button id="btn-explore" class="ar-btn ar-btn-primary" hidden>Explore the facade</button>
+      <button id="btn-explore" class="ar-btn ar-btn-primary" data-text="exploreButton" hidden>Explore the facade</button>
     </div>
 
     <!-- Shown only if the camera can't start -->
     <div id="camera-help" class="panel" hidden>
-      <h2>Camera needed</h2>
-      <p>This AR experience uses your camera. Please tap <b>Allow</b> when your phone asks.</p>
-      <p class="small">If you tapped "Block": tap the lock icon next to the web address → <b>Permissions</b> → turn <b>Camera</b> on, then try again.</p>
-      <button id="btn-retry" class="ar-btn ar-btn-primary">Try again</button>
+      <h2 data-text="cameraTitle">Camera needed</h2>
+      <p data-html="cameraText">This AR experience uses your camera. Please tap <b>Allow</b> when your phone asks.</p>
+      <p class="small" data-html="cameraBlocked">If you tapped "Block": tap the lock icon next to the web address → <b>Permissions</b> → turn <b>Camera</b> on, then try again.</p>
+      <button id="btn-retry" class="ar-btn ar-btn-primary" data-text="tryAgain">Try again</button>
+      <button id="btn-camera-inapp" class="link-btn" data-text="inappTitle">Open in Chrome or Safari</button>
+    </div>
+
+    <!-- Shown inside WhatsApp / Instagram / Facebook … (their browsers often block the camera) -->
+    <div id="inapp-card" class="panel" hidden>
+      <h2 data-text="inappTitle">Open in Chrome or Safari</h2>
+      <p data-html="inappText">This page is open inside another app.</p>
+      <p class="small" data-html="inappSteps"></p>
+      <p id="inapp-link" class="inapp-link"></p>
+      <div class="col">
+        <button id="btn-inapp-chrome" class="ar-btn ar-btn-primary" data-text="inappChrome" hidden>Open in Chrome</button>
+        <button id="btn-inapp-copy" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="inappCopy">Copy link</button>
+        <p id="inapp-copied" class="small inapp-copied" data-text="inappCopied" hidden></p>
+        <button id="btn-inapp-continue" class="link-btn" data-text="inappContinue" hidden>Try here anyway</button>
+      </div>
     </div>
 
     <!-- ===== B. EXPLORE (shown after "Explore the Facade") ===== -->
@@ -62,8 +78,8 @@
         <div class="progress-bar"><div id="progress-fill"></div></div>
       </div>
       <div id="explore-bar" class="bottom-bar">
-        <button id="btn-recenter" class="ar-btn ar-btn-small">Recenter</button>
-        <button id="btn-restart" class="ar-btn ar-btn-small">Restart</button>
+        <button id="btn-recenter" class="ar-btn ar-btn-small" data-text="recenter">Recenter</button>
+        <button id="btn-restart" class="ar-btn ar-btn-small" data-text="restart">Restart</button>
       </div>
     </div>
 
@@ -81,19 +97,19 @@
       <p id="element-title" class="pill pill-top element-title"></p>
       <p id="element-hint" class="pill element-hint" hidden></p>
       <div class="bottom-bar">
-        <button id="btn-back" class="ar-btn ar-btn-small">Back</button>
-        <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate">Animate</button>
-        <button id="btn-all-arches" class="ar-btn ar-btn-small" hidden>All arches</button>
+        <button id="btn-back" class="ar-btn ar-btn-small" data-text="back">Back</button>
+        <button id="btn-animate" class="ar-btn ar-btn-small ar-btn-animate" data-text="animate">Animate</button>
+        <button id="btn-all-arches" class="ar-btn ar-btn-small" data-text="allArches" hidden>All arches</button>
       </div>
     </div>
 
     <!-- Shown on Android when room AR could not start -->
     <div id="arcore-card" class="panel panel-small" hidden>
       <button id="btn-arcore-close" class="close-x" aria-label="Close">✕</button>
-      <p><b>Want the full room AR?</b><br>Install <b>Google Play Services for AR</b> (free), then tap Try again.</p>
+      <p data-html="arcoreText"><b>Want the full room AR?</b><br>Install <b>Google Play Services for AR</b> (free), then tap Try again.</p>
       <div class="row">
-        <button id="btn-playstore" class="ar-btn ar-btn-small ar-btn-primary-flat">Open Play Store</button>
-        <button id="btn-arcore-retry" class="ar-btn ar-btn-small">Try room AR again</button>
+        <button id="btn-playstore" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="playStore">Open Play Store</button>
+        <button id="btn-arcore-retry" class="ar-btn ar-btn-small" data-text="arcoreRetry">Try room AR again</button>
       </div>
     </div>
 
@@ -108,7 +124,7 @@
       <button id="btn-snap-close" class="icon-btn snap-close" aria-label="Close Snap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
-      <button id="btn-back-room" class="ar-btn ar-btn-small snap-back-room" hidden>Back to room AR</button>
+      <button id="btn-back-room" class="ar-btn ar-btn-small snap-back-room" data-text="backToRoom" hidden>Back to room AR</button>
       <p id="snap-hint" class="pill snap-hint">Tap for a photo · Hold for a video</p>
       <div id="snap-count" class="snap-count" hidden>3</div>
       <p id="snap-msg" class="pill toast snap-msg" hidden></p>
@@ -127,33 +143,31 @@
       </div>
       <div id="snap-room" class="panel panel-small snap-room" hidden>
         <p id="snap-room-text"><b>Photo tip:</b> in room AR this phone can't add the camera picture to a photo.</p>
-        <button id="btn-snap-switch" class="ar-btn ar-btn-small ar-btn-primary-flat">Switch to camera mode for the photo</button>
-        <p class="snap-room-or">Or use your phone's screenshot / screen recorder.</p>
+        <button id="btn-snap-switch" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="snapSwitch">Switch to camera mode for the photo</button>
+        <p class="snap-room-or" data-text="snapOr">Or use your phone's screenshot / screen recorder.</p>
       </div>
     </div>
     <div id="snap-flash" class="snap-flash" hidden></div>
     <div id="snap-preview" class="panel snap-preview" hidden>
       <div id="snap-media" class="snap-media"></div>
       <div class="row">
-        <button id="btn-snap-save" class="ar-btn ar-btn-small ar-btn-primary-flat">Save</button>
-        <button id="btn-snap-share" class="ar-btn ar-btn-small">Share</button>
-        <button id="btn-snap-retake" class="ar-btn ar-btn-small">Retake</button>
+        <button id="btn-snap-save" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="save">Save</button>
+        <button id="btn-snap-share" class="ar-btn ar-btn-small" data-text="share">Share</button>
+        <button id="btn-snap-retake" class="ar-btn ar-btn-small" data-text="retake">Retake</button>
       </div>
     </div>
 
     <div id="toast" class="pill toast" hidden></div>
-    <p id="edit-readout" class="pill edit-readout" hidden>Edit mode: tap the facade</p>
+    <p id="edit-readout" class="pill edit-readout" data-text="editMode" hidden>Edit mode: tap the facade</p>
     <pre id="debug-log" class="debug-log" hidden></pre>
   </div>
 
   <script src="js/config.js"></script>
+  <script src="js/content.js"></script>
   <script src="js/elements.js"></script>
-  <!-- ?models opens the model preview page instead of the AR experience -->
-  <script type="module">
-    const q = new URLSearchParams(location.search);
-    if (q.has("models")) import("./js/model-preview.js").then((m) => m.startPreview());
-    else if (q.has("style")) import("./js/style-preview.js").then((m) => m.startPreview());
-    else import("./js/main.js");
-  </script>
+  <script>fillTexts(); document.documentElement.style.setProperty("--card-ratio", String(1 / CARD.aspect));</script>
+  <!-- loading screen + saved copy + version check, then starts the app
+       (?models opens the model preview page, ?style the style preview) -->
+  <script src="js/boot.js"></script>
 </body>
 </html>

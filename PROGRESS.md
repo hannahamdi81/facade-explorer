@@ -10,21 +10,26 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done (no floor placement or Move, the model floats still, drag + pinch only, labels fixed onto the model, no Real size), to test on your Oppo
-  - **E. Real content + exhibition ready** (10%)
-- **Overall: about 94% done.**
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card files wait for your **"OK to publish"**. Real label texts still to come.
+- **Overall: about 97% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
   - Full facade **v1** (`?models=facade`)
 - **Model preview page:** https://hannahamdi81.github.io/facade-explorer/?models
 - **Style:** **A+ Sunburst** (Option A "Cream poster" + graphic layer), applied everywhere. The other variants are still visible at https://hannahamdi81.github.io/facade-explorer/?style
-- **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`)
+- **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`, and the QR on your card)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
-- **Share with your lecturer:** the live link above + the card image: https://hannahamdi81.github.io/facade-explorer/assets/images/card-placeholder.png
+- **Your card:** MTN-kad-AR-scan-target-v5 (4R). Scan report: **GOOD**. Not published yet (only on Claude's computer) until you say "OK to publish"; the live site still uses the old test card.
+- **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
-- ✅ **Intro, step 1:** the camera opens straight away → scan the card → the card rises and floats, 12 textile motifs pop out and spin, confetti drifts → "Explore the Facade" button.
+- ✅ **Intro, step 1:** loading screen ("Loading AR… %") → the camera opens → scan the card → **pop-up:** your drawn facade lifts off the card along its skyline and folds up from its base line (soft shadow, its cut-out shape stays in the card), a soft light-red sun glow and the songket diamond pattern float up behind, 12 textile motifs pop out and confetti bursts, all in your card colours; calm, nothing wobbles → "Explore the Facade" button. (With the old test card, the card itself lifts.)
+- ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
+- ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
+- ✅ **Exhibition ready** (E1): the app is saved on the phone after the first visit (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
+- ✅ **4R stand sign** (E1): your facade drawing, a big QR (50 mm) to the live link, "Muzium Tekstil Negara", 3 steps in Bahasa Melayu + English. PDF + 300 dpi PNG.
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
 - ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
   - **Room AR (Android):** the facade appears floating in front of you at once (no floor finding) and stays fixed in the room → Recenter brings it back in front of you.
@@ -56,6 +61,20 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-20 – E1: exhibition ready + your final card
+- **Your Oppo test:** Calm & still all OK.
+- **Your answers:** two-step publishing (card files wait for "OK to publish"), pop-up cut-out intro, 4R sign with your drawing, use the lossless PNG (it came in a zip; the chat turns pictures into WebP).
+- **Card:** compiled as the new scan target. **Scan report: GOOD:** only 11 % empty areas (old test card 61 %), 6 % repeating details (old 58 %), detail points in all 24 areas of the card, found in 0.2–0.3 s straight, tilted 30°, far away, in dim light and with a hand over a quarter. The bottom third repeats most (arches + songket border, 22 %): fine, because the rest of the card is unique.
+- **QR on the front:** it reads `https://hannahamdi81.github.io/facade-explorer/` ✔ (about 21 mm wide). With vs without the QR area: no real difference in finding speed or points, so it does not hurt tracking.
+- **New intro (pop-up):** your facade is cut out along its skyline by a script (domes, chhatris, pinnacles, spire; no clouds, rays or sun arc) and folds up to 42° (60° looked too flat from above, because you look down at the card). Motifs recoloured to the card colours. The old floating, spinning and swaying is gone; everything eases in and then stays still.
+- **One command for a new card:** put it in `cards/inbox/`, run `node tools/new-card.js`: copy, compile, QR check, cut-out, size, test video, scan report (steps in README).
+- **Content in one place:** `js/content.js` + `CONTENT-TEMPLATE.md` + `tools/test-content.js`. The test found 2 real problems: one arch label wrapped to 3 lines (shortened: "Curves in past a half-circle.") and "OCTAGONAL CORNER TOWER" ran past its dot name tag (long names now shrink to fit).
+- **Exhibition robustness:** loading screen with %, saved copy (service worker) + version check (`version.json`; stamp before every push), in-app browser card (also offered when the camera fails).
+- **4R stand sign:** `print/sign-4r.pdf` + `.png` (sent in chat). The Bahasa Melayu text is my draft: please check it.
+- **Files:** new `js/content.js`, `js/boot.js`, `sw.js`, `version.json`, `CONTENT-TEMPLATE.md`, `.gitignore`, `cards/inbox/README.txt`, `tools/new-card.js`, `card-cutout.py`, `card-check.py`, `scan-report.js`, `make-sign.js`, `stamp-version.js`, `test-version.js`, `test-content.js`, `test-boot.js`, `tools/sign/fonts/` (Playfair Display, OFL); changed `js/intro.js` (rewritten), `js/config.js` (CARDS, USE_CARD, card colours, popup), `js/elements.js` (keys only), `js/main.js`, `js/snap.js`, `js/snap-frame.js`, `js/labels3d.js`, `js/ui-paint.js`, `index.html`, `css/style.css`, `assets/intro/motif-*.png`, `tools/make-motifs.py`, `tools/make-fake-camera.py`, `tools/compile-card.js`, `tools/test-intro.js`, `README.md`, `CLAUDE.md`. Kept local (not published): `assets/card/` (card, scan file, cut-out), `cards/report/`, `print/`.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE, pretend camera showing your card):** card found (0.3–0.7 s), pop-up plays, nothing moves after it settles, Explore starts; old test card still works. Loading screen % goes up on a slow network; second visit with the network OFF starts the camera; a new version reloads once and shows the changed text, then no more reloads; in-app card for Instagram / Facebook / WhatsApp (Open in Chrome only on Android), Copy link works, normal Chrome / Safari never see it, camera blocked → help → card. Content test passes; DRAFT check fails when switched on (as it should). Sign QR decodes. All earlier tests: see below.
+- **Not testable here:** your printed card in real light, real WhatsApp / Instagram browsers, real venue Wi-Fi, printed colours, real iPhone Safari.
+
 ### 2026-12-20 – Calm & still: no floor, fixed 3D labels, calm gestures
 - **Your change of mind:** simpler = fewer glitches. No floor placement at all. Your answers: keep "Switch to camera mode" (every phone captures in the app), calm appear (no bounce), keep the dot names, keep the pop squash.
 - **Facade:** room AR shows it floating in front of you at once (no "find the floor" wait, no yellow ring, no Move / Place here / Cancel); it stays fixed in the room. **Recenter** now in room AR too (same as camera mode). It fades in calmly (no bounce). No shadow under it.
@@ -293,29 +312,31 @@
 - After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR puts it back in front of you. **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
-- The first load downloads about 1 MB of AR code; on slow mobile data the camera may take a few seconds. **Intro.** Fix: OK for now; check at the exhibition venue.
-- Links opened inside WhatsApp/Instagram may block the camera. **Intro.** Fix: open in Chrome/Safari (say so on the sign or card).
+- The first visit downloads about 3.9 MB of AR code (a loading % shows); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
+- WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: the sign says "open in Chrome / Safari".
+- Your card files are not published yet, so the live site still shows the old test card. **Intro.** Fix: say "OK to publish".
+- The Bahasa Melayu text on the sign is Claude's draft. **Sign.** Fix: please check it.
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
 
 ## Files I still need to provide
-- Your real **card artwork** (your own digital artwork/sketch of the facade; A6 or bigger, 300 dpi, detailed, high contrast, not symmetric). Send a draft early so I can check it scans well. No QR on the front.
+- **"OK to publish"** for your card (after your lecturer has seen it)
+- A check of the **Bahasa Melayu** steps on the 4R sign
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
 - Optional: a **floor plan** (to correct how far the towers stand forward and the verandah depth)
-- Corrected **label texts** (from your Measured Drawing Report) + which parts the arrows should point to
+- Corrected **label texts** (from your Measured Drawing Report) + which parts the arrows should point to: fill in `CONTENT-TEMPLATE.md`
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Calm & still** ✅ built (no floor, model floats still, drag + pinch only, fixed 3D labels). Now your Oppo test: start → facade floats in front → walk round it → Recenter → open each element → turn it all the way round → zoom → Animate → Back.
-2. **E1 + card:** real content, exhibition readiness, printable QR, and your card artwork (send a draft early for a scan check).
+1. **E1** ✅ built. You say **"OK to publish"** → I publish your card → your Oppo test: scan the QR on the card → the app opens → point at the card → the new pop-up intro → Explore → open an element.
+2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
-- **Later (remember, not now):**
-  - The printed card will be **your own artwork/sketch of the facade**. The scan target and the "comes alive" animation will be redesigned to match it. Send a draft early for a scan check.
-  - **No QR on the front of the card.** The QR goes on the exhibition stand/poster and/or small on the back. Printable QR in Phase E.
 
 ## Questions for me
+- Pop-up intro: is 42° a good fold angle when you hold the phone over the card? Should the facade stand up more (looks thinner from above) or less?
+- Sign: is the Bahasa Melayu right? Is the QR big enough for your stand?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
 - Are the 3D label cards easy to read on your Oppo? Should they be bigger?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
