@@ -7,7 +7,7 @@
    Nothing is stretched or squeezed: x and y are real metres. Only the DEPTH is staged for the pop-up:
    the tower and the entrance bay are moved forward as whole blocks (towerOut / entranceOut) and
    plain banded side walls join them to the wing behind. This is NOT the real plan.
-   Everything is merged: 1 solid mesh + 3 small see-through meshes + 1 outline mesh.
+   Everything is merged: 1 solid mesh + 3 small see-through meshes + the outlines.
    Explore and Animate do not use this file.
    ========================================================= */
 import * as THREE from "three";
@@ -72,6 +72,7 @@ export async function buildSection(id = "A", pause = async () => {}, colours = P
   const S = SECTIONS[id], F = Facade.PARAMS, ff = F.firstFloor, T = F.wall;
   const rgb = Object.fromEntries(Object.entries(colours).filter(([k]) => k !== "name").map(([k, c]) => [k, new THREE.Color(c).toArray()]));
   const sinks = { solid: makeSink(), slots: makeSink(), lattice: makeSink(), dotLattice: makeSink() };
+  const rim = makeSink(), rimCol = new THREE.Color(colours.line).toArray();   // thin outline round the domes (they have no hard edges to draw)
   const linePos = [], pieces = [];
   const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
 
@@ -100,6 +101,14 @@ export async function buildSection(id = "A", pause = async () => {}, colours = P
         }
       }
       s.pos.push(p.subarray(0, k * 3)); s.nor.push(n.subarray(0, k * 3)); s.uv.push(u.subarray(0, k * 2)); s.col.push(cc.subarray(0, k * 3)); s.band.push(b.subarray(0, k)); s.n += k; tris += k / 3;
+      if (mat === "dome" && /onionDome|chhatri\/dome/.test(part)) {              // the dome again, a little fatter and inside out = its outline
+        const o = /chhatri/.test(part) ? 0.07 : 0.1, rp = new Float32Array(P.length), rc = new Float32Array(P.length);
+        for (let i = 0; i < count; i++) {
+          const q = i * 3, d = (i - i % 3 + [0, 2, 1][i % 3]) * 3;
+          rp[d] = P[q] + N[q] * o + x; rp[d + 1] = P[q + 1] + N[q + 1] * o + y; rp[d + 2] = P[q + 2] + N[q + 2] * o + z; rc.set(rimCol, q);
+        }
+        rim.pos.push(rp); rim.nor.push(new Float32Array(P.length)); rim.uv.push(new Float32Array(count * 2)); rim.col.push(rc); rim.band.push(new Float32Array(count)); rim.n += count;
+      }
       g.computeBoundingBox(); bb.union(g.boundingBox.clone().translate(va.set(x, y, z)));
       if (!NO_LINES.test(mat)) {
         const e = new THREE.EdgesGeometry(g, 40), E = e.attributes.position.array, l = new Float32Array(E.length);
@@ -198,7 +207,7 @@ export async function buildSection(id = "A", pause = async () => {}, colours = P
   { let n = 0; for (const l of linePos) n += l.length; const a = new Float32Array(n); let k = 0; for (const l of linePos) { a.set(l, k); k += l.length; } lines.setAttribute("position", new THREE.BufferAttribute(a, 3)); }
   return {
     id, x0: S.x0, x1: S.x1, height: Dome.PARAMS.spire.top, bands: F.bands, pieces,
-    solid: sinkGeometry(sinks.solid), lines,
+    solid: sinkGeometry(sinks.solid), rim: sinkGeometry(rim), lines,
     cutouts: [["slots", Facade.slotTexture], ["lattice", () => latticeTexture(6)], ["dotLattice", dotLatticeTexture]].filter(([k]) => sinks[k].n).map(([k, t]) => ({ name: k, geometry: sinkGeometry(sinks[k]), texture: t() })),
     tower: { x: F.towerX, z: zt, r: Tower.PARAMS.acrossFlats / 2 + Tower.PARAMS.topCorniceOut },
     entrance: S.from === "entrance" ? { x: 0, z: S.entranceOut + 1.1, w: 13.4, height: Pilaster.PARAMS.chhatri.finialTop } : null,

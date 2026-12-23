@@ -11,8 +11,8 @@
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done (smaller labels, Start AR tap + lively pop-up burst, card colours everywhere). Real label texts still to come.
-- **Overall: about 97% done.**
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done (real 3D, portrait pop-up box). Real label texts still to come.
+- **Overall: about 98% done.**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -25,7 +25,7 @@
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
-- ✅ **Intro, step 1 (E2):** loading screen → **Start AR** (your tap turns the sound on) → the camera opens → scan the card → **pop-up burst** (about 3 s): your card opens in layers like a pop-up book: songket backdrop, the sun with turning rays, 4 drifting clouds, your facade standing big with a flash of light, the songket border as a step, and a thick 3D title "MUZIUM TEKSTIL / NEGARA" with a little bounce; textile motifs spiral out towards you past the screen edges, awan larat ribbons swirl, glitter twinkles everywhere; gamelan sounds in sync (follow mute). It stays alive until "Explore the Facade". Card lost: the scene stays 2 s, then fades; it comes back when the card is found. Slow phones get fewer sparkles automatically.
+- ✅ **Intro, step 1 (E3):** loading screen → **Start AR** (your tap turns the sound on) → the camera opens → scan the card → your card opens into a **deep, portrait 3D box** (same shape as the card) and floats up to fill the phone screen, near or far from the card. Inside: songket wall, sun with rays, 4 clouds, the **real 3D building** from the entrance bay to the right tower and dome, a songket step, and the thick 3D title in the museum's sign font. One slow turn into place, then the building stays still. Move the phone and the box turns, so you see its sides. Motifs, ribbons, glitter and the gamelan sounds are kept. "Explore the Facade" frees the pop-up's memory.
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
 - ✅ **Exhibition ready** (E1): the app is saved on the phone after the first visit (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
@@ -62,6 +62,19 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-23 – E3: real 3D, portrait pop-up
+- **Your Oppo test of E2:** sound OK, other features OK. Two problems: the pop-up looked flat, and it was not portrait.
+- **Your choices:** version **A** (entrance bay → right tower), building colours **palette 2 "Like your card"** (dark brick red, cream domes, light blue roof, dark blue openings and lines), box turns at least 35° left / right and 20° up / down.
+- **New pop-up:** a deep box in the shape of your card (102 × 152). The building is our real 3D model (light version), with the entrance and the tower + dome pushed out furthest. Sun, rays, clouds, border step and title are thick pieces at different depths. Soft light from the upper left, soft shadows (drawn once, so they cost almost nothing). The cream domes have a thin dark blue outline, so they stay readable on the cream wall.
+- **Always fits:** the box floats at 87 % of the screen width, between the top buttons and "Explore the Facade", whatever the distance to the card. If a turned box is too tall for the screen, it gets a little smaller; the turn stays the same.
+- **Title:** in Berlin Sans FB Demi, from your Word PDF. Only the outlines of the 3 words are in the project; the font and the PDF are not.
+- **New card (v6):** `node tools/new-card.js` is enough. The pop-up does not use the card picture any more, so no 3D work has to be redone.
+- **Small extras:** the app name no longer covers part of the sound button; phones download about 2.8 MB less (old card pictures that nothing shows any more).
+- **Files:** new `js/popup-box.js`, `js/models/popup-building.js`, `js/popup-preview.js` (`?popup` page), `assets/intro/title-shapes.json`, `tools/make-title-shapes.py`; rewritten `js/intro.js`, `tools/test-intro.js`; changed `js/config.js`, `js/main.js`, `js/boot.js`, `js/models/facade.js` (only shares its parts), `css/style.css`, `tools/new-card.js`, `tools/scan-report.js`, `tools/stamp-version.js`, `.gitignore`, `README.md`; removed the old title letters (`title-font.json`, `make-title-font.py`) and 2 unused three.js files.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** all pass. Card near, far, tilted and off-centre: the whole box stays on screen and clear of the buttons in 9 directions, 87 % of the width from the front (82–87 % when turned far to the side on the iPhones, because the height is the limit there). The box turns 36–42° left / right and 26° up / down. Every layer at its own depth, building completely still after the turn, each sound once, card lost → held → faded → back, Restart, pop-up memory 0 after Explore. About 60,000 triangles, 27 draw calls + motifs. Speed on the test computer: 6–14 fps during the burst (light version chosen by itself). Old test card still works. All earlier tests pass too (facade, element, Animate, labels, Snap, sounds, saved copy, words, version).
+- **Card swap tested** in a throwaway copy, also with the cutting step failing. This found 2 old mistakes in the card tools, both fixed: `new-card.js` blocked its own web server and stopped, and the quick scan report said "POOR" for a good card.
+- **Not testable here:** the real speed on your Oppo (this computer has no graphics chip and always uses the light version), and how the box looks and turns in your hand with your printed card.
+
 ### 2026-12-20 – E2: smaller labels, pop-up burst intro, card colours
 - **Your Oppo test of E1:** the card scans well and the app works. Your changes: labels too big, intro too flat, use the card colours.
 - **Labels:** each card is now about **1/5 of the screen wide** (was about 1/3 on the tower), the same for every element. Title about 13 px (up to about 11 letters), text about 10–11 px on at most 2 short lines (about 22 letters). Thinner lines, smaller dots. They still turn and zoom with the model and never move. All 29 DRAFT texts shortened (listed in the chat). `CONTENT-TEMPLATE.md` + content test have the new limits.
@@ -321,7 +334,8 @@
 ## Not working yet / known issues
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: Recenter (by design).
 - The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
-- The pop-up burst speed on a real mid-range phone is untested (the test computer has no graphics chip, so it uses the light level there). **Intro.** Fix: you test on your Oppo; it lowers the detail by itself if slow.
+- The speed of the new 3D pop-up on a real phone is untested (the test computer has no graphics chip). **Intro.** Fix: you test on your Oppo; it lowers the detail by itself if slow.
+- In the pop-up, how far the entrance and tower stand forward is made bigger on purpose, to look 3D. It is not a real measurement. **Intro.** By design.
 - Labels in real room AR (walking round the model with the new 3D cards) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
@@ -335,6 +349,7 @@
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
 
 ## Files I still need to provide
+- The **new card v6** (as a .zip, because the chat changes pictures)
 - A check of the **Bahasa Melayu** steps on the 4R sign
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
@@ -343,15 +358,14 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **E2** ✅ built and published → **your Oppo test:** Start AR → scan the card → the pop-up burst → Explore → open the tower (label size) → check the colours.
-2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
-3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
-4. I refine the models (v2, v3…) whenever you send feedback.
+1. **E3** ✅ built and published → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
+2. **New card v6** (same art, new title font): send it as a .zip → I run `node tools/new-card.js` → you say "OK to publish".
+3. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
+4. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
+5. I refine the models (v2, v3…) whenever you send feedback.
 
 ## Questions for me
-- Pop-up burst: is it lively enough? Too busy? Is the 3D title easy to read?
-- Labels: are the new small cards still readable on your Oppo?
-- Colours: can you tell the 5 element colours apart easily (Dome light navy vs Pilaster light red)?
+- New 3D pop-up: does it look 3D enough straight from the front? Does it play smoothly? Is the title easy to read?
 - Sign: is the Bahasa Melayu right? Is the QR big enough for your stand?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?

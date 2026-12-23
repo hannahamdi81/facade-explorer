@@ -5,7 +5,7 @@
    C. tap a dot → element view (3D model + infographic + gestures) → Back
    ========================================================= */
 import * as THREE from "three";
-import { startIntro } from "./intro.js";
+import { startIntro, prebuildPopup } from "./intro.js";
 import { createExploreScene, prebuildFacade } from "./explore-scene.js";
 import { startRoom, PLAY_STORE_AR } from "./world-room.js";
 import { startGyro, requestMotionPermission } from "./world-gyro.js";
@@ -73,6 +73,7 @@ function showStart() {
   show("loading", false);
   if (params.has("autostart")) { sound.unlock(); sound.preloadAll(); runIntro(); return; }
   show("start-panel");
+  prebuildPopup().catch((e) => console.warn("Pop-up build failed, will try again", e));   // E3: build the 3D pop-up while this panel is read
 }
 $("btn-start").addEventListener("click", () => {
   sound.unlock();                 // inside the tap: phones allow sound from now on

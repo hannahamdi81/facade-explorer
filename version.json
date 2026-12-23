@@ -1,6 +1,6 @@
 {
- "version": "6675855dae65",
- "stamped": "2026-12-23T18:20:32.811Z",
+ "version": "fca7645abcf3",
+ "stamped": "2026-12-23T18:40:56.197Z",
  "boot": [
   {
    "path": "assets/card/card.mind",
@@ -29,52 +29,8 @@
  ],
  "files": [
   {
-   "path": "assets/card/border.png",
-   "size": 38604
-  },
-  {
-   "path": "assets/card/card-base.png",
-   "size": 1075729
-  },
-  {
    "path": "assets/card/card.mind",
    "size": 939004
-  },
-  {
-   "path": "assets/card/card.png",
-   "size": 1142860
-  },
-  {
-   "path": "assets/card/cloud-1.png",
-   "size": 8442
-  },
-  {
-   "path": "assets/card/cloud-2.png",
-   "size": 8636
-  },
-  {
-   "path": "assets/card/cloud-3.png",
-   "size": 6257
-  },
-  {
-   "path": "assets/card/cloud-4.png",
-   "size": 4361
-  },
-  {
-   "path": "assets/card/facade-cutout.png",
-   "size": 522065
-  },
-  {
-   "path": "assets/card/facade-mask.png",
-   "size": 4296
-  },
-  {
-   "path": "assets/card/facade-shadow.png",
-   "size": 40867
-  },
-  {
-   "path": "assets/card/popup.json",
-   "size": 1226
   },
   {
    "path": "assets/fonts/barlow-condensed-latin-600-normal.woff2",
@@ -165,10 +121,6 @@
    "size": 90762
   },
   {
-   "path": "assets/intro/title-font.json",
-   "size": 9860
-  },
-  {
    "path": "assets/intro/title-shapes.json",
    "size": 42718
   },
@@ -234,7 +186,7 @@
   },
   {
    "path": "css/style.css",
-   "size": 27682
+   "size": 28120
   },
   {
    "path": "css/ui-themes.css",
@@ -254,7 +206,7 @@
   },
   {
    "path": "js/config.js",
-   "size": 6640
+   "size": 6862
   },
   {
    "path": "js/content.js",
@@ -286,7 +238,7 @@
   },
   {
    "path": "js/intro.js",
-   "size": 33059
+   "size": 24557
   },
   {
    "path": "js/labels3d.js",
@@ -294,7 +246,7 @@
   },
   {
    "path": "js/main.js",
-   "size": 23071
+   "size": 23228
   },
   {
    "path": "js/model-preview.js",
@@ -338,7 +290,7 @@
   },
   {
    "path": "js/models/popup-building.js",
-   "size": 14277
+   "size": 15158
   },
   {
    "path": "js/models/tower.js",
@@ -350,11 +302,11 @@
   },
   {
    "path": "js/popup-box.js",
-   "size": 22930
+   "size": 24892
   },
   {
    "path": "js/popup-preview.js",
-   "size": 2533
+   "size": 2304
   },
   {
    "path": "js/snap-frame.js",
@@ -415,14 +367,6 @@
   {
    "path": "vendor/three/build/three.module.min.js",
    "size": 670681
-  },
-  {
-   "path": "vendor/three/examples/jsm/geometries/TextGeometry.js",
-   "size": 1308
-  },
-  {
-   "path": "vendor/three/examples/jsm/loaders/FontLoader.js",
-   "size": 3204
   },
   {
    "path": "vendor/three/examples/jsm/loaders/GLTFLoader.js",

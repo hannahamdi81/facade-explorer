@@ -15,7 +15,7 @@ const { execSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const APP = /^(index\.html|css\/|js\/|vendor\/|assets\/)/;
-const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$/i;
+const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$|^assets\/card\/(?!.*\.mind$)/i;   // card pictures: only for the sign and the tests, the app needs just the .mind file
 const BOOT = [/^vendor\/three\/build\/three\.module\.min\.js$/, /^vendor\/mindar\/mindar-image-three\.prod\.js$/,
   /^vendor\/mindar\/controller-[^/]+\.js$/, /^vendor\/mindar\/ui-[^/]+\.js$/, /^vendor\/three\/examples\/jsm\/renderers\/CSS3DRenderer\.js$/,
   /^assets\/card\/[^/]+\.mind$/]; // only the card in use (the old test card loads on demand)

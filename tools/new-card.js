@@ -6,7 +6,8 @@
      - copies it to assets/card/card.png (the newest picture in the inbox)
      - compiles assets/card/card.mind (the scanner's memory of the card)
      - reads the QR and checks it opens the live link
-     - cuts out the drawn facade for the pop-up intro (assets/card/facade-*.png + popup.json)
+     - cuts out the drawn facade for the stand sign (assets/card/facade-*.png); if that fails it warns and goes on
+       (the 3D pop-up is real 3D work in js/popup-box.js: it needs NO picture of the card and NO changes for a new card)
      - updates the card's size in js/config.js (CARDS.final.aspect)
      - makes a pretend-camera video (cards/report/card.y4m) for the tests
      - runs the scan tests (with and without the QR) and writes cards/report/scan-report.md
@@ -19,16 +20,21 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { spawn } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const INBOX = path.join(ROOT, "cards", "inbox");
 const CARD_DIR = path.join(ROOT, "assets", "card");
 const REPORT = path.join(ROOT, "cards", "report");
-const PORT = 8091;
+const PORT = +process.env.PORT || 8091;
 const LIVE = "https://hannahamdi81.github.io/facade-explorer/";
 const step = (n, msg) => console.log(`\n[${n}/8] ${msg}`);
-const run = (cmd, args, env = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, ...env } });
+// waits WITHOUT blocking: our own little web server must keep answering while a step runs
+const run = (cmd, args, env = {}) => new Promise((ok, no) => {
+  const c = spawn(cmd, args, { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, ...env } });
+  let out = ""; c.stdout.setEncoding("utf8"); c.stdout.on("data", (d) => { out += d; });
+  c.on("error", no); c.on("close", (code) => (code ? no(new Error(`${args.find((x) => /tools\//.test(x)) || cmd} stopped with code ${code}\n${out}`)) : ok(out)));
+});
 
 /* a tiny static server for the browser steps */
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
@@ -54,7 +60,7 @@ function serve() {
   fs.mkdirSync(CARD_DIR, { recursive: true }); fs.mkdirSync(path.join(CARD_DIR, "test"), { recursive: true }); fs.mkdirSync(REPORT, { recursive: true });
 
   step(1, `picture: ${pics[0].f}`);
-  const info = JSON.parse(run("python3", ["-I", "-c", `
+  const info = JSON.parse(await run("python3", ["-I", "-c", `
 import sys, json
 from PIL import Image
 im = Image.open(sys.argv[1]); dpi = im.info.get("dpi", (0, 0))[0]
@@ -68,18 +74,22 @@ print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "form
   const URL = `http://localhost:${PORT}/`;
   try {
     step(2, "compiling the scan target (assets/card/card.mind) …");
-    run("node", ["tools/compile-card.js", "/assets/card/card.png", "assets/card/card.mind"], { URL });
+    await run("node", ["tools/compile-card.js", "/assets/card/card.png", "assets/card/card.mind"], { URL });
 
     step(3, "QR check");
-    const chk = JSON.parse(run("python3", ["-I", "tools/card-check.py", "assets/card/card.png", "--noqr", "assets/card/test/card-noqr.png"]));
+    const chk = JSON.parse(await run("python3", ["-I", "tools/card-check.py", "assets/card/card.png", "--noqr", "assets/card/test/card-noqr.png"]));
     if (!chk.qr) console.log("   ⚠ no QR found on the card (fine if the QR is on the back or the stand)");
     else console.log(`   ${chk.qr.text === LIVE ? "✔" : "✘ NOT THE LIVE LINK:"} ${chk.qr.text} (about ${chk.qr.sizeMm} mm wide)`);
-    if (chk.qr) run("node", ["tools/compile-card.js", "/assets/card/test/card-noqr.png", "assets/card/test/card-noqr.mind"], { URL });
+    if (chk.qr) await run("node", ["tools/compile-card.js", "/assets/card/test/card-noqr.png", "assets/card/test/card-noqr.mind"], { URL });
 
-    step(4, "cutting out the facade for the pop-up …");
-    console.log("   " + run("python3", ["-I", "tools/card-cutout.py", "assets/card/card.png", "assets/card", "--check", "cards/report/cutout-check.png"]).trim());
-    console.log("   " + run("python3", ["-I", "tools/card-layers.py", "assets/card/card.png", "assets/card", "--check", "cards/report/layers-check.png"]).trim());
-    console.log("   check the cut line by eye: cards/report/cutout-check.png");
+    step(4, "cutting out the facade for the stand sign …");
+    try {
+      console.log("   " + (await run("python3", ["-I", "tools/card-cutout.py", "assets/card/card.png", "assets/card", "--check", "cards/report/cutout-check.png"])).trim());
+      console.log("   check the cut line by eye: cards/report/cutout-check.png");
+    } catch (e) {
+      console.log("   ⚠ could not cut out the facade from this picture. The 3D pop-up is fine, it does not use it.");
+      console.log("     Only the stand sign (tools/make-sign.js) would still show the drawing from the old card.");
+    }
 
     step(5, "card size in js/config.js");
     const cfgPath = path.join(ROOT, "js", "config.js");
@@ -91,10 +101,10 @@ print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "form
     console.log(`   CARDS.final.aspect = ${info.h} / ${info.w}`);
 
     step(6, "pretend-camera video for the tests (cards/report/card.y4m)");
-    run("python3", ["-I", "tools/make-fake-camera.py", "assets/card/card.png", "cards/report"]);
+    await run("python3", ["-I", "tools/make-fake-camera.py", "assets/card/card.png", "cards/report"]);
 
     step(7, "scan tests (takes a few minutes) …");
-    run("node", ["tools/scan-report.js", ...(process.argv.includes("--quick") ? ["--quick"] : [])], { URL });
+    await run("node", ["tools/scan-report.js", ...(process.argv.includes("--quick") ? ["--quick"] : [])], { URL });
 
     step(8, "done");
     console.log(fs.readFileSync(path.join(REPORT, "scan-report.md"), "utf8"));

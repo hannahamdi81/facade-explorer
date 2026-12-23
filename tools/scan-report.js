@@ -119,7 +119,7 @@ async function cameraRun(video, mind, label) {
   const shaky = runs.filter((r) => r.lost > 0);
   if (shaky.length) why.push(`lost and found again in: ${shaky.map((r) => r.name).join(", ")} (a little shaky)`);
   let rating = "good";
-  if (!straight.found || runs.filter((r) => r.found).length < 3) rating = "poor";
+  if (!straight.found || runs.filter((r) => r.found).length < Math.min(3, runs.length)) rating = "poor";
   else if (!foundAll || bad.length || straight.seconds > 2) rating = "OK";
 
   // QR effect

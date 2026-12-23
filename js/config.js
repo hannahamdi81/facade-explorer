@@ -7,7 +7,7 @@
    1. Put your new card picture in cards/inbox/
    2. Run  node tools/new-card.js  (or ask Claude: "compile the new card").
       It makes assets/card/card.png + card.mind (the scanner's memory of
-      your card) + the pop-up facade cut-out, and updates `aspect` below.
+      your card) and updates `aspect` below. The 3D pop-up needs no changes.
    USE_CARD picks the card: "final" = your card (assets/card/),
    "placeholder" = the old test card. Tests can force one with ?card=final.
    Your card was published on 2026-12-20 ("OK to publish").           */
@@ -21,7 +21,6 @@ const CARDS = {
     image: "assets/card/card.png",
     target: "assets/card/card.mind",
     aspect: 1794 / 1203,
-    popup: "assets/card/popup.json",             // the drawn facade that folds up (made by tools/card-cutout.py)
   },
 };
 const USE_CARD = "final";
@@ -46,16 +45,18 @@ const INTRO = {
     "assets/intro/motif-6-awan-larat.png",
   ],
   colors: ["#B23B2C", "#1E2A4A", "#FBF6EC", "#EDBBA9", "#CBD3E4"], // card colours: brick red, navy, cream, light red, light navy
-  // E2 pop-up burst (the card's layers rise, motifs spiral out, glitter, 3D title). Numbers for the BEST quality;
-  // a slow phone automatically uses about half, then a third.
-  title: ["MUZIUM TEKSTIL", "NEGARA"],   // the 3D title above the facade (letters must be in assets/intro/title-font.json)
-  titleFont: "assets/intro/title-font.json",
-  titleShapes: "assets/intro/title-shapes.json",   // E3: the title's outlines in the museum's sign font (tools/make-title-shapes.py)
+  // E3 pop-up box: a deep 3D picture box in the shape of the card (js/popup-box.js + js/models/popup-building.js)
+  section: "A",                     // which part of the building: "A" = entrance → right tower, "B" = closer crop on the tower
+  palette: 2,                       // building colours (PALETTES in js/models/popup-building.js): 2 = like the card
+  titleShapes: "assets/intro/title-shapes.json",   // the title in the museum's sign font, outlines only (tools/make-title-shapes.py)
+  boxWidth: 0.87,                   // the box fills this share of the screen width (less if the screen is short)
+  turn: [42, 26],                   // how far the box turns when you move the phone: left/right, up/down (degrees)
+  rest: [-7, 5],                    // how it rests: turned a little, seen a little from above (degrees)
+  spin: 34,                         // the one slow turn into place at the start (degrees)
+  // numbers for the BEST quality; a slow phone automatically uses about half, then a third
   motifCount: 60,                   // textile motifs bursting out in a spiral
   glitter: 520,                     // twinkling sparkles all over the screen
-  ribbons: 3,                       // awan larat ribbons swirling round the facade
-  facadeScale: 1.3,                 // how much bigger the facade stands than on the card
-  lean: [32, 72],                   // the layers lean towards your phone: min / max degrees from the card
+  ribbons: 2,                       // awan larat ribbons swirling round the box
   hold: 2.0,                        // seconds the scene stays when the card is lost, before it fades out
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
   buttonDelay: 3.0,                 // seconds after the card is found before the button appears

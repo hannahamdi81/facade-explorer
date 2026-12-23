@@ -17,7 +17,8 @@ facade-explorer/
 ├── js/elements.js      ← the 5 elements, technical part: dot anchors (3D points), arrow points, colours, models
 ├── js/boot.js          ← runs first: in-app browser card, version check, loading screen with %, saved copy
 ├── js/main.js          ← the order of the experience + buttons
-├── js/intro.js         ← A: Start tap, card scanning + the pop-up burst (layers, 3D title, motifs, glitter)
+├── js/intro.js         ← A: Start tap, card scanning + the 3D pop-up animation (place on the screen, turning, motifs, glitter, sounds)
+├── js/popup-box.js    ← A: the 3D pop-up box (frame, sun, rays, clouds, border step, title, light + shadows)
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
 ├── js/facade-dots.js   ← B: the 5 numbered dots on the 3D facade (also used by ?models)
 ├── js/world-room.js    ← B: room AR on Android (facade floats in front, Recenter)
@@ -37,10 +38,10 @@ facade-explorer/
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
 ├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
 ├── assets/
-│   ├── card/           ← YOUR card: card.png, card.mind, facade cut-out + popup.json (published)
+│   ├── card/           ← YOUR card: card.png, card.mind (the scanner's memory; the only file phones download), facade cut-out for the sign
 │   ├── images/         ← card-placeholder.png (the old test card)
 │   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
-│   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG) + title-font.json (3D title letters)
+│   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG) + title-shapes.json (outlines of the title words, not a font)
 │   └── sounds/         ← intro.mp3 + the gamelan set (burst, sparkle, title, dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
 ├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
@@ -65,7 +66,7 @@ facade-explorer/
 | **Facade size / distance** | `EXPLORE` in `js/config.js` (visitors can pinch it up to ×4: `ZOOM_MAX` in `js/explore-scene.js`) |
 | **Dot positions** | Open the live link with `?edit&skip` at the end → tap the 3D facade → copy the `anchor: [x, y, z]` numbers (facade metres) into `js/elements.js`. Check them on `?models=facade` |
 | **Label arrows** | `labels` in `js/elements.js`: `key` (matches the text in `js/content.js`) + `point` = where the line touches the model (metres on the model: x from the centre line, y = height above the model's floor, z = towards you; check them with `?models&labels`). Left/right is chosen automatically (placed once, cards never overlap in the front view) |
-| **Intro pop-up** | `INTRO.popup` in `js/config.js`: fold angle (42°) + time. The cut-out is made by `tools/card-cutout.py` |
+| **Intro pop-up** | `INTRO` in `js/config.js`: `section` (A = entrance → right tower, B = close on the tower), `palette` (1 to 4), `boxWidth`, `turn` (how far it turns). Preview without a card: `?popup` (add `&palette=1` … `&palette=4`, `&yaw=35`, `&pitch=20`; drag to turn) |
 | **Arch types** | `types` under Arches in `js/elements.js` (frame order: top-left, top-right, bottom-centre) |
 
 ## Testing links
@@ -82,7 +83,7 @@ facade-explorer/
 ## New card (one command)
 1. Put the new card picture in `cards/inbox/` (PNG is best; JPG / WebP work too).
 2. Run `node tools/new-card.js` (or ask Claude: "compile the new card"). It needs no web server.
-3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade and splits the card into pop-up layers (sun, clouds, border: `tools/card-layers.py`), updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
+3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade for the stand sign (if that fails it only warns: the 3D pop-up does not use the card picture), updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
 4. Read `cards/report/scan-report.md` (good / OK / poor + why) and check the cut line in `cards/report/cutout-check.png`.
 5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (done: your card is live).
 

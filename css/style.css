@@ -357,8 +357,11 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
 .start-card .ar-btn-primary { min-width: 190px; }
 
 /* E2: narrow phones (iPhone SE): the Playfair app name is wider than the old font */
+.chip-title { max-width: calc(100vw - 92px); }                /* never under the sound button */
+.chip-title span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 480px) { .chip-title { gap: 6px; padding-right: 29px; } .chip-title span { font: 500 11px/1 var(--head); letter-spacing: .02em; } }
+@media (max-width: 400px) { .chip-title b { font-size: 13px; } .chip-title span { font-size: 10px; letter-spacing: 0; } }
 @media (max-width: 380px) {
-  .chip-title { max-width: calc(100vw - 92px); }
-  .chip-title span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .chip-title span { display: none; }            /* very narrow phones: only the app name, not a cut-off "MUZIU..." */
   .element-title { font-size: 15px; }
 }

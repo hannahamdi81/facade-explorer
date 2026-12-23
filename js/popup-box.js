@@ -6,8 +6,7 @@
    LIGHT: fixed in the box, from the upper left (calculated in the material, no three.js lights).
    SHADOWS: ONE shadow picture, taken once from the light when the box is finished (bakeShadow), then only
    looked up. Each piece remembers its final place, so its shadow never swims while it moves.
-   Nothing here depends on the card picture: a new card only changes CARD.aspect (and the sun / cloud
-   places, if popup.json has them).
+   Nothing here is cut out of the card picture: a new card with the same art only changes CARD.aspect.
    ========================================================= */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -25,7 +24,7 @@ export const LAYOUT = {
   B: { scale: 0.0385, wingZ: -0.075, depth: 0.38, sun: { x: -0.1, y: 0.56, r: 0.25 }, stageFront: 0.245,
        title: { align: "left", y: 0.64, z: 0.05 }, clouds: [[-0.35, 0.99, -0.15, 0.17, MIST], [-0.02, 0.91, -0.10, 0.17, CREAM], [0.39, 0.74, -0.06, 0.15, CREAM], [-0.37, 0.70, 0.02, 0.16, MIST]] },
 };
-const NO_CAST = /^(frame|wall|title)$/;      // these would throw big hard shadows on the songket wall: it has a painted soft shade instead
+const NO_CAST = /^(frame|wall|title|rim)$/;      // these would throw big hard shadows on the songket wall: it has a painted soft shade instead
 const STAGE_H = 0.085, RIM = 0.05;       // songket step height, frame width
 
 /* ---------- the one material: flat colour (vertex colours / bands / picture) + light + shadow ---------- */
@@ -37,7 +36,7 @@ void main(){ vCol = color; vUv2 = uv; vBand = aBand; vY = position.y; vN = norma
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAG = `
 varying vec3 vCol; varying vec2 vUv2; varying float vBand; varying float vY; varying vec3 vN; varying vec3 vBox;
-uniform vec3 uTint, uCream, uLight; uniform vec2 uBands[24]; uniform float uOpacity, uShadowOn; uniform sampler2D uMap; uniform highp sampler2D uShadow; uniform mat4 uShadowM; uniform vec2 uTexel;
+uniform vec3 uTint, uCream, uLight; uniform float uOpacity, uShadowOn, uSoft; uniform sampler2D uBands; uniform sampler2D uMap; uniform highp sampler2D uShadow; uniform mat4 uShadowM; uniform vec2 uTexel;
 float lit(vec2 o, vec3 p){ return step(p.z, texture2D(uShadow, p.xy + o * uTexel).r); }
 void main(){
   vec4 base = vec4(vCol * uTint, uOpacity);
@@ -47,19 +46,16 @@ void main(){
       if (m.a < 0.5) discard; base.a = uOpacity;
     #endif
   #endif
-  if (vBand > 0.5) { bool brick = false; for (int i = 0; i < 24; i++) if (vY >= uBands[i].x && vY < uBands[i].y) brick = true; if (!brick) base.rgb = uCream; }
+  if (vBand > 0.5 && texture2D(uBands, vec2(vY / 20.0, 0.5)).r < 0.5) base.rgb = uCream;      // brick or plaster band at this height
   vec3 n = normalize(vN); float nl = dot(n, uLight);
   float s = 1.0;
   #ifdef SHADOWS
     vec3 p = (uShadowM * vec4(vBox + n * 0.004, 1.0)).xyz * 0.5 + 0.5;
     if (all(greaterThan(p, vec3(0.0))) && all(lessThan(p, vec3(1.0)))) {
       p.z -= 0.0016;
-      #if SHADOWS > 1
-        s = (lit(vec2(0.0), p) + lit(vec2(-1.4, 0.5), p) + lit(vec2(1.3, -0.6), p) + lit(vec2(0.5, 1.4), p) + lit(vec2(-0.5, -1.4), p)
+      if (uSoft > 0.5) s = (lit(vec2(0.0), p) + lit(vec2(-1.4, 0.5), p) + lit(vec2(1.3, -0.6), p) + lit(vec2(0.5, 1.4), p) + lit(vec2(-0.5, -1.4), p)
            + lit(vec2(-2.8, -1.6), p) + lit(vec2(2.8, 1.5), p) + lit(vec2(1.6, -2.8), p) + lit(vec2(-1.6, 2.8), p)) / 9.0;
-      #else
-        s = lit(vec2(0.0), p);
-      #endif
+      else s = lit(vec2(0.0), p);           // slow phones: one lookup, harder edge
     }
     s = mix(1.0, s, uShadowOn);
   #endif
@@ -117,7 +113,7 @@ function cloudGeometry(w, hex) {
   };
   const body = paintSides(slab(outline(0), 0.16, 0, 0.012), hex, hex), rim = paintGeometry(slab(outline(0.022), 0.09, 0.035), BLUE);
   const curl = []; for (let i = 0; i <= 16; i++) { const a = -0.3 + i / 16 * Math.PI * 2.4, r = 0.09 * (1 - i / 22); curl.push(new THREE.Vector3(-0.33 + r * Math.cos(a), 0.055 + r * Math.sin(a), 0.165)); }
-  const spiral = paintGeometry(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl), 20, 0.009, 4), BLUE);
+  const spiral = paintGeometry(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl), 16, 0.009, 3), BLUE);
   return merge([body, rim, spiral]).scale(w, w, w * 0.9);
 }
 
@@ -130,7 +126,7 @@ function raysGeometry(r) {                              // red rays + a dashed d
 
 /* the stage: the building stands on it; its front face carries the songket border as raised triangles */
 function stageGeometry(w, y0, z0, z1) {
-  const h = STAGE_H, list = [paintGeometry(block(-w / 2, w / 2, y0, y0 + h - 0.004, z0, z1), RED)];
+  const h = STAGE_H, list = [paintGeometry(block(-w / 2, w / 2, y0 + 0.004, y0 + h - 0.004, z0, z1), RED)];
   list.push(paintGeometry(block(-w / 2 - 0.006, w / 2 + 0.006, y0 + h - 0.012, y0 + h, z0, z1 + 0.012), "#F1E2CE"), paintGeometry(block(-w / 2 - 0.006, w / 2 + 0.006, y0, y0 + 0.012, z0, z1 + 0.012), CREAM));
   const teeth = (len, place) => {
     const n = Math.round(len / 0.05), s = len / n, a = y0 + 0.012, b = y0 + h - 0.024;
@@ -157,11 +153,11 @@ function frameGeometry(H, depth) {
   const rectPath = (x, y) => new THREE.Path([V2(-x, -y), V2(-x, y), V2(x, y), V2(x, -y)]);
   const ring = (outer, x, y) => { outer.holes.push(rectPath(x, y)); return outer; };
   const ix = w - RIM, iy = h - RIM;
-  list.push(paintSides(slab(ring(poly(pts), ix, iy), 0.04, -0.04), TAN, "#D8C8A6"));
-  list.push(paintSides(slab(ring(poly([[-ix - 0.03, -iy - 0.03], [ix + 0.03, -iy - 0.03], [ix + 0.03, iy + 0.03], [-ix - 0.03, iy + 0.03]]), ix, iy), 0.022, -0.006), CREAM, CREAM));
-  list.push(paintSides(slab(ring(poly([[-ix - 0.008, -iy - 0.008], [ix + 0.008, -iy - 0.008], [ix + 0.008, iy + 0.008], [-ix - 0.008, iy + 0.008]]), ix, iy), 0.026, -0.006), BLUE, BLUE));
+  list.push(paintSides(slab(ring(poly(pts), ix + 0.004, iy + 0.004), 0.04, -0.04), TAN, "#D8C8A6"));
+  list.push(paintSides(slab(ring(poly([[-ix - 0.03, -iy - 0.03], [ix + 0.03, -iy - 0.03], [ix + 0.03, iy + 0.03], [-ix - 0.03, iy + 0.03]]), ix + 0.004, iy + 0.004), 0.022, -0.006), CREAM, CREAM));
+  list.push(paintSides(slab(ring(poly([[-ix - 0.008, -iy - 0.008], [ix + 0.008, -iy - 0.008], [ix + 0.008, iy + 0.008], [-ix - 0.008, iy + 0.008]]), ix, iy), 0.052, -0.032), BLUE, BLUE));
   const t = 0.02;                                       // the four side walls of the box
-  for (const s of [-1, 1]) { list.push(paintGeometry(block(Math.min(s * ix, s * (ix + t)), Math.max(s * ix, s * (ix + t)), -iy - t, iy + t, -depth, -0.04), "#F3E6D6")); list.push(paintGeometry(block(-ix, ix, Math.min(s * iy, s * (iy + t)), Math.max(s * iy, s * (iy + t)), -depth, -0.04), "#F3E6D6")); }
+  for (const s of [-1, 1]) { list.push(paintGeometry(block(Math.min(s * (ix + 0.002), s * (ix + t)), Math.max(s * (ix + 0.002), s * (ix + t)), -iy - t, iy + t, -depth, -0.04), "#F3E6D6")); list.push(paintGeometry(block(-ix, ix, Math.min(s * iy, s * (iy + t)), Math.max(s * iy, s * (iy + t)), -depth, -0.04), "#F3E6D6")); }
   list.push(paintGeometry(block(-ix - t, ix + t, -iy - t, iy + t, -depth - 0.012, -depth - 0.001), TAN));
   return merge(list);
 }
@@ -186,16 +182,19 @@ function titleGeometry(shapes, T, H) {                  // two lines of thick le
 }
 
 /* ======================= BUILD THE BOX ======================= */
-export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, pause = async () => {} } = {}) {
+export async function buildPopupBox({ section = "A", palette = INTRO.palette || 2, shadows = 1, pause = async () => {} } = {}) {
   const [titleShapes, building] = await Promise.all([fetch(INTRO.titleShapes).then((r) => r.json()), buildSection(section, pause, PALETTES[palette])]);
   const H = CARD.aspect, L = LAYOUT[section], root = new THREE.Group(), parts = {}, disposables = [], materials = [];
   const uShadow = { value: null }, uShadowM = { value: new THREE.Matrix4() }, uTexel = { value: V2(1 / 1024, 1 / 1024) }, uShadowOn = { value: 1 }, uOpacity = { value: 1 };
-  const bands = Array.from({ length: 24 }, (_, i) => V2(...(building.bands[i] || [1e9, 1e9])));
+  const bandPx = new Uint8Array(1000 * 4);             // the brick bands as a tiny picture (2 cm per pixel, 0 … 20 m)
+  for (let i = 0; i < 1000; i++) if (building.bands.some(([a, b]) => (i + 0.5) / 50 >= a && (i + 0.5) / 50 < b)) bandPx[i * 4] = 255;
+  const bands = new THREE.DataTexture(bandPx, 1000, 1); bands.needsUpdate = true; disposables.push(bands);
+  const uSoft = { value: 1 };
   const own = (x) => { disposables.push(x); return x; };
   const material = ({ map = null, cut = false, side = THREE.FrontSide } = {}) => {
-    const defines = {}; if (map) defines.USE_PICTURE = 1; if (cut) defines.CUT = 1; if (shadows) defines.SHADOWS = shadows;
+    const defines = {}; if (map) defines.USE_PICTURE = 1; if (cut) defines.CUT = 1; if (shadows) defines.SHADOWS = 1;
     const m = own(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side, defines,
-      uniforms: { uTint: { value: new THREE.Color(1, 1, 1) }, uCream: { value: new THREE.Color(PALETTES[palette].band) }, uLight: { value: LIGHT }, uBands: { value: bands }, uOpacity, uShadowOn, uMap: { value: map }, uShadow, uShadowM, uTexel, uFinal: { value: new THREE.Matrix4() }, uFinalN: { value: new THREE.Matrix3() } } }));
+      uniforms: { uTint: { value: new THREE.Color(1, 1, 1) }, uCream: { value: new THREE.Color(PALETTES[palette].band) }, uLight: { value: LIGHT }, uBands: { value: bands }, uOpacity, uShadowOn, uSoft, uMap: { value: map }, uShadow, uShadowM, uTexel, uFinal: { value: new THREE.Matrix4() }, uFinalN: { value: new THREE.Matrix3() } } }));
     m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
     materials.push(m); return m;
   };
@@ -216,7 +215,7 @@ export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, p
   const mid = (building.x0 + building.x1) / 2, B = new THREE.Group(); B.name = "building"; root.add(B); parts.building = B;
   B.scale.setScalar(L.scale); B.position.set(-mid * L.scale, floorY, L.wingZ);
   const addB = (g, opts, name) => { const m = new THREE.Mesh(own(g), material(opts)); m.name = name; B.add(m); };
-  addB(building.solid, {}, "solid");
+  addB(building.solid, {}, "solid"); addB(building.rim, {}, "rim");
   for (const c of building.cutouts) { own(c.texture); addB(c.geometry, { map: c.texture, cut: true, side: THREE.DoubleSide }, c.name); }
   const lineMat = own(new THREE.LineBasicMaterial({ color: PALETTES[palette].line, transparent: true, opacity: 0.8 }));
   const lines = new THREE.LineSegments(own(building.lines), lineMat); lines.name = "outlines"; B.add(lines); parts.outlines = lines;
@@ -231,6 +230,8 @@ export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, p
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   root.traverse((o) => { if (o.isMesh) { const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld); o.material.uniforms.uFinal.value.copy(m); o.material.uniforms.uFinalN.value.getNormalMatrix(m); } });
+  const depths = {};                                    // z range of every layer (tests: they must stand at different depths)
+  for (const [k, g] of Object.entries(parts)) { if (k === "outlines") continue; const b = new THREE.Box3().setFromObject(g); depths[k] = [+b.min.z.toFixed(3), +b.max.z.toFixed(3)]; }
   const fit = [], corners = (x0, x1, y0, y1, z0, z1) => { for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) fit.push(new THREE.Vector3(x, y, z)); };
   const bx = (x) => (x - mid) * L.scale, bz = (z) => z * L.scale + L.wingZ, by = (y) => y * L.scale + floorY;
   corners(-0.512, 0.512, -H / 2 - 0.012, H / 2 + 0.012, -0.04, 0.02); corners(-ix - 0.02, ix + 0.02, -iy - 0.02, iy + 0.02, -L.depth - 0.012, -L.depth);
@@ -251,7 +252,8 @@ export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, p
     uShadowM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); uTexel.value.set(1 / size, 1 / size);
     // a separate scene with plain copies in box space (the real pieces may already be moving)
     const sc = new THREE.Scene(), solid = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }), cuts = [];
-    root.traverse((o) => { if (!o.isMesh || NO_CAST.test(o.name)) return; const U = o.material.uniforms; let m = solid;
+    root.traverse((o) => { if (!o.isMesh || !o.material.uniforms || !o.material.uniforms.uFinal || NO_CAST.test(o.name)) return;      // (motifs and glitter are not part of the box)
+      const U = o.material.uniforms; let m = solid;
       if (o.material.defines.CUT) { m = new THREE.MeshBasicMaterial({ map: U.uMap.value, alphaTest: 0.5, side: THREE.DoubleSide, colorWrite: false }); cuts.push(m); }
       const c = new THREE.Mesh(o.geometry, m); c.matrixAutoUpdate = false; c.matrix.copy(U.uFinal.value); c.frustumCulled = false; sc.add(c); });
     const old = renderer.getRenderTarget(), auto = renderer.autoClear; renderer.autoClear = true;
@@ -259,26 +261,46 @@ export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, p
     solid.dispose(); cuts.forEach((m) => m.dispose()); uShadow.value = target.depthTexture;
   }
 
-  const stats = () => { let triangles = 0, draws = 0; root.traverse((o) => { if (o.isMesh) { triangles += o.geometry.attributes.position.count / 3; draws++; } else if (o.isLineSegments) draws++; }); return { triangles: Math.round(triangles), building: Math.round(building.pieces.reduce((a, p) => a + p.triangles, 0)), lines: lines.geometry.attributes.position.count / 2, draws }; };
-  return { root, parts, layout: L, H, fit, bakeShadow, stats, uShadowOn, uOpacity, lineMat, materials,
+  const stats = () => { let triangles = 0, draws = 0; root.traverse((o) => { if (o.isMesh) { triangles += o.geometry.attributes.position.count / 3; draws++; } else if (o.isLineSegments) draws++; }); return { triangles: Math.round(triangles), buildingTriangles: Math.round(building.pieces.reduce((a, p) => a + p.triangles, 0)), lines: lines.geometry.attributes.position.count / 2, draws, depths }; };
+  /* card lost: fade everything together */
+  function setFade(k) {
+    uOpacity.value = k; lineMat.opacity = 0.8 * k;
+    for (const m of materials) m.transparent = k < 1;
+  }
+  return { root, parts, layout: L, H, fit, building: { scale: L.scale, floorY }, bakeShadow, stats, setFade, uShadowOn, uSoft,
     dispose() { root.removeFromParent(); for (const d of disposables) d.dispose(); if (target) { target.depthTexture.dispose(); target.dispose(); target = null; } uShadow.value = null; } };
 }
 
 /* ======================= FIT TO THE SCREEN =======================
    Finds where the box must float (camera space) so that, turned by `quat`, all `points` fit inside `area`
    and it is as big as possible. area = { x0, x1, y0, y1 } in −1…1 screen units (y up).
-   The size never changes, only the distance: nearer = bigger. Turned box too wide → it moves a little further away. */
-const _v = new THREE.Vector3();
-export function fitPosition(points, quat, camera, area, out = new THREE.Vector3(), size = 1) {
-  const py = camera.projectionMatrix.elements[5], px = camera.projectionMatrix.elements[0];
-  const P = points.map((p) => _v.copy(p).applyQuaternion(quat).multiplyScalar(size).clone());
-  let d = 3 * size, x = 0, y = 0; const W = area.x1 - area.x0, Hh = area.y1 - area.y0;
-  for (let k = 0; k < 14; k++) {
-    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
-    for (const p of P) { const z = Math.max(0.05 * size, d - p.z), sx = (p.x + x) * px / z, sy = (p.y + y) * py / z; a0 = Math.min(a0, sx); a1 = Math.max(a1, sx); b0 = Math.min(b0, sy); b1 = Math.max(b1, sy); }
-    const f = Math.max((a1 - a0) / W, (b1 - b0) / Hh);
-    x += ((area.x0 + area.x1) / 2 - (a0 + a1) / 2) * d / px; y += ((area.y0 + area.y1) / 2 - (b0 + b1) / 2) * d / py;
-    d *= 1 + (f - 1) * 0.9;
-  }
-  return out.set(x, y, -d);
+   The size never changes, only the distance: nearer = bigger. Turned box too wide → it moves a little further away.
+   Give it the same `state` every frame: it starts from the last answer, so a few steps are enough. */
+export function createFitter(points, size = 1) {
+  const n = points.length, P = new Float32Array(n * 3), v = new THREE.Vector3(), state = { d: 3 * size, x: 0, y: 0, fresh: true };
+  return (quat, camera, area, out) => {
+    const E = camera.projectionMatrix.elements, px = E[0], py = E[5], W = area.x1 - area.x0, H = area.y1 - area.y0, s = state;
+    for (let i = 0; i < n; i++) v.copy(points[i]).applyQuaternion(quat).multiplyScalar(size).toArray(P, i * 3);
+    for (let k = s.fresh ? 20 : 5; k > 0; k--) {
+      let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+      for (let i = 0; i < n * 3; i += 3) {
+        const z = Math.max(0.05 * size, s.d - P[i + 2]), sx = (P[i] + s.x) * px / z, sy = (P[i + 1] + s.y) * py / z;
+        if (sx < a0) a0 = sx; if (sx > a1) a1 = sx; if (sy < b0) b0 = sy; if (sy > b1) b1 = sy;
+      }
+      s.x += ((area.x0 + area.x1) / 2 - (a0 + a1) / 2) * s.d / px; s.y += ((area.y0 + area.y1) / 2 - (b0 + b1) / 2) * s.d / py;
+      s.d *= 1 + (Math.max((a1 - a0) / W, (b1 - b0) / H) - 1) * 0.9;
+    }
+    s.fresh = false;
+    return out.set(s.x, s.y, -s.d);
+  };
+}
+
+/* the free part of the screen: `share` of the width, between the top chip / sound button and the Explore button */
+export function freeArea(share = 0.87) {
+  const rect = (sel) => {                               // also measures buttons that are still hidden
+    const el = document.querySelector(sel); if (!el) return null;
+    const was = el.hidden; el.hidden = false; const r = el.getBoundingClientRect(); el.hidden = was; return r;
+  };
+  const top = Math.max(rect("#btn-mute").bottom, rect(".chip-title").bottom) + 8, bottom = rect("#btn-explore").top - 10;
+  return { x0: -share, x1: share, y0: 1 - 2 * bottom / innerHeight, y1: 1 - 2 * top / innerHeight, top, bottom };
 }
