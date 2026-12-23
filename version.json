@@ -1,6 +1,6 @@
 {
- "version": "2006f6095a7d",
- "stamped": "2026-12-20T14:08:34.828Z",
+ "version": "e6df3172b32e",
+ "stamped": "2026-12-23T18:12:06.492Z",
  "boot": [
   {
    "path": "assets/card/card.mind",
@@ -169,6 +169,10 @@
    "size": 9860
   },
   {
+   "path": "assets/intro/title-shapes.json",
+   "size": 42718
+  },
+  {
    "path": "assets/sounds/burst.mp3",
    "size": 8685
   },
@@ -246,11 +250,11 @@
   },
   {
    "path": "js/boot.js",
-   "size": 8485
+   "size": 8576
   },
   {
    "path": "js/config.js",
-   "size": 6506
+   "size": 6640
   },
   {
    "path": "js/content.js",
@@ -322,7 +326,7 @@
   },
   {
    "path": "js/models/facade.js",
-   "size": 24623
+   "size": 24651
   },
   {
    "path": "js/models/index.js",
@@ -333,12 +337,24 @@
    "size": 23472
   },
   {
+   "path": "js/models/popup-building.js",
+   "size": 13096
+  },
+  {
    "path": "js/models/tower.js",
    "size": 18847
   },
   {
    "path": "js/offscreen-capture.js",
    "size": 4192
+  },
+  {
+   "path": "js/popup-box.js",
+   "size": 22869
+  },
+  {
+   "path": "js/popup-preview.js",
+   "size": 2484
   },
   {
    "path": "js/snap-frame.js",

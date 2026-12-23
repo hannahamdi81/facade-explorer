@@ -10,3 +10,10 @@ cards/report/
 # test output
 tools/out/
 node_modules/
+
+# the museum's sign font is commercial: never publish the font file or the Word PDF that holds it
+# (only the title's outlines, assets/intro/title-shapes.json)
+*.ttf
+*.otf
+BRLNS*
+cards/font/

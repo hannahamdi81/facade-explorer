@@ -107,7 +107,7 @@ function hipRoof(x0, x1, zF, zB, yE, yR) {
 }
 
 /* see-through balustrade slots, painted on (a few triangles instead of cutting every slot) */
-function slotTexture() {
+export function slotTexture() {
   const c = document.createElement("canvas"); c.width = 32; c.height = 64;
   const g = c.getContext("2d");
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 32, 64);
@@ -117,7 +117,7 @@ function slotTexture() {
   return t;
 }
 /* a balustrade panel from x0 to x1, y0 to y1, depth d around z: front + back faces with slots, solid ends */
-function slotPanel(x0, x1, y0, y1, z, d, spacing = 0.24) {
+export function slotPanel(x0, x1, y0, y1, z, d, spacing = 0.24) {
   const n = Math.max(1, Math.round((x1 - x0) / spacing)), geos = [];
   for (const side of [1, -1]) {
     const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0);
@@ -129,10 +129,10 @@ function slotPanel(x0, x1, y0, y1, z, d, spacing = 0.24) {
   return geos;
 }
 
-const footOf = (a) => Math.abs(archCurve(a)[0][0]);     // half width of an arch at its feet
+export const footOf = (a) => Math.abs(archCurve(a)[0][0]);     // half width of an arch at its feet
 
 /* ---------- the pinnacle bay (only in the facade) ---------- */
-function buildPinnacle(M, P, cx, width) {
+export function buildPinnacle(M, P, cx, width) {
   const Q = P.pinnacle, h = width / 2, T = P.wall, add = (part, mat, ...g) => M.add(part, mat, ...g);
   const move = (g) => g.translate(cx, 0, 0);
   // wall with the ground-floor twin arches and the first-floor round arch cut out

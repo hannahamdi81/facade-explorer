@@ -50,6 +50,7 @@ const INTRO = {
   // a slow phone automatically uses about half, then a third.
   title: ["MUZIUM TEKSTIL", "NEGARA"],   // the 3D title above the facade (letters must be in assets/intro/title-font.json)
   titleFont: "assets/intro/title-font.json",
+  titleShapes: "assets/intro/title-shapes.json",   // E3: the title's outlines in the museum's sign font (tools/make-title-shapes.py)
   motifCount: 60,                   // textile motifs bursting out in a spiral
   glitter: 520,                     // twinkling sparkles all over the screen
   ribbons: 3,                       // awan larat ribbons swirling round the facade

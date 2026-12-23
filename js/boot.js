@@ -138,6 +138,7 @@
     B.phase = "app";
     if (q.has("models")) return import("./model-preview.js").then((m) => m.startPreview());
     if (q.has("style")) return import("./style-preview.js").then((m) => m.startPreview());
+    if (q.has("popup")) return import("./popup-preview.js").then((m) => m.startPreview());
     return import("./main.js");
   }
 
