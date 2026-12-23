@@ -11,9 +11,9 @@
    ========================================================= */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { buildSection, COLOURS } from "./models/popup-building.js";
+import { buildSection, COLOURS, PALETTES } from "./models/popup-building.js";
 
-const { maroon: MAROON, cream: CREAM, blue: BLUE } = COLOURS;
+const { cream: CREAM, blue: BLUE } = COLOURS;
 const RED = INTRO.colors[0], BLUSH = INTRO.colors[3], MIST = INTRO.colors[4], TAN = "#EBE0C9";
 const V2 = (x, y) => new THREE.Vector2(x, y);
 export const LIGHT = new THREE.Vector3(-0.62, 0.95, 1.25).normalize();        // direction TO the light, in box space
@@ -186,8 +186,8 @@ function titleGeometry(shapes, T, H) {                  // two lines of thick le
 }
 
 /* ======================= BUILD THE BOX ======================= */
-export async function buildPopupBox({ section = "A", shadows = 2, pause = async () => {} } = {}) {
-  const [titleShapes, building] = await Promise.all([fetch(INTRO.titleShapes).then((r) => r.json()), buildSection(section, pause)]);
+export async function buildPopupBox({ section = "A", palette = 1, shadows = 2, pause = async () => {} } = {}) {
+  const [titleShapes, building] = await Promise.all([fetch(INTRO.titleShapes).then((r) => r.json()), buildSection(section, pause, PALETTES[palette])]);
   const H = CARD.aspect, L = LAYOUT[section], root = new THREE.Group(), parts = {}, disposables = [], materials = [];
   const uShadow = { value: null }, uShadowM = { value: new THREE.Matrix4() }, uTexel = { value: V2(1 / 1024, 1 / 1024) }, uShadowOn = { value: 1 }, uOpacity = { value: 1 };
   const bands = Array.from({ length: 24 }, (_, i) => V2(...(building.bands[i] || [1e9, 1e9])));
@@ -195,7 +195,7 @@ export async function buildPopupBox({ section = "A", shadows = 2, pause = async 
   const material = ({ map = null, cut = false, side = THREE.FrontSide } = {}) => {
     const defines = {}; if (map) defines.USE_PICTURE = 1; if (cut) defines.CUT = 1; if (shadows) defines.SHADOWS = shadows;
     const m = own(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side, defines,
-      uniforms: { uTint: { value: new THREE.Color(1, 1, 1) }, uCream: { value: new THREE.Color(CREAM) }, uLight: { value: LIGHT }, uBands: { value: bands }, uOpacity, uShadowOn, uMap: { value: map }, uShadow, uShadowM, uTexel, uFinal: { value: new THREE.Matrix4() }, uFinalN: { value: new THREE.Matrix3() } } }));
+      uniforms: { uTint: { value: new THREE.Color(1, 1, 1) }, uCream: { value: new THREE.Color(PALETTES[palette].band) }, uLight: { value: LIGHT }, uBands: { value: bands }, uOpacity, uShadowOn, uMap: { value: map }, uShadow, uShadowM, uTexel, uFinal: { value: new THREE.Matrix4() }, uFinalN: { value: new THREE.Matrix3() } } }));
     m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
     materials.push(m); return m;
   };
@@ -218,7 +218,7 @@ export async function buildPopupBox({ section = "A", shadows = 2, pause = async 
   const addB = (g, opts, name) => { const m = new THREE.Mesh(own(g), material(opts)); m.name = name; B.add(m); };
   addB(building.solid, {}, "solid");
   for (const c of building.cutouts) { own(c.texture); addB(c.geometry, { map: c.texture, cut: true, side: THREE.DoubleSide }, c.name); }
-  const lineMat = own(new THREE.LineBasicMaterial({ color: BLUE, transparent: true, opacity: 0.8 }));
+  const lineMat = own(new THREE.LineBasicMaterial({ color: PALETTES[palette].line, transparent: true, opacity: 0.8 }));
   const lines = new THREE.LineSegments(own(building.lines), lineMat); lines.name = "outlines"; B.add(lines); parts.outlines = lines;
   // 4. stage + songket border
   piece("stage", stageGeometry(ix * 2 - 0.004, -iy - 0.03, -L.depth, L.stageFront));

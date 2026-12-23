@@ -26,6 +26,15 @@ export const VERSION = "v1";
 
 export const COLOURS = { maroon: "#7B1E1E", cream: "#FBF6EC", blue: "#1B2A52" };
 
+/* the building's colours: brick + band = the stripes, dome, tip = finials + spires, roof, open = openings in shadow,
+   iron = gates + shutters, door, line = thin outlines */
+export const PALETTES = {
+  1: { name: "Maroon + dark blue", brick: "#7B1E1E", band: "#FBF6EC", dome: "#1B2A52", tip: "#1B2A52", roof: "#1B2A52", open: "#1B2A52", iron: "#1B2A52", door: "#7B1E1E", line: "#1B2A52" },
+  2: { name: "Like your card", brick: "#7E2A26", band: "#FBF6EC", dome: "#FBF6EC", tip: "#FBF6EC", roof: "#CBD3E4", open: "#1E2A4A", iron: "#1E2A4A", door: "#7E2A26", line: "#1E2A4A" },
+  3: { name: "Brick red + soft blue", brick: "#B23B2C", band: "#FBF6EC", dome: "#4A6298", tip: "#34497A", roof: "#7F92BC", open: "#26355F", iron: "#34497A", door: "#B23B2C", line: "#26355F" },
+  4: { name: "Maroon + songket gold", brick: "#7B1E1E", band: "#FBF1DC", dome: "#D9A23F", tip: "#B9822A", roof: "#1B2A52", open: "#1B2A52", iron: "#1B2A52", door: "#B9822A", line: "#3A2130" },
+};
+
 /* ====== EDIT HERE (metres) ====== */
 export const SECTIONS = {
   A: { from: "entrance", x0: -6.75, x1: 38.83, towerOut: 9.8, entranceOut: 7.2, detail: 0.28, towerDetail: 0.3 },
@@ -33,13 +42,16 @@ export const SECTIONS = {
 };
 const ROOF_BACK = -6;           // the roof is only built up to its ridge (the back is never seen)
 
-/* which colour each part gets. "band" = maroon / cream by height */
+/* which colour each part gets. "striped" = brick / band by height */
 function paint(part, mat) {
-  if (mat === "banded") return "band";
-  if (mat === "brick" || mat === "door") return "maroon";
-  if (/serratedParapet|drum|^base$/.test(part)) return "cream";
-  if (mat === "plaster" || /lattice|slots|Lattice/.test(mat)) return "cream";
-  return "blue";                // domes, finials, iron work, shutters, glass, openings in shadow, roof
+  if (mat === "banded") return "striped";
+  if (mat === "brick") return "brick";
+  if (mat === "door") return "door";
+  if (mat === "roof") return "roof";
+  if (/serratedParapet|drum|^base$/.test(part)) return "band";
+  if (mat === "plaster" || /lattice|slots|Lattice/.test(mat)) return /finial/i.test(part) ? "tip" : "band";
+  if (mat === "dome") return /finial|spire/i.test(part) ? "tip" : "dome";
+  return /iron|shutter/.test(mat) ? "iron" : "open";
 }
 const NO_LINES = /^(iron|lattice|dotLattice|slots|shade)$/;
 
@@ -56,9 +68,9 @@ function sinkGeometry(s) {
   return g;
 }
 
-export async function buildSection(id = "A", pause = async () => {}) {
+export async function buildSection(id = "A", pause = async () => {}, colours = PALETTES[1]) {
   const S = SECTIONS[id], F = Facade.PARAMS, ff = F.firstFloor, T = F.wall;
-  const rgb = Object.fromEntries(Object.entries(COLOURS).map(([k, c]) => [k, new THREE.Color(c).toArray()]));
+  const rgb = Object.fromEntries(Object.entries(colours).filter(([k]) => k !== "name").map(([k, c]) => [k, new THREE.Color(c).toArray()]));
   const sinks = { solid: makeSink(), slots: makeSink(), lattice: makeSink(), dotLattice: makeSink() };
   const linePos = [], pieces = [];
   const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
@@ -71,7 +83,7 @@ export async function buildSection(id = "A", pause = async () => {}) {
       const part = (o.parent && o.parent.userData.part) || "", mat = o.name.split(":").pop();
       if (skip.some((k) => part === k || part.startsWith(k + "/"))) return;
       const g = o.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv.array;
-      const s = sinks[mat] || sinks.solid, c = paint(part, mat), col = rgb[c === "band" ? "maroon" : c];
+      const s = sinks[mat] || sinks.solid, c = paint(part, mat), col = rgb[c === "striped" ? "brick" : c];
       const count = P.length / 3, p = new Float32Array(P.length), n = new Float32Array(P.length), u = new Float32Array(count * 2), cc = new Float32Array(P.length), b = new Float32Array(count);
       let k = 0;
       for (let i = 0; i < count; i += 3) {
@@ -84,7 +96,7 @@ export async function buildSection(id = "A", pause = async () => {}) {
           p[k * 3] = P[q] + x; p[k * 3 + 1] = P[q + 1] + y; p[k * 3 + 2] = P[q + 2] + z;
           n[k * 3] = N[q]; n[k * 3 + 1] = N[q + 1]; n[k * 3 + 2] = N[q + 2];
           u[k * 2] = U[(i + j) * 2]; u[k * 2 + 1] = U[(i + j) * 2 + 1];
-          cc.set(col, k * 3); b[k] = c === "band" ? 1 : 0;
+          cc.set(col, k * 3); b[k] = c === "striped" ? 1 : 0;
         }
       }
       s.pos.push(p.subarray(0, k * 3)); s.nor.push(n.subarray(0, k * 3)); s.uv.push(u.subarray(0, k * 2)); s.col.push(cc.subarray(0, k * 3)); s.band.push(b.subarray(0, k)); s.n += k; tris += k / 3;
@@ -130,7 +142,7 @@ export async function buildSection(id = "A", pause = async () => {}) {
 
   // ---- parts made here: pinnacle bay, walls, mouldings, corridor, parapet, roof, side walls ----
   const mats = makeMaterials();                   // only their names are used (colours come from paint())
-  mats.slots = mats.plaster; mats.roof = mats.dark;
+  mats.slots = mats.plaster; mats.roof = mats.dark;   // (the part keeps its own material name)
   withDetail(S.detail, () => {
     const Mp = new ModelBuilder(mats), pinC = (F.outerStart + F.centralEnd) / 2;
     Facade.buildPinnacle(Mp, F, pinC, F.outerStart - F.centralEnd);

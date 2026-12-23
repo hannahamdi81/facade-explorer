@@ -1,6 +1,6 @@
 {
- "version": "e6df3172b32e",
- "stamped": "2026-12-23T18:12:06.492Z",
+ "version": "6675855dae65",
+ "stamped": "2026-12-23T18:20:32.811Z",
  "boot": [
   {
    "path": "assets/card/card.mind",
@@ -338,7 +338,7 @@
   },
   {
    "path": "js/models/popup-building.js",
-   "size": 13096
+   "size": 14277
   },
   {
    "path": "js/models/tower.js",
@@ -350,11 +350,11 @@
   },
   {
    "path": "js/popup-box.js",
-   "size": 22869
+   "size": 22930
   },
   {
    "path": "js/popup-preview.js",
-   "size": 2484
+   "size": 2533
   },
   {
    "path": "js/snap-frame.js",
