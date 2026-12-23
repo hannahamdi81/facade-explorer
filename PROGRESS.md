@@ -21,7 +21,7 @@
 - **Style:** **A+ shapes in your card colours** (brick red, navy, cream, light red, light navy; Playfair Display headings). Element colours: Arches brick red, Tower navy-blue, Dome light navy, Pilaster light red, Brick deep red. Animate keeps Teal pastel. Older variants at https://hannahamdi81.github.io/facade-explorer/?style
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`, and the QR on your card)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
-- **Your card:** MTN-kad-AR-scan-target-v5 (4R). Scan report: **GOOD**. **Published** (live site uses it since 2026-12-20).
+- **Your card:** MTN-kad-AR-scan-target-**v6** (4R, title in the museum's sign font). Scan report: **GOOD**. **Published** 2026-12-23.
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
@@ -62,6 +62,14 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-23 – Card v6 published
+- You asked for the new card as a PNG and said **"OK to publish card v6"**.
+- **Card v6:** made by Claude from your v5 card. Only the title "MUZIUM TEKSTIL NEGARA" changed: now in the museum's sign font, same colours and place. The songket pattern behind it was rebuilt exactly. Small texts keep their old font.
+- **Scan report: GOOD:** found in about 0.3 s straight, tilted, far, in dim light and partly covered. The QR opens the live link.
+- **Files:** `assets/card/card.png`, `assets/card/card.mind`, `js/config.js` (note only), `version.json`. The 3D pop-up did not need any change.
+- **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** all pass: card found in 0.2–0.4 s, the box opens and fits, sounds, lost and found, Explore, Restart, loading screen, saved copy, update. An already printed v5 card still opens the pop-up too.
+- **Not testable here:** the printed card in real light.
+
 ### 2026-12-23 – E3: real 3D, portrait pop-up
 - **Your Oppo test of E2:** sound OK, other features OK. Two problems: the pop-up looked flat, and it was not portrait.
 - **Your choices:** version **A** (entrance bay → right tower), building colours **palette 2 "Like your card"** (dark brick red, cream domes, light blue roof, dark blue openings and lines), box turns at least 35° left / right and 20° up / down.
@@ -349,7 +357,6 @@
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
 
 ## Files I still need to provide
-- The **new card v6** (as a .zip, because the chat changes pictures)
 - A check of the **Bahasa Melayu** steps on the 4R sign
 - **Feedback on the 7 models** (use the `?models` page and the version numbers)
 - Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
@@ -358,11 +365,10 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **E3** ✅ built and published → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
-2. **New card v6** (same art, new title font): send it as a .zip → I run `node tools/new-card.js` → you say "OK to publish".
-3. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
-4. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
-5. I refine the models (v2, v3…) whenever you send feedback.
+1. **Print one copy of card v6** from the PNG in the .zip → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
+2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
+3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
+4. I refine the models (v2, v3…) whenever you send feedback.
 
 ## Questions for me
 - New 3D pop-up: does it look 3D enough straight from the front? Does it play smoothly? Is the title easy to read?

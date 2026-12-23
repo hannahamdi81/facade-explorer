@@ -7,7 +7,7 @@
 
 ## HANDOFF (2026-12-23): start of a new session
 - State: everything up to **E3** (the card opens into a real 3D portrait pop-up box) is built and tested on emulators; E2 is confirmed on the user's Oppo. The 4R sign (`print/`), `cards/` and `assets/card/test/` stay local.
-- Next (user's order): user's Oppo test of E3 → card **v6** (same art, new title font: `node tools/new-card.js`, publish only after "OK to publish") → real content → **G2** (ON HOLD, plan approved, see G1 status; start ONLY when asked).
+- Next (user's order): card **v6** is published (2026-12-23) → user's Oppo test of E3 with the printed v6 card → real content → **G2** (ON HOLD, plan approved, see G1 status; start ONLY when asked).
 - IMPORTANT in a NEW session: `print/`, `cards/` (and `assets/card/test/`) only exist on the machine where they were made (git-ignored). If they are missing, ask the user to send the card PNG again (as a .zip, the chat turns pictures into WebP) and run `node tools/new-card.js` + `node tools/make-sign.js`.
 - First steps in a new session: read PROGRESS.md (Current status, Next steps, Not working yet), run `python3 -m http.server 8080` before any test, and ask the user what they want to do next. Plan first for big changes, and wait for their OK.
 
@@ -136,6 +136,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - Test hooks: `?popup=A|B&palette=&yaw=&pitch=`; `?debug`: `FE_INTRO_VIEW(yaw, pitch)` / `(null)`, `FE_INTRO_LOSE/FIND`, `window.FE_INTRO_TIME` = freeze the show at that second; `FE_INTRO.screen()`, `.building()`.
 - **Title font:** Berlin Sans FB Demi is COMMERCIAL: never commit the font or the PDF it came from. Only outlines in `assets/intro/title-shapes.json` (`tools/make-title-shapes.py`, reads the user's Word PDF outside the project). `.gitignore` blocks `*.ttf`, `*.otf`.
 - New card: the pop-up uses NOTHING from the card picture except `aspect`. `new-card.js` only warns if the cut-out (for the sign) fails. `tools/card-layers.py` and `assets/card/{card-base,cloud-*,border}.png`, `popup.json` are left over from E2 and unused. `stamp-version.js` leaves card pictures out of the phone's saved copy (only the .mind file is needed).
+- **Card v6** (live since 2026-12-23) = v5 art with the title redrawn from `title-shapes.json`; the songket pattern behind it repeats exactly every (231, 218) / (−218, 231) px, so it was copied from clean places. The user has the PNG + .zip from the chat. A further new card again needs "OK to publish".
 - Tests: `tools/test-intro.js` (`VIDEO=near|far|tilted`, `ONLY=fit`, `LOST=1`, `THROTTLE=4`, `Q=…`).
 
 ## RULE: progress log

@@ -10,7 +10,7 @@
       your card) and updates `aspect` below. The 3D pop-up needs no changes.
    USE_CARD picks the card: "final" = your card (assets/card/),
    "placeholder" = the old test card. Tests can force one with ?card=final.
-   Your card was published on 2026-12-20 ("OK to publish").           */
+   Card v6 (title in the sign font) published 2026-12-23.           */
 const CARDS = {
   placeholder: {
     image: "assets/images/card-placeholder.png", // the picture printed on the card

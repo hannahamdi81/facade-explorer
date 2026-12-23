@@ -1,10 +1,10 @@
 {
- "version": "fca7645abcf3",
- "stamped": "2026-12-23T18:40:56.197Z",
+ "version": "f7f3019b478e",
+ "stamped": "2026-12-23T18:56:54.161Z",
  "boot": [
   {
    "path": "assets/card/card.mind",
-   "size": 939004
+   "size": 950590
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",
@@ -30,7 +30,7 @@
  "files": [
   {
    "path": "assets/card/card.mind",
-   "size": 939004
+   "size": 950590
   },
   {
    "path": "assets/fonts/barlow-condensed-latin-600-normal.woff2",
@@ -206,7 +206,7 @@
   },
   {
    "path": "js/config.js",
-   "size": 6862
+   "size": 6860
   },
   {
    "path": "js/content.js",
