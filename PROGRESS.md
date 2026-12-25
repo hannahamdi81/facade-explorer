@@ -12,7 +12,7 @@
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
   - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done (real 3D, portrait pop-up box). Real label texts still to come.
-  - **Feedback round 4** (your friends' test): 🟡 **Part 1** built and tested on emulators: fast start + no memory leak. **NOT published yet:** waiting for your "OK to publish", then your Oppo + your friend's iPhone. Then Part 2 (the model follows the phone), then Part 3 (clear steps in Bahasa Melayu + English).
+  - **Feedback round 4** (your friends' test): 🟡 **Part 1** built and tested on emulators: fast start + no memory leak. **Published 2026-12-25:** waiting for the test on your Oppo + your friend's iPhone. Then Part 2 (the model follows the phone), then Part 3 (clear steps in Bahasa Melayu + English).
 - **Overall: about 98% done** (without round 4, parts 2 and 3).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -63,7 +63,7 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
-### 2026-12-25 – Feedback round 4, Part 1: fast start + no iPhone crash (not published yet)
+### 2026-12-25 – Feedback round 4, Part 1: fast start + no iPhone crash (published)
 - **Your friends' test:** slow before the scanner is ready, slow / crashing iPhone, the model gets lost, people don't know they must also scan the card.
 - **Found:** the scanner was never freed. Every Restart left 1 more worker and 1 more WebGL context alive. This is the likely, not proven, cause of the iPhone crash.
 - **Now:** the steps show at once and everything loads behind them · the scanner warms up before the tap · smaller scan file (500 px copy, zipped) and smaller motif pictures · the phone saves the app only after Explore opens, without the old test card · the scanner switches off 3 s after the card is found · one camera for scan + Explore · motion sensors are asked first in the Start tap · Restart loads a fresh page · "Tap to continue" if the phone takes the graphics away · `?debug` shows the numbers.
@@ -378,7 +378,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-0. **Round 4, Part 1:** say **"OK to publish"** → I publish it → you test on your Oppo, your friend on the iPhone (add `?debug` to the link) → then I start **Part 2**.
+0. **Round 4, Part 1** is live: you test on your Oppo, your friend on the iPhone (add `?debug` to the link) → tell me the results → then I start **Part 2**.
 1. **Print one copy of card v6** from the PNG in the .zip → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
