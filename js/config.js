@@ -72,11 +72,21 @@ const EXPLORE = {
   // The facade is the 3D model built in code (js/models/facade.js). Dots: js/elements.js → anchor.
   facadeWidth: 1.5,     // how wide the facade looks in the room (tower to tower), table-top size
   distance: 1.8,        // minimum distance in front of the visitor (it moves further away if needed so it fits on screen)
-  height: -0.1,         // centre height, relative to the phone (0 = eye level)
   dotSize: 0.09,        // size of each visible dot (it never gets smaller than about 34 px on screen)
   tapSize: 0.24,        // size of each (invisible) tap area: bigger = easier to tap
   minTapAngle: 4,       // degrees: taps this close to a dot always count, even from far away
   gyroFov: 60,          // gyro mode only: the phone camera's view angle (adjust if things look too big/small)
+};
+
+/* ---------- 3b. THE MODEL FOLLOWS THE PHONE (js/follow-rig.js) ---------- */
+const FOLLOW = {
+  glide: 0.18,          // seconds the model glides behind the phone (bigger = softer and slower)
+  ignoreTurn: 0.3,      // degrees of hand trembling that are ignored
+  ignoreMove: 0.01,     // the same for moving, in metres (room AR)
+  maxView: 20,          // degrees: the model is never seen from further above / below; past that it leans to face you
+  waitTurn: 10,         // a finger on the picture: the model waits, until the phone has turned this far (degrees) …
+  waitMove: 0.5,        // … or moved this far (metres, room AR)
+  release: 0.35,        // seconds until the glide is back to full strength after a touch
 };
 
 /* ---------- 4. SOUNDS: the gamelan / bonang set ----------

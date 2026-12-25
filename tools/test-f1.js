@@ -1,5 +1,5 @@
 // Feedback round 3, part F1. Serve the site on :8080 first. Uses the fake camera (card.y4m).
-// A. facade pinch zoom (×1 → ×4, grows from its base, dots stay on, no dot opens right after a pinch, Recenter resets)
+// A. facade pinch zoom (×1 → ×4, grows where the fingers are, dots stay on, no dot opens right after a pinch, back in the middle at ×1)
 // B. element view: no tilt (vertical drag, tilted phone), the model stays upright and floats (no floor)
 // C. video file length = recording time (WebCodecs, hold 5 s; MediaRecorder fallback ?rec=mr; pretend room AR ?fakeroom=cam)
 // D. hands-free: tap start / tap stop, Animate switched while recording, auto-stop at 30 s
@@ -46,7 +46,7 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
   {
     const { p, touch } = await open('http://localhost:8080/?debug&skip');
     const vp = p.viewportSize(), cx = vp.width / 2, cy = vp.height / 2;
-    const fac = () => p.evaluate(() => { const s = FE.world.scene3d; return { zoom: s.zoom, base: +(s.group.position.y - s.height / 2 * s.zoom).toFixed(4) }; });
+    const fac = () => p.evaluate(() => { const s = FE.world.scene3d; return { zoom: s.zoom, off: +Math.hypot(s.group.position.x, s.group.position.y).toFixed(4) }; });
     const dots = () => p.evaluate(([w, h]) => FE.world.scene3d.screenPositions(FE.world.camera, w, h), [vp.width, vp.height]);
     const pinchTo = async (from, to) => { await touch('touchStart', [[cx - from, cy], [cx + from, cy]]); for (let i = 1; i <= 8; i++) { const d = from + (to - from) * i / 8; await touch('touchMove', [[cx - d, cy], [cx + d, cy]]); } await touch('touchEnd', []); };
     const tapAt = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); };
@@ -77,10 +77,10 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     await pinchTo(30, 200); await p.waitForTimeout(300);
     A.max = await fac();
     await p.screenshot({ path: `${pre}-f1-facade-x4.png` });
-    await p.click('#btn-recenter'); await p.waitForTimeout(400);
-    A.afterRecenter = await fac();
-    A.ok = A.start.zoom === 1 && A.afterPinch2.zoom > 1.6 && near(A.afterPinch2.base, A.start.base, 0.002) && A.noOpenAfterPinch !== false &&
-      A.dotsVisibleAtX2 > 0 && !!A.openedAtX2 && A.max.zoom === 4 && near(A.max.base, A.start.base, 0.002) && A.afterRecenter.zoom === 1;
+    await pinchTo(200, 30); await pinchTo(200, 30); await p.waitForTimeout(400);
+    A.backAt1 = await fac();
+    A.ok = A.start.zoom === 1 && A.afterPinch2.zoom > 1.6 && A.start.off === 0 && A.afterPinch2.off < 0.05 && A.noOpenAfterPinch !== false &&
+      A.dotsVisibleAtX2 > 0 && !!A.openedAtX2 && A.max.zoom === 4 && A.max.off < 0.15 && A.backAt1.zoom === 1 && A.backAt1.off === 0;
     R.facadePinch = A;
 
     step('// B. element view: tower');

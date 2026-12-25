@@ -134,9 +134,8 @@ const CONTENT = {
     // explore
     progress: "{n} / {total} explored",
     allExplored: "You explored the whole facade!",
-    recenter: "Recenter",
     restart: "Restart",
-    iosTip: "Tip: hold your phone steady and turn around slowly",
+    iosTip: "Tip: hold your phone steady",
     arcoreText: "<b>Want the full room AR?</b><br>Install <b>Google Play Services for AR</b> (free), then tap Try again.",
     playStore: "Open Play Store",
     arcoreRetry: "Try room AR again",

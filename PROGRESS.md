@@ -33,8 +33,8 @@
 - ✅ **4R stand sign** (E1): your facade drawing, a big QR (50 mm) to the live link, "Muzium Tekstil Negara", 3 steps in Bahasa Melayu + English. PDF + 300 dpi PNG.
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
 - ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
-  - **Room AR (Android):** the facade appears floating in front of you at once (no floor finding) and stays fixed in the room → Recenter brings it back in front of you.
-  - **Gyro AR (iPhone + Android fallback):** the camera stays behind, the facade floats in front and stays put when you turn → 🔄 Recenter.
+  - **Room AR (Android):** the facade appears in the middle of the screen at once (no floor finding) and follows the phone, also when you walk.
+  - **Camera mode (iPhone + Android fallback):** the camera picture behind, the facade follows the phone when you turn or tilt it.
   - If room AR can't start on Android → gyro mode + a friendly "Install Google Play Services for AR" card (Open Play Store / Try room AR again).
 - ✅ **Full 3D facade** (replaces the photo): both towers + domes, the entrance bay, all arcades on both floors, pinnacle bays, real 3D verandahs (the tower doors sit at the end of each verandah), cornice, balustrade parapet, hip roof, stone base. 1.5 m wide in AR. Light version for phones: about 80,000 triangles, 39 draw calls.
 - ✅ 5 numbered pulsing dots ON the 3D elements, with big, easy tap areas; they keep a minimum size when the facade is far away.
@@ -58,8 +58,8 @@
 - ✅ **Snap (Phase D2):** a camera button (bottom right) opens Snap mode: an A+ frame with the element name, "Muzium Tekstil Negara" and the date; every button, dot and label hides. Tap the shutter = photo, hold = video (up to 15 s, a ring fills), 3 s timer, Animate / Assemble toggle (so a video can show the parts popping apart). Preview: Save, Share (WhatsApp, Instagram…), Retake. In room AR: the camera picture is added if the phone allows it ("camera-access"); if not, a screenshot tip + "Switch to camera mode for the photo" (the model stays in the same place), then back to room AR.
 - ✅ **Video fix (F1):** the video file is now made frame by frame (WebCodecs H.264 → a normal MP4 with its full length in the header), so the file is as long as the recording. Phones without it fall back to the built-in recorder automatically.
 - ✅ **Hands-free video (F1):** a video-camera button in Snap: tap the shutter = start, tap again = stop (up to 30 s). Works with the 3 s timer. Animate can be switched while recording.
-- ✅ **Calm & still (replaces Placement):** no floor anywhere. The facade floats in front at once (room AR and camera mode, Recenter in both). The element model floats still; Animate pops the parts apart in the air with the slow spin and Assemble brings them back exactly; Back flies it into its facade slot. No Move, Reset, two-finger move, twist or Real size.
-- ✅ **Facade pinch (F1):** in Explore, pinch with 2 fingers to make the facade up to 4 × bigger (it grows from its base). Recenter / Restart bring back the start size. Dots keep working.
+- ✅ **The model follows the phone (round 4, part 2):** the facade and the element model glide with the phone and are always in the middle of the screen, in both modes. No bounce, no flip at the floor or ceiling, completely still when the phone is still. It stays upright; if you tilt the phone a lot it leans to face you. A finger on the picture = it waits, then glides back. No floor, no Move, no Recenter.
+- ✅ **Fingers in Explore (round 4, part 2):** 1 finger = turn the facade; 2 fingers = zoom up to 4 ×, to the place where your fingers are; moving both fingers slides the zoomed facade. At 1 × it is always back in the middle. A drag or pinch never opens a dot. The element models zoom the same way (0.5 × to 3 ×).
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
@@ -351,13 +351,12 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: Recenter (by design).
+- Camera mode follows turning and tilting, not walking (it can't feel steps). The model is still always in the middle. **Explore.** By design.
 - The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
 - In the pop-up, how far the entrance and tower stand forward is made bigger on purpose, to look 3D. It is not a real measurement. **Intro.** By design.
-- Labels in real room AR (walking round the model with the new 3D cards) are untested. **Element view.** Fix: you test on your Oppo.
+- The model following the phone in REAL room AR is untested (tested with a stand-in AR system on the computer). **Explore + element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
 - Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR puts it back in front of you. **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.

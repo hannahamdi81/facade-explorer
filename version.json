@@ -1,6 +1,6 @@
 {
- "version": "424729c926c6",
- "stamped": "2026-12-25T08:28:03.347Z",
+ "version": "83bd1750ef7e",
+ "stamped": "2026-12-25T13:18:16.307Z",
  "boot": [
   {
    "path": "assets/card/card.mind.gz",
@@ -178,7 +178,7 @@
   },
   {
    "path": "index.html",
-   "size": 10593
+   "size": 10492
   },
   {
    "path": "js/animate.js",
@@ -194,11 +194,11 @@
   },
   {
    "path": "js/config.js",
-   "size": 7437
+   "size": 8088
   },
   {
    "path": "js/content.js",
-   "size": 8492
+   "size": 8443
   },
   {
    "path": "js/device.js",
@@ -206,7 +206,7 @@
   },
   {
    "path": "js/element-view.js",
-   "size": 25618
+   "size": 25950
   },
   {
    "path": "js/elements.js",
@@ -214,15 +214,19 @@
   },
   {
    "path": "js/explore-scene.js",
-   "size": 8127
+   "size": 8471
   },
   {
    "path": "js/facade-dots.js",
    "size": 7747
   },
   {
+   "path": "js/follow-rig.js",
+   "size": 7884
+  },
+  {
    "path": "js/gestures.js",
-   "size": 2348
+   "size": 2448
   },
   {
    "path": "js/gl-care.js",
@@ -238,7 +242,7 @@
   },
   {
    "path": "js/main.js",
-   "size": 25797
+   "size": 26510
   },
   {
    "path": "js/model-preview.js",
@@ -338,11 +342,11 @@
   },
   {
    "path": "js/world-gyro.js",
-   "size": 5293
+   "size": 5589
   },
   {
    "path": "js/world-room.js",
-   "size": 7830
+   "size": 8892
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",

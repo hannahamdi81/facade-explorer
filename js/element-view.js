@@ -1,18 +1,18 @@
 /* =========================================================
-   ELEMENT VIEW: the 3D model(s) of one element, floating still in AR
-   in the same spot as the facade, with 3D labels that are part of the model
+   ELEMENT VIEW: the 3D model(s) of one element, in the same "follow rig" as
+   the facade (js/follow-rig.js: always in the middle of the screen), with 3D labels that are part of the model
    (js/labels3d.js: cards + lines + dots that turn and zoom with it).
    - Arches: 3 arch types in a decorative frame (2 on top, 1 centred
      below); tap one → it comes forward and grows, the others fade.
    - Other elements: one model.
    The models are built in code (js/models/), at real size in metres.
-   Gestures (calm only): drag = turn, pinch = zoom (0.5× … 3×).
+   Gestures (calm only): drag = turn, pinch = zoom (0.5× … 3×) where the fingers are.
    LIFT-OUT: the view starts with each full model exactly where its light
    version sits in the 3D facade ("hero slot"), at the facade's size, then it
    glides forward and grows into place (LIFT seconds). Back = the reverse.
    While the arches lift, their wider side piers are clipped to the facade bay
    and slide in, so nothing pops.
-   Nothing moves while untouched: no bob, no floor, no settling.
+   Inside the rig nothing moves while untouched: no bob, no floor, no settling.
    ANIMATE (js/animate.js): poster colours + the parts pop apart in the air
    + slow spin; Assemble = back exactly. Labels hide while apart.
    ========================================================= */
@@ -21,6 +21,7 @@ import { createLabels3D, LABEL_FONTS } from "./labels3d.js";
 import { buildModel } from "./models/index.js";
 import { C, sparkle, sun, stripes, nameTag } from "./ui-paint.js";
 import { createAnimator } from "./animate.js";
+import { zoomAt } from "./follow-rig.js";
 import * as Horseshoe from "./models/arch-horseshoe.js";
 import * as Pointed from "./models/arch-pointed.js";
 import * as Rounded from "./models/arch-rounded.js";
@@ -105,7 +106,7 @@ function makeHolder(model, labels, color, W) {
   holder.userData = {
     info, size, centre, focusScale, model,
     target: { pos: new THREE.Vector3(), scale: 1, fade: 1, dim: 1 },
-    g: { yaw: 0, tilt: 0, zoom: 1 },   // gesture values (turn + zoom only)
+    g: { yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0 },   // gesture values (turn, zoom, and where the zoomed model was slid to)
     anim: null,
     cur: { scale: 0.001, fade: 0, dim: 1 },
   };
@@ -122,7 +123,6 @@ const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ZOOM_MIN = 0.5, ZOOM_MAX = 3;   // pinch range (× the start size)
 const SPIN = 0.35;              // rad/s (about 20° a second) while animated
 const nowS = () => performance.now() / 1000;
-const yawOf = (obj) => { const q = obj.getWorldQuaternion(new THREE.Quaternion()); return new THREE.Euler().setFromQuaternion(q, "YXZ").y; };
 /* turn an object back to upright, keeping only its turn round the vertical */
 const _eu = new THREE.Euler(0, 0, 0, "YXZ");
 export function keepUpright(obj) {
@@ -131,15 +131,14 @@ export function keepUpright(obj) {
 }
 
 /* hero = the element's slots in the 3D facade (explore-scene heroSlots), or null (no lift-out: grows in place) */
+/* parent = the rig's holder; facadeTurn() = how far the visitor has turned the facade (the lift starts and ends that way round) */
 /* onPop / onClick / onLand = sound hooks */
-export async function openElementView({ el, anchor, facadeWidth, hero = null, onPop, onClick, onLand }) {
+export async function openElementView({ el, parent, facadeTurn = () => 0, facadeWidth, hero = null, onPop, onClick, onLand }) {
   // the fonts drawn into canvases must be loaded first (they are stored in assets/fonts)
   await Promise.all(['700 60px "Barlow Condensed"', '700 54px "Space Mono"', ...LABEL_FONTS].map((f) => document.fonts.load(f))).catch(() => {});
-  const root = new THREE.Group();
-  anchor.updateMatrixWorld();
-  anchor.matrixWorld.decompose(root.position, root.quaternion, new THREE.Vector3());
-  // (no shrink on short screens any more: the 3D label cards sit beside the model, not above / below it)
-  root.updateMatrixWorld(true);
+  const root = new THREE.Group();                 // stays at 0 in the holder = the middle of the screen, facing the phone
+  root.visible = false;                           // until the lift begins
+  parent.add(root);
   // (no lights here: the explore scene's lights light this view too, so nothing changes brightness)
 
   const W = facadeWidth;   // the element view uses the same width as the facade (metres)
@@ -162,7 +161,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
       const u = h.userData;
       u.gridPos = new THREE.Vector3(cx, cy + gh * 0.04, 0.02);
       u.gridScale = fitScale(u.size, gw * 0.36, gh * 0.3);
-      u.focusPos = new THREE.Vector3(0, W * 0.05, 0.05);          // the same place and size as a single element (cards fit the screen)
+      u.focusPos = new THREE.Vector3(0, 0, 0.05);          // the same place and size as a single element (cards fit the screen)
       u.target.pos.copy(u.gridPos); u.target.scale = u.gridScale;
       u.slot = slotFor(t.model); u.modelId = t.model; u.opts = {};
       root.add(h); holders.push(h);
@@ -181,7 +180,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
     const model = await loadModel(el.model, el.mirror ? { mirror: true } : {});
     const h = makeHolder(model, mirrorLabels(el.labels, el.mirror), el.color, W);
     const u = h.userData;
-    u.focusPos = new THREE.Vector3(0, W * 0.05, 0.05);   // a little higher: away from the buttons
+    u.focusPos = new THREE.Vector3(0, 0, 0.05);
     u.target.pos.copy(u.focusPos); u.target.scale = u.focusScale;
     u.slot = slotFor(el.model); u.modelId = el.model; u.opts = el.mirror ? { mirror: true } : {};
     root.add(h); holders.push(h);
@@ -208,6 +207,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
   let appear = 0;                                               // frame + name tags (arches)
   const shown = () => (isArches ? (focused >= 0 ? holders[focused] : null) : holders[0]);
   let lastTouch = -99, snapMode = false;
+  const at = new THREE.Vector3();
   const touch = () => { lastTouch = nowS(); };
   const animOf = (h) => {
     const u = h.userData;
@@ -228,7 +228,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
     const u = h.userData;
     if (!u.clipHalf) return;
     const half = open >= 1 ? 1e4 : u.clipHalf + open * open * 6;
-    h.updateMatrixWorld(true);
+    h.updateWorldMatrix(true, true);
     const m = u.model.matrixWorld, axis = new THREE.Vector3().setFromMatrixColumn(m, 0).normalize();
     const p1 = new THREE.Vector3(half, 0, 0).applyMatrix4(m), p2 = new THREE.Vector3(-half, 0, 0).applyMatrix4(m);
     u.planes[0].setFromNormalAndCoplanarPoint(axis.clone().negate(), p1);
@@ -266,7 +266,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
         const u = h.userData, c = u.cur;
         const toPos = u.target.pos.clone(), toScale = u.target.scale;
         if (u.home) {
-          u.tw = { from: { pos: u.home.pos.clone(), scale: u.home.scale, yaw: 0, tilt: 0, fade: u.peel ? 0 : 1 },
+          u.tw = { from: { pos: u.home.pos.clone(), scale: u.home.scale, yaw: facadeTurn(), tilt: 0, fade: u.peel ? 0 : 1 },
                    to: { pos: toPos, scale: toScale, yaw: 0, tilt: 0, fade: 1 } };
         } else {
           u.tw = { from: { pos: toPos.clone(), scale: toScale * 0.001, yaw: 0, tilt: 0, fade: 0 },
@@ -276,7 +276,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
         c.fade = u.tw.from.fade;
         applyTween(h, 0);
       }
-      phase = "lift";
+      phase = "lift"; root.visible = true;
     },
 
     update(t) {
@@ -304,7 +304,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
       if (frame) { frame.material.opacity = appear * frameFade; frame.visible = frame.material.opacity > 0.01; }
       names.forEach((n) => { n.material.opacity = snapMode ? 0 : appear * frameFade; n.visible = n.material.opacity > 0.01; });   // SNAP: no name tags in photos
       if (phase !== "open") return;
-      // ALWAYS UPRIGHT: the root only ever turns round the vertical (also after switching camera mode / room AR)
+      // ALWAYS UPRIGHT in the holder
       keepUpright(root);
       const sh = shown();
       for (const h of holders) {
@@ -314,7 +314,8 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
         if (a && a.state === "exploded" && h === sh && nowS() - lastTouch > 1.5) g.yaw += SPIN * dt;
         g.tilt = 0;                                                // no tilt: always upright
         // each model glides to its target (grid or focused) and then stays exactly there: no bob, no floor
-        const tp = u.target.pos, S = u.target.scale * g.zoom;
+        const tp = at.copy(u.target.pos), S = u.target.scale * g.zoom;
+        tp.x += g.x; tp.y += g.y;                                  // zoomed in: slid to where the fingers are
         h.position.lerp(tp, 0.18);
         if (h.position.distanceToSquared(tp) < 1e-12) h.position.copy(tp);
         c.scale += (S - c.scale) * 0.18;
@@ -344,13 +345,9 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
         for (const h of holders) {
           const u = h.userData, c = u.cur, g = u.g;
           if (u.clipHalf) u.model.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = u.planes; });
-          // the facade slot NOW (the model may have been moved somewhere else in the room), and the facade's direction
+          // the facade slot now, and which way the facade is turned
           let homeYaw = 0;
-          if (u.slot) {
-            root.updateMatrixWorld(true);
-            u.home.pos.copy(root.worldToLocal(u.slot.toWorld(u.centre.toArray())));
-            homeYaw = yawOf(anchor) - yawOf(root);
-          }
+          if (u.slot) { u.home.pos.copy(root.worldToLocal(u.slot.toWorld(u.centre.toArray()))); homeYaw = facadeTurn(); }
           const home = u.home || { pos: h.position.clone(), scale: c.scale * 0.001 };
           u.tw = { from: { pos: h.position.clone(), scale: c.scale, yaw: g.yaw, tilt: g.tilt, fade: c.fade },
                    to: { pos: home.pos.clone(), scale: home.scale, yaw: homeYaw, tilt: 0, fade: u.home && !u.peel ? 1 : 0 } };
@@ -362,7 +359,7 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
         onDone = () => { api.destroy(); res(); };
       });
     },
-    destroy() {},
+    destroy() { root.removeFromParent(); },
 
     /* arches: what was tapped? returns the arch index, or -1 */
     pick(origin, dir) {
@@ -398,15 +395,15 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
       const h = shown(); if (!h || phase !== "open") return; touch();
       h.userData.g.yaw += dx * 0.01;
     },
-    /* pinch: zoom between ZOOM_MIN and ZOOM_MAX × the start size */
-    pinch(ratio) {
+    /* pinch: zoom between ZOOM_MIN and ZOOM_MAX × the start size, towards the fingers (from → to, see zoomAt) */
+    pinch(ratio, from, to) {
       const h = shown(); if (!h || phase !== "open") return; touch();
-      const g = h.userData.g;
-      g.zoom = clamp(g.zoom * ratio, ZOOM_MIN, ZOOM_MAX);
+      const u = h.userData;
+      zoomAt(u.g, ratio, from, to, ZOOM_MIN, ZOOM_MAX, { x: W / 2, y: u.size.y * u.target.scale / 2 });   // x: with the label cards beside it
     },
     resetView() {                                                // used when an arch is chosen / All arches (no Reset button)
       const h = shown(); if (!h) return;
-      Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1 });
+      Object.assign(h.userData.g, { yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0 });
     },
     /* SNAP mode: no labels, no arch name tags (they are not part of the photo) */
     setSnapMode(on) { snapMode = on; },
@@ -420,10 +417,10 @@ export async function openElementView({ el, anchor, facadeWidth, hero = null, on
     /* for tests */
     animInfo() { const h = shown(); return h && h.userData.anim ? { state: h.userData.anim.state, poster: h.userData.anim.posterOn, maxOffset: h.userData.anim.maxOffset(), pieces: h.userData.anim.pieceInfo() } : null; },
     modelHeightWorld() { const h = shown(); if (!h) return null; const b = new THREE.Box3().setFromObject(h.userData.model); return b.max.y - b.min.y; },
-    modelTilt() { const h = shown(); if (!h) return null; const q = h.userData.model.getWorldQuaternion(new THREE.Quaternion()); return new THREE.Vector3(0, 1, 0).applyQuaternion(q).angleTo(new THREE.Vector3(0, 1, 0)); },
+    /* for tests: how far the shown model leans away from upright INSIDE the holder (always 0) */
+    modelTilt() { const h = shown(); if (!h) return null; const q = parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(h.userData.model.getWorldQuaternion(new THREE.Quaternion())); return new THREE.Vector3(0, 1, 0).applyQuaternion(q).angleTo(new THREE.Vector3(0, 1, 0)); },
     /* for tests: the facade slot of the shown model right now (where Back must end), and the spot's centre */
     homeWorld() { const h = shown() || holders[0], u = h.userData; return u.slot ? u.slot.toWorld(u.centre.toArray()).toArray() : null; },
-    rootYaw() { return yawOf(root); },
     modelBottomWorld() { const h = shown(); if (!h) return null; return new THREE.Box3().setFromObject(h.userData.model).min.y; },
     /* for tests: current gesture values of the shown model, and where each model is (world) */
     gestureState() { const h = shown(); return h ? { ...h.userData.g } : null; },

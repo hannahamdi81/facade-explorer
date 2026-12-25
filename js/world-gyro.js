@@ -1,12 +1,13 @@
 /* =========================================================
    GYRO AR (iPhone + Android fallback).
    Camera picture behind, 3D on top, turned by the phone's motion
-   sensors (3DoF: it follows turning, not walking).
+   sensors (3DoF: turning, not walking). The model follows the phone (js/follow-rig.js).
    ========================================================= */
 import * as THREE from "three";
 import { openCamera, closeCamera, cameraLive } from "./camera.js";
 import { watchMotion } from "./motion.js";
 import { guard, release } from "./gl-care.js";
+import { leashTurn } from "./follow-rig.js";
 
 /* draw a video "object-fit: cover" into W × H (the same crop as on the screen) */
 export function drawCover(g, src, sw, sh, W, H) {
@@ -14,9 +15,9 @@ export function drawCover(g, src, sw, sh, W, H) {
   g.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
 }
 
-/* place(camera, time) = optional: where to put the facade (and element view) instead of "in front"
-   (used when switching from room AR for a photo); t0 = carry the clock on from the previous mode */
-export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame, place = null, t0 = 0 }) {
+/* keep = the scene comes from room AR (switched for a photo): no new fade-in, zoom and turn stay as they are;
+   t0 = carry the clock on from the previous mode */
+export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame, keep = false, t0 = 0 }) {
   // 1. camera picture in the background (the one the card scanner used, if it is still open)
   let video = null;
   try { video = await openCamera(container); }
@@ -32,7 +33,7 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   const camera = new THREE.PerspectiveCamera(EXPLORE.gyroFov, 1, 0.05, 50);
   camera.position.set(0, 1.5, 0);     // pretend eye height
   scene.add(camera);
-  scene.add(scene3d.group);
+  scene.add(scene3d.rig.root); scene3d.rig.group.visible = true;
 
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
@@ -42,9 +43,9 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   resize(); window.addEventListener("resize", resize);
 
   // 3. motion sensors
-  // Always listen: if permission was refused, no readings arrive and the facade just stays in front.
+  // Always listen: if permission was refused, no readings arrive and the model just stays in the middle.
   const motion = watchMotion();
-  const target = new THREE.Quaternion();
+  const target = new THREE.Quaternion(), steady = new THREE.Quaternion();
 
   // 4. taps on the 3D scene (not on buttons)
   let down = null;
@@ -62,22 +63,24 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
 
-  // 5. place the facade in front, then run
+  // 5. the model in the middle of the screen, then run
   const clock = new THREE.Clock();
   const now = () => clock.getElapsedTime() + t0;
-  const doPlace = (time) => (place ? place(camera, time) : scene3d.placeInFront(camera, time));
   camera.updateMatrixWorld();
-  doPlace(now());
-  let placedWithSensors = false;
+  scene3d.rig.snap(camera); if (!keep) scene3d.popIn(now());
+  let withSensors = false, last = now();
 
   renderer.setAnimationLoop(() => {
     if (document.hidden) return;                                      // nobody is looking: don't draw
-    const time = now();
+    const time = now(), dt = time - last; last = time;
     if (motion.read(target)) {
-      camera.quaternion.slerp(target, placedWithSensors ? 0.5 : 1);   // smooth out shaky sensors
+      if (!withSensors) steady.copy(target); else leashTurn(steady, target, 0.0012);   // the sensors' own noise (under 0.07°)
+      camera.quaternion.slerp(steady, withSensors ? 1 - Math.exp(-dt / 0.024) : 1);    // smooth out shaky sensors
+      if (camera.quaternion.angleTo(steady) < 2e-5) camera.quaternion.copy(steady);
       camera.updateMatrixWorld();
-      if (!placedWithSensors) { placedWithSensors = true; doPlace(time); }
+      if (!withSensors) { withSensors = true; scene3d.rig.snap(camera); }
     }
+    scene3d.rig.update(dt, camera);
     scene3d.update(time, camera);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
@@ -91,7 +94,6 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     scene,
     setElementMode(on) { elementMode = on; },
     hasSensors: () => motion.ok,
-    recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, now()); },
     time: now,
     /* SNAP: call right after a frame is drawn (onAfterFrame): camera picture + 3D into a 2D canvas of W × H */
     hasCameraPicture: () => cameraLive(),

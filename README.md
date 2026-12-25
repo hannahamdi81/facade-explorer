@@ -25,8 +25,9 @@ facade-explorer/
 ├── js/popup-box.js    ← A: the 3D pop-up box (frame, sun, rays, clouds, border step, title, light + shadows)
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
 ├── js/facade-dots.js   ← B: the 5 numbered dots on the 3D facade (also used by ?models)
-├── js/world-room.js    ← B: room AR on Android (facade floats in front, Recenter)
-├── js/world-gyro.js    ← B: gyro AR on iPhone / fallback (🔄 Recenter)
+├── js/world-room.js    ← B: room AR on Android
+├── js/world-gyro.js    ← B: camera mode on iPhone / fallback
+├── js/follow-rig.js    ← B: the model follows the phone (always in the middle of the screen)
 ├── js/device.js        ← picks room AR or gyro automatically
 ├── js/element-view.js  ← C: 3D model view, lift-out / put-back, 3-arch frame
 ├── js/models/          ← ✏️ the 3D models, BUILT IN CODE (one file per model + the full facade, see below)

@@ -13,7 +13,7 @@ import { requestMotionPermission } from "./motion.js";
 import { createExploreScene, prebuildFacade } from "./explore-scene.js";
 import { startRoom, PLAY_STORE_AR } from "./world-room.js";
 import { startGyro } from "./world-gyro.js";
-import { openElementView, LIFT, keepUpright } from "./element-view.js";
+import { openElementView, LIFT } from "./element-view.js";
 import { attachGestures } from "./gestures.js";
 import { canUseRoomAR, isAndroid, isIOS } from "./device.js";
 import { sound } from "./sound.js";
@@ -75,7 +75,7 @@ if (DEBUG) setInterval(() => {
 
 /* called every frame by room / gyro mode */
 const onFrame = (t) => {
-  if (world) keepUpright(world.scene3d.group);           // the facade only ever turns round the vertical
+  pinchFacade();
   if (!elementView) return;
   elementView.update(t);
   if (world && elementView.phase !== "idle") world.scene3d.setFade(elementView.facadeFade);   // the facade fades with the lift (0 while open, 1 once back)
@@ -156,13 +156,13 @@ async function runIntro() {
 /* ===================== B. EXPLORE ===================== */
 function onTapDot(origin, dir) {
   if (!world || elementView || busy || EDIT) return;          // in ?edit mode taps only show positions
-  if (pinch.active || performance.now() < pinch.until) { log("tap ignored (pinch)"); return; }   // a pinch never opens a dot
+  if (notATap()) { log("tap ignored (drag / pinch)"); return; }
   const el = world.scene3d.pick(origin, dir);
   log(el ? `dot tapped: ${el.name}` : "tap: no dot");
   if (el) { sound.play("dot"); openElement(el); }
 }
 function onEditTap(origin, dir) {
-  if (!EDIT || !world || elementView) return;
+  if (!EDIT || !world || elementView || notATap()) return;
   const p = world.scene3d.pickPoint(origin, dir);
   if (p) { $("edit-readout").textContent = `anchor: [${p.join(", ")}]`; show("edit-readout"); }
 }
@@ -230,33 +230,66 @@ $("btn-explore").addEventListener("click", async () => {
 });
 
 /* ----- explore buttons ----- */
-$("btn-recenter").addEventListener("click", () => world && !elementView && world.recenter && world.recenter());   // facade back in front of you
 $("btn-restart").addEventListener("click", () => {     // a fresh page: clean memory, 0 / 5 and the steps again for the next visitor
   if (world) { const w = world; world = null; w.stop(); }
   restartApp();
 });
 
-/* ----- FACADE PINCH ZOOM (Explore): two fingers anywhere on the screen ----- */
-const pinch = { pts: new Map(), active: false, until: 0, d0: 0, z0: 1 };
-const pinchOn = () => world && !elementView && !snap.isOpen && !EDIT;
-const pdist = () => { const [a, b] = [...pinch.pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+/* ----- FINGERS ON THE PICTURE (not on a button): the model waits while they are there (js/follow-rig.js).
+   In Explore: 1 finger = turn the facade, 2 fingers = zoom towards them. (In the element view js/gestures.js does this.)
+   A drag or pinch is never a tap: it can't open a dot, also not in room AR, where the tap comes from the AR session. */
+const TAP_MOVE = 12, TURN_PER_PX = 0.007;                    // px a tap may wobble · radians per px (about 160° for a full swipe)
+const fingers = { pts: new Map(), start: null, dragged: false, two: false, until: 0, mid: null };
+const notATap = () => fingers.dragged || performance.now() < fingers.until;
+const facadeInHand = () => world && !elementView && !busy && !snap.isOpen;
+const holdModel = () => { const s3 = world ? world.scene3d : scene3dRef; if (s3) s3.rig.setFinger(fingers.pts.size > 0); };
+const midOf = () => { const [a, b] = [...fingers.pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+/* a point of the screen → a point {x, y} in the holder, at depth z (so "under the finger" stays under the finger) */
+const _n = new THREE.Vector2(), _r = new THREE.Raycaster(), _m = new THREE.Matrix4();
+function toHolder(p, z = 0) {
+  _n.set((p.x / window.innerWidth) * 2 - 1, -(p.y / window.innerHeight) * 2 + 1);
+  _r.setFromCamera(_n, world.camera);
+  const o = _r.ray.applyMatrix4(_m.copy(world.scene3d.rig.group.matrixWorld).invert());
+  const k = (z - o.origin.z) / o.direction.z;
+  return { x: o.origin.x + o.direction.x * k, y: o.origin.y + o.direction.y * k };
+}
+/* pinch: once per frame, both fingers together (phones report them one after the other; taken one by one, a two-finger move
+   would look like a tiny pinch) */
+function pinchFacade() {
+  if (fingers.pts.size !== 2 || !facadeInHand()) { fingers.mid = null; return; }
+  const from = fingers.mid, to = (fingers.mid = midOf());
+  if (from && from.d > 10 && (from.d !== to.d || from.x !== to.x || from.y !== to.y)) world.scene3d.pinch(to.d / from.d, (z) => toHolder(from, z), (z) => toHolder(to, z));
+}
 window.addEventListener("pointerdown", (e) => {
   if (e.target.closest && e.target.closest("button, .panel")) return;
-  pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch.pts.size === 2 && pinchOn()) { pinch.active = true; pinch.d0 = pdist(); pinch.z0 = world.scene3d.zoom; }
+  if (e.isPrimary) fingers.pts.clear();                       // a new first finger: forget any that got lost
+  if (!fingers.pts.size) { fingers.start = { x: e.clientX, y: e.clientY }; fingers.dragged = false; fingers.two = false; }
+  fingers.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.pts.size > 1) fingers.dragged = fingers.two = true;
+  fingers.mid = null; pinchFacade();
+  holdModel();
 });
 window.addEventListener("pointermove", (e) => {
-  if (!pinch.pts.has(e.pointerId)) return;
-  pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch.active && pinch.pts.size === 2 && pinchOn() && pinch.d0 > 10) world.scene3d.setZoom(pinch.z0 * pdist() / pinch.d0);
+  const f = fingers.pts.get(e.pointerId); if (!f) return;
+  const dx = e.clientX - f.x;
+  f.x = e.clientX; f.y = e.clientY;
+  if (!fingers.dragged && Math.hypot(f.x - fingers.start.x, f.y - fingers.start.y) > TAP_MOVE) fingers.dragged = true;
+  if (fingers.dragged && !fingers.two && facadeInHand()) world.scene3d.turnBy(dx * TURN_PER_PX);       // after a pinch, the finger that is left does nothing
 });
-const pinchEnd = (e) => {
-  pinch.pts.delete(e.pointerId);
-  if (pinch.active) { pinch.until = performance.now() + 300; if (pinch.pts.size < 2) { pinch.active = pinch.pts.size > 0; if (world) log(`facade zoom ×${world.scene3d.zoom.toFixed(2)}`); } }
-  if (!pinch.pts.size) pinch.active = false;
-};
-window.addEventListener("pointerup", pinchEnd);
-window.addEventListener("pointercancel", pinchEnd);
+function fingersUp(e) {
+  pinchFacade();                                              // the last bit of a pinch
+  if (e) { if (!fingers.pts.delete(e.pointerId)) return; } else fingers.pts.clear();
+  if (fingers.pts.size) return;
+  if (fingers.dragged) { fingers.until = performance.now() + 300; if (facadeInHand()) log(`facade zoom ×${world.scene3d.zoom.toFixed(2)} · turn ${Math.round(world.scene3d.turn * 180 / Math.PI)}°`); }
+  fingers.dragged = false;
+  holdModel();
+}
+window.addEventListener("pointerup", fingersUp);
+window.addEventListener("pointercancel", fingersUp);
+// in case the phone never tells us that a finger was lifted (a question on the screen, another app …)
+window.addEventListener("touchend", (e) => { if (!e.touches.length && fingers.pts.size) fingersUp(); });
+window.addEventListener("blur", () => fingers.pts.size && fingersUp());
+document.addEventListener("visibilitychange", () => fingers.pts.size && fingersUp());
 
 /* ===================== C. ELEMENT VIEW ===================== */
 function updateElementUI() {
@@ -282,12 +315,11 @@ async function openElement(el) {
   try {
     const hero = world.scene3d.heroSlots(el.id);
     const v = await openElementView({
-      el, anchor: world.scene3d.group, facadeWidth: EXPLORE.facadeWidth, hero,
+      el, parent: world.scene3d.rig.group, facadeTurn: () => world.scene3d.turn, facadeWidth: EXPLORE.facadeWidth, hero,
       onPop: () => sound.play("pop"), onClick: () => sound.play("click"), onLand: () => sound.land(),
     });
     // LIFT-OUT: in the same frame, the facade's light piece is hidden and the full model appears in its place,
     // then the model glides forward and grows while the rest of the facade fades out
-    world.scene.add(v.root);
     world.scene3d.setHeroVisible(el.id, false);
     const t = world.time();
     v.begin(t);
@@ -317,7 +349,6 @@ async function closeElement(markDone = true) {
     await v.close(t);
     world.scene3d.setFade(1);
     if (el) world.scene3d.setHeroVisible(el.id, true);
-    world.scene.remove(v.root);
   } else world.scene3d.fadeIn(world.time());
   elementView = null;
   world.setElementMode(false);
@@ -353,7 +384,7 @@ $("btn-mute").addEventListener("click", () => sound.toggle());
 const ndc = new THREE.Vector2(), ray = new THREE.Raycaster();
 attachGestures($("gesture-layer"), {
   onRotate: (dx, dy) => elementView && elementView.rotate(dx, dy),
-  onPinch: (r) => elementView && elementView.pinch(r),
+  onPinch: (r, from, to) => elementView && world && elementView.pinch(r, toHolder(from), toHolder(to)),
   onTap: (x, y) => {
     if (!elementView || !elementView.isArches || !world) return;
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
@@ -364,58 +395,30 @@ attachGestures($("gesture-layer"), {
 });
 
 /* ===================== D2. SNAP ===================== */
-/* Pose of an object relative to the phone, turning only around the vertical axis
-   (used to keep the facade / model in the same place when switching between room AR and camera mode). */
-const _e = new THREE.Euler(0, 0, 0, "YXZ");
-function camYaw(cam) { _e.setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())); return _e.y; }
-function relPose(cam, obj) {
-  const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), yaw = camYaw(cam);
-  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
-  return { p: obj.position.clone().sub(cp).applyQuaternion(qy), q: qy.multiply(obj.quaternion.clone()) };
-}
-function applyPose(cam, obj, rel) {
-  cam.updateMatrixWorld();
-  const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
-  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), camYaw(cam));
-  obj.position.copy(rel.p).applyQuaternion(qy).add(cp);
-  obj.quaternion.copy(qy).multiply(rel.q);
-  obj.updateMatrixWorld(true);
-}
-let savedPoses = null;
-function savePoses() {
-  if (!world) return savedPoses;
-  world.camera.updateMatrixWorld();
-  savedPoses = { facade: relPose(world.camera, world.scene3d.group), view: elementView ? relPose(world.camera, elementView.root) : null, t: world.time() };
-  return savedPoses;
-}
-const placeFrom = (poses) => (cam) => {
-  applyPose(cam, scene3dRef.group, poses.facade);
-  if (poses.view && elementView) applyPose(cam, elementView.root, poses.view);
-};
-let scene3dRef = null;           // the explore scene survives switching worlds
-/* put the element view (if open) into the new world's scene */
+/* Switching between room AR and camera mode: the scene (facade, element view, zoom, turn) moves over as it is, and the
+   follow rig puts it in the middle of the screen again. Only the clock has to be carried on. */
+let scene3dRef = null, savedTime = 0;
+function rememberScene() { if (world) { scene3dRef = world.scene3d; savedTime = world.time(); } }
 function adoptWorld() {
-  if (elementView) { world.scene.add(elementView.root); world.setElementMode(true); }
-  else showExploreBar();
+  if (elementView) world.setElementMode(true); else showExploreBar();
   if (!snap.isOpen) show("btn-snap");
 }
+const reopenGyro = () => startGyro({ container: $("ar-container"), scene3d: scene3dRef, motionAllowed: true,
+  onTap: onTapDot, onEditTap, onFrame, onAfterFrame, keep: true, t0: savedTime });
 /* (b) room AR has no camera picture: switch to camera mode (like iPhone) for the photo */
 async function switchRoomToCamera() {
   if (!world || world.mode !== "room") return;
-  const w = world, poses = savePoses();
-  scene3dRef = w.scene3d;
+  const w = world; rememberScene();
   world = null; w.stop(); clearStage($("ar-container"));
   log("snap: switch to camera mode");
-  const ctrl = await startGyro({ container: $("ar-container"), scene3d: scene3dRef, motionAllowed: true,
-    onTap: onTapDot, onEditTap, onFrame, onAfterFrame, place: placeFrom(poses), t0: poses.t });
+  const ctrl = await reopenGyro();
   world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
   adoptWorld();
 }
-/* back to room AR, with everything in the same place relative to the phone. Must run inside a tap. */
+/* back to room AR. Must run inside a tap. */
 async function backToRoom() {
-  const from = world, poses = from ? savePoses() : savedPoses;
-  if (!poses) { restartApp(); return; }
-  if (from) scene3dRef = from.scene3d;
+  const from = world; rememberScene();
+  if (!scene3dRef) { restartApp(); return; }
   log("snap: back to room AR");
   let p;
   try {
@@ -424,7 +427,7 @@ async function backToRoom() {
       scenePromise: Promise.resolve(scene3dRef),
       onTap: (o, d) => { onTapDot(o, d); onEditTap(o, d); },
       onEnded: onRoomEnded, onFrame, onAfterFrame, log,
-      place: placeFrom(poses), t0: poses.t,
+      keep: true, t0: savedTime,
     });
   } catch (err) { p = Promise.reject(err); }
   if (from) { world = null; from.stop(); }
@@ -435,8 +438,7 @@ async function backToRoom() {
   } catch (err) {                                       // room AR would not open again: stay in camera mode
     console.warn("Room AR did not reopen", err);
     clearStage($("ar-container"));
-    const ctrl = await startGyro({ container: $("ar-container"), scene3d: scene3dRef, motionAllowed: true,
-      onTap: onTapDot, onEditTap, onFrame, onAfterFrame, place: placeFrom(poses), t0: poses.t });
+    const ctrl = await reopenGyro();
     world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
     adoptWorld();
     toast(T("roomReopenFailed"));
@@ -451,7 +453,7 @@ const snap = createSnap({
     }
     return { title: T("snapFacadeTitle"), color: "#B23B2C", view: null };
   },
-  onOpen: () => { if (world) { scene3dRef = world.scene3d; if (world.mode === "room") savePoses(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
+  onOpen: () => { if (world) { rememberScene(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
   onClose: () => {
     const s3 = world ? world.scene3d : scene3dRef;
     if (s3) s3.setDotsVisible(true);
@@ -461,7 +463,7 @@ const snap = createSnap({
   onAnimate: () => updateAnimateButton(),
   switchToCamera: switchRoomToCamera,
   backToRoom,
-  beforeShare: () => { if (world && world.mode === "room") { scene3dRef = world.scene3d; savePoses(); } },
+  beforeShare: rememberScene,
   log,
 });
 $("btn-snap").addEventListener("click", () => {
@@ -474,7 +476,7 @@ $("btn-snap").addEventListener("click", () => {
 async function fakeRoom(opts) {
   const s3 = await opts.scenePromise;
   const ctrl = await startGyro({ container: opts.container, scene3d: s3, motionAllowed: true, onTap: opts.onTap,
-    onFrame: opts.onFrame, onAfterFrame: opts.onAfterFrame, place: opts.place, t0: opts.t0 || 0 });
+    onFrame: opts.onFrame, onAfterFrame: opts.onAfterFrame, keep: opts.keep, t0: opts.t0 || 0 });
   let ended = opts.onEnded;
   const cam = FAKE_ROOM === "cam" || FAKE_ROOM === "fail";
   const off = createOffscreen(ctrl.renderer);
@@ -509,7 +511,7 @@ $("btn-retry").addEventListener("click", () => runIntro());         // everythin
 $("btn-camera-inapp").addEventListener("click", () => { show("camera-help", false); window.showInAppCard(() => runIntro()); });
 
 /* testing helpers (only with ?debug in the address) */
-if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, createOffscreen, THREE,
+if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, createOffscreen, THREE, tapDot: onTapDot,
   focusArch(i) { if (elementView) { elementView.focus(i); updateElementUI(); } } };
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */

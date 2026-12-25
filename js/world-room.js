@@ -1,8 +1,8 @@
 /* =========================================================
    ROOM AR (Android Chrome, WebXR "immersive-ar").
-   The facade appears floating in front of the visitor as soon as AR starts
-   (no floor finding) and stays fixed in the real room; the visitor can walk
-   around it. Recenter puts it back in front.
+   The facade appears in the middle of the screen as soon as AR starts (no
+   floor finding) and follows the phone, also when the visitor walks
+   (js/follow-rig.js).
    Buttons float on top using WebXR "DOM overlay".
    ========================================================= */
 import * as THREE from "three";
@@ -24,9 +24,8 @@ export function startRoom(opts) {
   return setup(sessionPromise, opts);
 }
 
-/* place(camera, time) = optional: put the facade (and element view) back where it was relative to the phone
-   (returning from camera mode after a photo); t0 = carry the clock on */
-async function setup(sessionPromise, { container, overlayRoot, scenePromise, onShown, onTap, onEnded, onFrame, onAfterFrame, log = () => {}, place = null, t0 = 0 }) {
+/* keep = returning from camera mode after a photo: no new fade-in, zoom and turn stay as they are; t0 = carry the clock on */
+async function setup(sessionPromise, { container, overlayRoot, scenePromise, onShown, onTap, onEnded, onFrame, onAfterFrame, log = () => {}, keep = false, t0 = 0 }) {
   const session = await sessionPromise;      // throws if AR can't start (e.g. Google AR not installed)
   const scene3d = await scenePromise;        // the 3D facade, building in the meantime
 
@@ -44,8 +43,8 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
   const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 50);
   scene.add(camera);
 
-  scene3d.group.visible = false;
-  scene.add(scene3d.group);
+  scene3d.rig.group.visible = false;
+  scene.add(scene3d.rig.root);
 
   // taps on buttons must not also count as taps "into the room"
   const blockSelect = (e) => { if (e.target.closest && e.target.closest("button, .panel, .gesture-layer")) e.preventDefault(); };
@@ -62,10 +61,24 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
   capCam.matrixAutoUpdate = false; capCam.matrixWorldAutoUpdate = false;
   let placed = false, elementMode = false;
   const clock = new THREE.Clock();
+  let last = t0;
 
   // taps "into the room" come from the AR session itself (not just three.js "controller 0")
+  // A drag or pinch is not a tap: the finger must lift where it came down (compared on the screen), with no second finger.
+  // (js/main.js also watches the fingers on the page; this check works even if the page gets no finger events in AR.)
+  const onScreen = (e) => {
+    const p = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, viewerSpace);
+    if (!p) return null;
+    const q = p.transform.orientation; return new THREE.Vector3(0, 0, -1).applyQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w));
+  };
+  const viewerSpace = await session.requestReferenceSpace("viewer").catch(() => null);
+  const downs = new Map(); let several = false;
+  session.addEventListener("selectstart", (e) => { if (!downs.size) several = false; downs.set(e.inputSource, viewerSpace && onScreen(e)); if (downs.size > 1) several = true; });
+  session.addEventListener("selectend", (e) => { downs.delete(e.inputSource); });
   session.addEventListener("select", (e) => {
     if (elementMode) return;                               // element view: taps are handled by gestures
+    const from = downs.get(e.inputSource), to = from && onScreen(e);
+    if (several || (from && to && from.angleTo(to) > 0.026)) { log("tap ignored (drag)"); return; }     // more than 1.5°
     const pose = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
     if (!pose) { log("tap: no pose"); return; }
     const o = pose.transform.position, q = pose.transform.orientation;
@@ -80,23 +93,24 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
   session.addEventListener("end", () => { renderer.setAnimationLoop(null); setTimeout(free, 0); onEnded && onEnded(); });
 
   renderer.setAnimationLoop((t, frame) => {
-    const time = clock.getElapsedTime() + t0;
+    const time = clock.getElapsedTime() + t0, dt = time - last; last = time;
     curFrame = frame; frames++;
     if (camAccess === null && frame) {                     // is the camera picture available? (first frame with a pose)
       const pose = frame.getViewerPose(renderer.xr.getReferenceSpace());
       if (pose && pose.views.length) { camAccess = !!pose.views[0].camera && typeof XRWebGLBinding !== "undefined"; log(`camera-access: ${camAccess ? "yes" : "no"}`); }
     }
-    // show the facade at once (after 2 frames, so the camera has a real pose): in front of the phone,
-    // or back where it was relative to the phone (returning from camera mode)
+    // show the facade at once (after 2 frames, so the camera has a real pose), then follow the phone
     if (!placed && frames > 2) {
-      if (place) place(camera, time); else scene3d.placeInFront(camera, time);
-      scene3d.group.visible = true; placed = true;
+      scene3d.rig.snap(camera); if (!keep) scene3d.popIn(time);
+      scene3d.rig.group.visible = true; placed = true;
       onShown && onShown();
-    }
+    } else if (placed) scene3d.rig.update(dt, camera);
 
     scene3d.update(time, camera);
     onFrame && onFrame(time);
     renderer.render(scene, camera);
+    // three.js 0.160 updates only half of the camera's maths in AR; without this, "what is under the finger?" is wrong
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     inFrame = true;
     try { onAfterFrame && onAfterFrame(time); }    // after drawing: the camera now has this frame's pose (Snap captures here)
     finally { inFrame = false; }
@@ -108,8 +122,6 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
     scene,
     scene3d,
     setElementMode(on) { elementMode = on; },
-    /* Recenter: the facade back in front of the phone */
-    recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, clock.getElapsedTime() + t0); },
     time: () => clock.getElapsedTime() + t0,
     /* SNAP: true / false once known (null = not yet) */
     cameraAccess: () => camAccess,

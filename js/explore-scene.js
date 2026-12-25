@@ -2,14 +2,16 @@
    EXPLORE SCENE: the floating 3D facade + 5 dots.
    Shared by both modes (room AR on Android, gyro AR on iPhone).
    The facade is the full facade model built in code (js/models/facade.js),
-   shrunk to a table-top size (EXPLORE.facadeWidth wide). It stands upright
-   and faces the visitor. Units in the room are metres.
+   shrunk to a table-top size (EXPLORE.facadeWidth wide). It hangs in the
+   "follow rig" (js/follow-rig.js), so it is always in the middle of the screen.
+   Drag = turn it, pinch = zoom in where the fingers are. Units are metres.
    The 5 tappable elements ("heroes") are separate pieces of the model, so the
    element view can lift them out of the facade (js/element-view.js).
    ========================================================= */
 import * as THREE from "three";
 import { buildModel } from "./models/index.js";
 import { createFacadeDots } from "./facade-dots.js";
+import { createRig, zoomAt, keepInside } from "./follow-rig.js";
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
@@ -20,15 +22,9 @@ export function prebuildFacade() { return buildModel("facade"); }
 /* ---------- build ---------- */
 export async function createExploreScene(explored) {
   const proto = await prebuildFacade();
-  const group = new THREE.Group();        // move/turn this to place the whole facade (no scale)
+  const group = new THREE.Group();        // the facade inside the rig: turned by the finger, zoomed by the pinch
   const inner = new THREE.Group();        // inner group (the facade + dots)
   group.add(inner);
-
-  // lights travel with the facade, so its shading stays the same when you walk round it.
-  // (The element view has no lights of its own: these light it too, so nothing jumps in brightness.)
-  group.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 2.4));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3);
-  const sunTarget = new THREE.Object3D(); group.add(sun, sunTarget); sun.target = sunTarget;
 
   // the facade, shrunk to table-top size, centred on the group
   const model = proto.clone(true);
@@ -46,7 +42,26 @@ export async function createExploreScene(explored) {
   fac.scale.setScalar(S);
   inner.add(fac);
   const W = size.x * S, H = size.y * S, D = size.z * S;
-  const ZOOM_MAX = 4; let zoom = 1;
+  // the rig: far enough away that the whole facade fits on the screen (phones held upright see a narrow slice)
+  const rig = createRig((halfFov) => Math.max(EXPLORE.distance, (W * 1.15 / 2) / Math.tan(halfFov) + D / 2));
+  rig.group.add(group);
+  // the lights travel with the rig, so the shading stays the same wherever the phone points.
+  // (The element view has no lights of its own: these light it too, so nothing jumps in brightness.)
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3);
+  const sunTarget = new THREE.Object3D(); rig.group.add(sun, sunTarget); sun.target = sunTarget;
+
+  const ZOOM_MAX = 4, SIZE = { x: W / 2, y: H / 2 };
+  const view = { x: 0, y: 0, zoom: 1 }; let turn = 0;            // what the visitor's fingers did
+  function applyView() {
+    const c = Math.abs(Math.cos(turn)), s = Math.abs(Math.sin(turn));
+    keepInside(view, { x: SIZE.x * c + (D / 2) * s, y: SIZE.y });
+    // turned sideways and zoomed in, a tower would come through the screen: then the facade steps back
+    const front = (SIZE.x * s + (D / 2) * c) * view.zoom;
+    group.position.set(view.x, view.y, -Math.max(0, front - rig.distance * 0.45));
+    group.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
+    group.scale.setScalar(view.zoom);
+    group.updateMatrixWorld(true);
+  }
   const heroes = {};
   model.traverse((o) => { if (o.userData.hero) heroes[o.userData.hero] = o; });
   const toLocal = (p) => new THREE.Vector3(...p).sub(centre).multiplyScalar(S);   // facade metres → inner space
@@ -67,7 +82,7 @@ export async function createExploreScene(explored) {
 
   let dotsHidden = false;
   const api = {
-    group, width: W, height: H, depth: D, scale: S,
+    rig, group, width: W, height: H, depth: D, scale: S,
 
     /* call every frame (camera = for the dots' minimum size on screen) */
     update(time, camera) {
@@ -78,7 +93,7 @@ export async function createExploreScene(explored) {
       dots.update(time, lastCamera, dotsHidden ? 0 : fade);   // SNAP: no dots in photos
     },
 
-    /* calm appear when the facade is (re)placed: a short plain fade-in, no bounce
+    /* calm appear when Explore starts: a short plain fade-in, no bounce
        (not while the element view has the facade faded out) */
     popIn(time) { if (fadeTo === 1) { fadeFrom = 0; fadeTo = 1; fadeStart = time; fadeDur = 0.35; } },
 
@@ -131,34 +146,16 @@ export async function createExploreScene(explored) {
       }));
     },
 
-    /* PINCH ZOOM (Explore): 1 = the start size … 4; grows from its base, so it never sinks into the floor */
-    get zoom() { return zoom; },
-    setZoom(z) {
-      z = Math.min(ZOOM_MAX, Math.max(1, z));
-      const base = group.position.y - (H / 2) * zoom;
-      zoom = z; group.scale.setScalar(z);
-      group.position.y = base + (H / 2) * z;
-      group.updateMatrixWorld(true);
+    /* PINCH ZOOM (Explore): 1 = the start size … 4, towards the point between the fingers (see zoomAt).
+       from(z) / to(z) = that point before / now, at depth z in the rig: taken on the front of the building, where the dots are */
+    get zoom() { return view.zoom; },
+    pinch(ratio, from, to) {
+      const next = Math.min(ZOOM_MAX, Math.max(1, view.zoom * ratio)), z = group.position.z;
+      zoomAt(view, ratio, from(z + (D / 2) * view.zoom), to(z + (D / 2) * next), 1, ZOOM_MAX, SIZE); applyView();
     },
-
-    /* put the facade in front of a camera, upright, facing it */
-    placeInFront(camera, time) {
-      zoom = 1; group.scale.setScalar(1);                     // Recenter: back to the start size
-      const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
-      let target;
-      {
-        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
-        fwd.y = 0; if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize();
-        // far enough that the whole facade width fits on screen (phones held upright see a narrow slice)
-        const halfFov = Math.atan(1 / camera.projectionMatrix.elements[0]);
-        const fitDist = (W * 1.15 / 2) / Math.tan(halfFov) + D / 2;
-        target = camPos.clone().addScaledVector(fwd, Math.max(EXPLORE.distance, fitDist));
-      }
-      target.y = camPos.y + EXPLORE.height;
-      group.position.copy(target);
-      group.lookAt(camPos.x, target.y, camPos.z);
-      api.popIn(time);
-    },
+    /* DRAG (Explore): turn the facade round the vertical (radians) */
+    get turn() { return turn; },
+    turnBy(a) { turn = Math.atan2(Math.sin(turn + a), Math.cos(turn + a)); applyView(); },
   };
   setOpacity(1);
   return api;

@@ -1,5 +1,6 @@
 // Tests Phase C (element view, 3-arch frame, gestures, Back + progress) in gyro mode,
-// calm gestures (drag = turn, pinch = zoom; two-finger move / twist do nothing), the model stays still when untouched,
+// calm gestures (drag = turn, pinch = zoom; two-finger move / twist do nothing at the start size; zoomed in, a two-finger
+// move slides the model), the model stays still when untouched,
 // and the lift-out / put-back transition (Prompt 2): every frame is recorded and checked for jumps.
 // Serve the site on :8080 first.  Usage: S=<screenshot folder> node tools/test-element.js "Pixel 7" pixel
 const { chromium, devices } = require('playwright');
@@ -62,7 +63,7 @@ const S = process.env.S || '/tmp';
   R.facadeHidden = await p.evaluate(() => FE.world.scene3d.faded);
   await p.screenshot({ path: pre + '-c1-pilaster.png' });
   // still: nothing moves for 5 s when nobody touches it (no bob, no drift, no settle)
-  const pose = () => p.evaluate(() => { const h = FE.view.holderWorld().find((x) => x.visible); return { pos: h.pos, scale: h.scale, yaw: FE.view.rootYaw() }; });
+  const pose = () => p.evaluate(() => { const h = FE.view.holderWorld().find((x) => x.visible); return { pos: h.pos, scale: h.scale, yaw: FE.world.scene3d.rig.group.quaternion.y }; });
   const s0 = await pose(); let still = 0;
   for (let i = 0; i < 10; i++) { await p.waitForTimeout(500); const s1 = await pose();
     still = Math.max(still, Math.hypot(...s1.pos.map((v, k) => v - s0.pos[k])), Math.abs(s1.scale - s0.scale), Math.abs(s1.yaw - s0.yaw)); }
@@ -71,15 +72,19 @@ const S = process.env.S || '/tmp';
   // gestures: drag turns, pinch zooms; two-finger move and twist change nothing
   const g0 = await g();
   await drag1(120, 0); R.afterDrag = await g();
-  await two(i => [[cx - 60 - i * 15, cy], [cx + 60 + i * 15, cy]]); R.afterPinch = await g();
-  const pos0 = await pose();
+  const pos0 = await pose(), g1 = await g();
+  // at the start size: a two-finger move and a twist change nothing (the model stays in the middle)
   await two(i => [[cx - 80, cy - i * 12], [cx + 80, cy - i * 12]]); R.afterPan = await g();
   await two(i => { const a = i * 0.08; return [[cx - 80 * Math.cos(a), cy - 80 * Math.sin(a)], [cx + 80 * Math.cos(a), cy + 80 * Math.sin(a)]]; }); R.afterTwist = await g();
   await p.waitForTimeout(400);
   const pos1 = await pose();
   R.panTwistMoveMm = +(1000 * Math.hypot(...pos1.pos.map((v, k) => v - pos0.pos[k]))).toFixed(2);
-  R.gesturesOk = R.afterDrag.yaw !== g0.yaw && R.afterPinch.zoom > R.afterDrag.zoom &&
-    Math.abs(R.afterTwist.yaw - R.afterPinch.yaw) < 1e-9 && Math.abs(R.afterTwist.zoom - R.afterPinch.zoom) < 0.02 && R.panTwistMoveMm < 1;
+  // pinch out: bigger; then a two-finger move slides the zoomed model; back at the start size it is in the middle again
+  await two(i => [[cx - 60 - i * 15, cy], [cx + 60 + i * 15, cy]]); R.afterPinch = await g();
+  await two(i => [[cx - 80, cy - i * 8], [cx + 80, cy - i * 8]]); R.afterSlide = await g();
+  await two(i => [[cx - 160 + i * 20, cy], [cx + 160 - i * 20, cy]]); await two(i => [[cx - 160 + i * 20, cy], [cx + 160 - i * 20, cy]]); R.afterPinchIn = await g();
+  R.gesturesOk = R.afterDrag.yaw !== g0.yaw && R.afterPinch.zoom > R.afterDrag.zoom + 0.5 && R.panTwistMoveMm < 1 && Math.abs(R.afterTwist.yaw - g1.yaw) < 1e-9 && Math.abs(R.afterTwist.zoom - g1.zoom) < 0.05 &&
+    R.afterSlide.y > R.afterPinch.y + 0.05 && Math.abs(R.afterSlide.zoom - R.afterPinch.zoom) < 0.05 && R.afterPinchIn.zoom <= 1 && Math.abs(R.afterPinchIn.x) + Math.abs(R.afterPinchIn.y) < 1e-9;
   // zoom is clamped (0.5 … 3)
   await p.evaluate(() => { for (let i = 0; i < 40; i++) FE.view.pinch(1.2); }); R.zoomMax = (await g()).zoom;
   await p.evaluate(() => { for (let i = 0; i < 60; i++) FE.view.pinch(0.8); }); R.zoomMin = (await g()).zoom;
@@ -96,7 +101,7 @@ const S = process.env.S || '/tmp';
   R.backEndsInSlotMm = R.lift.first && R.back.last ? +(1000 * Math.hypot(...R.lift.first.map((v, i) => v - R.back.last[i]))).toFixed(2) : null;
   R.heroVisibleAfterBack = await p.evaluate(() => FE.world.scene3d.group.getObjectByName('hero:pilaster').visible);
   R.progressAfterPilaster = await p.textContent('#progress-text');
-  R.backToFacade = !(await p.evaluate(() => FE.world.scene3d.faded)) && await p.isVisible('#btn-recenter');
+  R.backToFacade = !(await p.evaluate(() => FE.world.scene3d.faded)) && !(await p.$('#btn-recenter')) && await p.isVisible('#btn-restart');
   await p.screenshot({ path: pre + '-c3-back.png' });
 
   // ---- arches: grid, focus, swap, back to all ----
@@ -133,7 +138,7 @@ const S = process.env.S || '/tmp';
   R.toast = await p.textContent('#toast');
   await p.screenshot({ path: pre + '-c8-all-done.png' });
   R.errors = errs.filter(e => !/fonts\.g/.test(e));
-  R.ok = R.stillMaxChangeMm < 1 && R.noRemovedButtons && R.gesturesOk && R.zoomMax <= 3.0001 && R.zoomMin >= 0.4999 &&
+  R.ok = R.stillMaxChangeMm < 1 && R.noRemovedButtons && R.gesturesOk && R.backToFacade && R.zoomMax <= 3.0001 && R.zoomMin >= 0.4999 &&
     R.backEndsInSlotMm < 1 && R.progressFinal.startsWith('5') && !R.errors.length;
   console.log(JSON.stringify(R, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v, 1));
   await b.close();

@@ -1,6 +1,7 @@
 // Tests Phase B (explore) with a fake camera + fake phone motion. Serve the site on :8080 first.
 // Usage: S=<folder with card.y4m> node tools/test-explore.js "Pixel 7" pixel [fallback|ios|edit|room]
-// room = pretend room AR (?skip&fakeroom): the facade appears floating in front at once, Recenter works (no Move, no floor).
+// room = pretend room AR (?skip&fakeroom): the facade appears in the middle at once (no Move, no floor, no Recenter).
+// The model FOLLOWS the phone: turned 15° or 100° it is back in the middle. (All the details: tools/test-follow.js.)
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp', variant = process.argv[4] || '';
 (async () => {
@@ -28,7 +29,7 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
     await p.goto('http://localhost:8080/?debug&skip&fakeroom');
     await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 });
     // the facade must show at once (no "find the floor" wait): visible within 1.5 s of the explore UI
-    result.facadeShownAtOnce = await p.waitForFunction(() => FE.world && FE.world.scene3d.group.visible, null, { timeout: 1500 }).then(() => true, () => false);
+    result.facadeShownAtOnce = await p.waitForFunction(() => FE.world && FE.world.scene3d.rig.group.visible, null, { timeout: 1500 }).then(() => true, () => false);
     await p.waitForTimeout(500);
   } else {
   await p.goto('http://localhost:8080/?debug&autostart' + (variant === 'edit' ? '&edit' : ''));
@@ -37,21 +38,22 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   await p.waitForSelector('#explore-ui:not([hidden])', { state: 'attached', timeout: 120000 }); await p.waitForTimeout(500);
   }
   result.mode = await p.evaluate(() => FE.world.mode);
-  result.noMoveBtn = !(await p.$('#btn-move')) && !(await p.$('#floor-hint')); result.recenterBtn = await p.isVisible('#btn-recenter');
+  result.noMoveBtn = !(await p.$('#btn-move')) && !(await p.$('#floor-hint')); result.noRecenter = !(await p.$('#btn-recenter'));
   result.arcoreCard = await p.isVisible('#arcore-card');
   result.askedMotion = await p.evaluate(() => !!window.__askedMotion);
   // phone held upright, facing forward
   for (let i = 0; i < 5; i++) { await orient(0, 90, 0); await p.waitForTimeout(150); }
   await p.waitForTimeout(1500); await p.screenshot({ path: pre + '-b1-facade.png' });
-  // turn the phone 15° to the left → the facade should slide to the right
+  // turn the phone 15° to the left → the facade glides along and is in the middle again
   const before = (await dots())[0].x;
   for (let i = 0; i < 8; i++) { await orient(15, 90, 0); await p.waitForTimeout(120); }
   await p.waitForTimeout(600);
   const after = (await dots())[0].x; result.turnShiftPx = Math.round(after - before);
   await p.screenshot({ path: pre + '-b2-turned.png' });
-  await p.click('#btn-recenter'); await p.waitForTimeout(1200);
-  await p.screenshot({ path: pre + '-b2b-recentered.png' });
-  result.afterRecenterDot1X = Math.round((await dots())[0].x); result.screenCentreX = vp.width / 2;
+  for (let i = 0; i < 4; i++) { await orient(100, 90, 0); await p.waitForTimeout(60); }
+  await p.waitForTimeout(1000);
+  await p.screenshot({ path: pre + '-b2b-turned100.png' });
+  result.turn100ShiftPx = Math.round((await dots())[0].x - before);
   // tap 25 px NEXT TO dot 1 (tests the big tap area)
   const d1 = (await dots())[0];
   if (variant === 'fallback') await p.click('#btn-arcore-close');           // the card covers dot 1
@@ -75,8 +77,8 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   result.exploreHiddenAfterRestart = await p.evaluate(() => document.getElementById('explore-ui').hidden);
   result.camera = await p.evaluate(() => FE_CAMERA.opened);
   result.errors = errs.filter(e => !/fonts\.g/.test(e));
-  result.recenterCentres = Math.abs(result.afterRecenterDot1X - result.screenCentreX) < Math.abs(result.turnShiftPx) / 2 + 40;
-  result.ok = result.noMoveBtn && result.recenterBtn && result.restartShowsIntro && !result.errors.length &&
+  result.follows = Math.abs(result.turnShiftPx) <= vp.width * 0.05 && Math.abs(result.turn100ShiftPx) <= vp.width * 0.05;
+  result.ok = result.noMoveBtn && result.noRecenter && result.follows && result.restartShowsIntro && !result.errors.length &&
     (variant === 'room' ? result.mode === 'room' && result.facadeShownAtOnce : true) && (variant === 'edit' || result.dotOpensElementView);
   console.log(JSON.stringify(result, null, 1));
   await b.close();
