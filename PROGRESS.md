@@ -12,7 +12,8 @@
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
   - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done (real 3D, portrait pop-up box). Real label texts still to come.
-- **Overall: about 98% done.**
+  - **Feedback round 4** (your friends' test): 🟡 **Part 1** built and tested on emulators: fast start + no memory leak. **NOT published yet:** waiting for your "OK to publish", then your Oppo + your friend's iPhone. Then Part 2 (the model follows the phone), then Part 3 (clear steps in Bahasa Melayu + English).
+- **Overall: about 98% done** (without round 4, parts 2 and 3).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -25,10 +26,10 @@
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
-- ✅ **Intro, step 1 (E3):** loading screen → **Start AR** (your tap turns the sound on) → the camera opens → scan the card → your card opens into a **deep, portrait 3D box** (same shape as the card) and floats up to fill the phone screen, near or far from the card. Inside: songket wall, sun with rays, 4 clouds, the **real 3D building** from the entrance bay to the right tower and dome, a songket step, and the thick 3D title in the museum's sign font. One slow turn into place, then the building stays still. Move the phone and the box turns, so you see its sides. Motifs, ribbons, glitter and the gamelan sounds are kept. "Explore the Facade" frees the pop-up's memory.
+- ✅ **Intro, step 1 (E3, faster in round 4):** the steps show at once, the button counts the % → **Start AR** (your tap turns the sound on) → the camera opens → scan the card → your card opens into a **deep, portrait 3D box** (same shape as the card) and floats up to fill the phone screen, near or far from the card. Inside: songket wall, sun with rays, 4 clouds, the **real 3D building** from the entrance bay to the right tower and dome, a songket step, and the thick 3D title in the museum's sign font. One slow turn into place, then the building stays still. Move the phone and the box turns, so you see its sides. Motifs, ribbons, glitter and the gamelan sounds are kept. About 3 seconds after the card is found the scanner switches off: you can walk away from the card, and the box turns with the phone's motion sensors. "Explore the Facade" frees the pop-up's memory.
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
-- ✅ **Exhibition ready** (E1): the app is saved on the phone after the first visit (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
+- ✅ **Exhibition ready** (E1): the app is saved on the phone once Explore has opened (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
 - ✅ **4R stand sign** (E1): your facade drawing, a big QR (50 mm) to the live link, "Muzium Tekstil Negara", 3 steps in Bahasa Melayu + English. PDF + 300 dpi PNG.
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
 - ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
@@ -49,7 +50,7 @@
 - ✅ **A+ Sunburst graphic layer** everywhere: hard navy offset shadows on buttons and panels, striped button ends, half-suns on the title, progress chip and panels, sparkles by the title and hints, a striped teal progress bar. Element names and label titles are in the element colour with a navy print edge; description text stays dark. Dots have a hard shadow; dot names and arch name tags have a half-sun, coloured name and sparkle; the arch frame has striped top/bottom edges, half-suns and sparkles. Decorations stay inside their own boxes, so they never cover the model, labels, lines or dots.
 - ✅ **Base look, Option A "Cream poster"** everywhere: flat cream buttons and panels with thin navy lines, burnt-orange main buttons, teal progress bar, condensed uppercase headings, small mono captions, no glow, no blur, no emojis. Dots, dot names, the arch frame and arch name tags match. Fonts are stored in the project (nothing loads from Google any more).
 - ✅ **Model preview page** (`?models`): each model alone, turn and zoom it, show labels, highlight parts, a 1.7 m person for scale, and your reference photos beside it.
-- ✅ "x / 5 explored" progress bar, ⟲ Restart back to the card.
+- ✅ "x / 5 explored" progress bar, ⟲ Restart = the page loads again (clean memory, 0 / 5, the steps).
 - ✅ **Solid pieces (F2):** every Animate piece is now a closed solid block: cuts are exact flat cuts, every open outline gets a flat lid (only shown while apart), the arch wedges are full-depth voussoirs.
 - ✅ **Teal pastel Animate colours (G1):** teal walls/brick, mint-white bands, sand arch rings (wedges alternate sand / mint white), soft-teal piers and columns, light-grey capitals/domes/finials, deep-teal iron work. Soft shading (faces at different angles get different tones) and a thin darker edge line on every piece, only while apart.
 - ✅ **Gamelan sound set (G1):** soft bonang note on a dot, whoosh + saron run when an element lifts out, bonang double hit on Animate, rising landing notes + low kenong on Assemble, wooden kentongan click for a photo, two bonang notes for video start / stop, a short flourish + gong at 5 / 5. All follow the mute button.
@@ -62,6 +63,15 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-25 – Feedback round 4, Part 1: fast start + no iPhone crash (not published yet)
+- **Your friends' test:** slow before the scanner is ready, slow / crashing iPhone, the model gets lost, people don't know they must also scan the card.
+- **Found:** the scanner was never freed. Every Restart left 1 more worker and 1 more WebGL context alive. This is the likely, not proven, cause of the iPhone crash.
+- **Now:** the steps show at once and everything loads behind them · the scanner warms up before the tap · smaller scan file (500 px copy, zipped) and smaller motif pictures · the phone saves the app only after Explore opens, without the old test card · the scanner switches off 3 s after the card is found · one camera for scan + Explore · motion sensors are asked first in the Start tap · Restart loads a fresh page · "Tap to continue" if the phone takes the graphics away · `?debug` shows the numbers.
+- **Before → after (this computer, CPU 4× slower):** Start tap → scanner ready 3.6 s → **0.24 s** if you read the steps for 4 s first; 4.6 s → **2.2 s** if you tap at once. Before the Start button works: **1.19 MB**. During the scan: **0 KB**. Explore: **1 WebGL context, 0 workers**, the same after 3 Restarts. Camera opened **once**.
+- **Scan report with the smaller file: GOOD** (found in about 0.2 s straight, tilted, far, dim, partly covered).
+- **Tested:** all old tests + the new `tools/test-start.js` on emulated Pixel 7, iPhone 14, iPhone SE. The basic flow also ran in Ubuntu's WebKit (a relative of Safari, not iPhone Safari).
+- **Not testable here:** a real iPhone (speed, memory, questions), real room AR on your Oppo, the printed card.
+
 ### 2026-12-23 – Card v6 published
 - You asked for the new card as a PNG and said **"OK to publish card v6"**.
 - **Card v6:** made by Claude from your v5 card. Only the title "MUZIUM TEKSTIL NEGARA" changed: now in the museum's sign font, same colours and place. The songket pattern behind it was rebuilt exactly. Small texts keep their old font.
@@ -350,7 +360,10 @@
 - After "Switch to camera mode" the model's place is approximate when the phone moves (camera mode follows turning only), and going back to room AR puts it back in front of you. **Snap.** Fix: by design.
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
-- The first visit downloads about 3.9 MB of AR code (a loading % shows); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
+- The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
+- The iPhone crash: the memory leak is fixed, but only a real iPhone can show that it was the cause. **All.** Fix: your friend tests with `?debug` and sends a screenshot.
+- Restart loads the page again, so an iPhone will probably ask for the camera again. **Explore.** By design.
+- Android room AR opens the camera a second time (AR needs the camera for itself). **Explore.** By design.
 - WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: the sign says "open in Chrome / Safari".
 - The Bahasa Melayu text on the sign is Claude's draft. **Sign.** Fix: please check it.
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
@@ -365,6 +378,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
+0. **Round 4, Part 1:** say **"OK to publish"** → I publish it → you test on your Oppo, your friend on the iPhone (add `?debug` to the link) → then I start **Part 2**.
 1. **Print one copy of card v6** from the PNG in the .zip → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".

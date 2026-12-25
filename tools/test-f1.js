@@ -58,7 +58,10 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
     // a tap right after the pinch must NOT open a dot
     const d1 = (await dots()).find((d) => d.x > 30 && d.x < vp.width - 30 && d.y > 120 && d.y < vp.height - 200);
     // same-size pinch, then tap at once (< 0.3 s)
-    if (d1) { await pinchTo(80, 80); await tapAt(d1.x, d1.y); await p.waitForTimeout(150); A.noOpenAfterPinch = !(await p.evaluate(() => !!FE.view)); }
+    if (d1) {
+      await touch('touchStart', [[cx - 80, cy], [cx + 80, cy]]); await touch('touchMove', [[cx - 80, cy], [cx + 80, cy]]);
+      // all at once, without waiting for each step: on a slow test computer the tap came later than the 0.3 s it tests
+      await Promise.all([touch('touchEnd', []), touch('touchStart', [[d1.x, d1.y]]), touch('touchEnd', [])]); await p.waitForTimeout(150); A.noOpenAfterPinch = !(await p.evaluate(() => !!FE.view)); }
     if (await p.evaluate(() => !!FE.view)) { await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 30000 }); }
     await p.waitForTimeout(600);
     // at ×2 a dot still opens its own element

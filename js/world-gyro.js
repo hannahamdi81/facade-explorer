@@ -4,25 +4,9 @@
    sensors (3DoF: it follows turning, not walking).
    ========================================================= */
 import * as THREE from "three";
-
-/* Must be called INSIDE the "Explore" tap (iPhone asks permission only then). */
-export function requestMotionPermission() {
-  const D = window.DeviceOrientationEvent;
-  if (D && typeof D.requestPermission === "function") {
-    return D.requestPermission().then((r) => r === "granted").catch(() => false);
-  }
-  return Promise.resolve(true);
-}
-
-/* phone orientation → camera rotation (standard formula used by three.js) */
-const zee = new THREE.Vector3(0, 0, 1);
-const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -90° around X
-function orientationToQuaternion(q, alpha, beta, gamma, screenAngle) {
-  const e = new THREE.Euler(THREE.MathUtils.degToRad(beta), THREE.MathUtils.degToRad(alpha), -THREE.MathUtils.degToRad(gamma), "YXZ");
-  q.setFromEuler(e);
-  q.multiply(q1);
-  q.multiply(new THREE.Quaternion().setFromAxisAngle(zee, -THREE.MathUtils.degToRad(screenAngle)));
-}
+import { openCamera, closeCamera, cameraLive } from "./camera.js";
+import { watchMotion } from "./motion.js";
+import { guard, release } from "./gl-care.js";
 
 /* draw a video "object-fit: cover" into W × H (the same crop as on the screen) */
 export function drawCover(g, src, sw, sh, W, H) {
@@ -33,24 +17,17 @@ export function drawCover(g, src, sw, sh, W, H) {
 /* place(camera, time) = optional: where to put the facade (and element view) instead of "in front"
    (used when switching from room AR for a photo); t0 = carry the clock on from the previous mode */
 export async function startGyro({ container, scene3d, motionAllowed, onTap, onEditTap, onFrame, onAfterFrame, place = null, t0 = 0 }) {
-  // 1. camera picture in the background
-  const video = document.createElement("video");
-  video.setAttribute("playsinline", ""); video.muted = true; video.autoplay = true;
-  video.className = "gyro-video";
-  container.appendChild(video);
-  let stream = null;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } } });
-    video.srcObject = stream; await video.play().catch(() => {});
-  } catch (e) { container.classList.add("no-camera"); }   // still works, just without the camera picture
+  // 1. camera picture in the background (the one the card scanner used, if it is still open)
+  let video = null;
+  try { video = await openCamera(container); }
+  catch (e) { container.classList.add("no-camera"); }   // still works, just without the camera picture
 
   // 2. 3D layer on top
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));   // a bit lighter for mid-range phones
   renderer.domElement.className = "gyro-canvas";
   renderer.localClippingEnabled = true;     // the element view clips arches while they lift out
-  container.appendChild(renderer.domElement);
+  container.appendChild(renderer.domElement); guard(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(EXPLORE.gyroFov, 1, 0.05, 50);
   camera.position.set(0, 1.5, 0);     // pretend eye height
@@ -65,12 +42,9 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   resize(); window.addEventListener("resize", resize);
 
   // 3. motion sensors
-  let latest = null;
-  const onOrient = (e) => { if (e.alpha !== null || e.beta !== null) latest = e; };
   // Always listen: if permission was refused, no readings arrive and the facade just stays in front.
-  window.addEventListener("deviceorientation", onOrient);
+  const motion = watchMotion();
   const target = new THREE.Quaternion();
-  const screenAngle = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
 
   // 4. taps on the 3D scene (not on buttons)
   let down = null;
@@ -97,9 +71,9 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
   let placedWithSensors = false;
 
   renderer.setAnimationLoop(() => {
+    if (document.hidden) return;                                      // nobody is looking: don't draw
     const time = now();
-    if (latest) {
-      orientationToQuaternion(target, latest.alpha || 0, latest.beta || 0, latest.gamma || 0, screenAngle());
+    if (motion.read(target)) {
       camera.quaternion.slerp(target, placedWithSensors ? 0.5 : 1);   // smooth out shaky sensors
       camera.updateMatrixWorld();
       if (!placedWithSensors) { placedWithSensors = true; doPlace(time); }
@@ -116,26 +90,25 @@ export async function startGyro({ container, scene3d, motionAllowed, onTap, onEd
     renderer,
     scene,
     setElementMode(on) { elementMode = on; },
-    hasSensors: () => !!latest,
+    hasSensors: () => motion.ok,
     recenter() { camera.updateMatrixWorld(); scene3d.placeInFront(camera, now()); },
     time: now,
     /* SNAP: call right after a frame is drawn (onAfterFrame): camera picture + 3D into a 2D canvas of W × H */
-    hasCameraPicture: () => !!(stream && video.videoWidth),
+    hasCameraPicture: () => cameraLive(),
     capture(g, W, H) {
       g.fillStyle = "#1E2A4A"; g.fillRect(0, 0, W, H);
-      if (stream && video.videoWidth) drawCover(g, video, video.videoWidth, video.videoHeight, W, H);
+      if (video && cameraLive()) drawCover(g, video, video.videoWidth, video.videoHeight, W, H);
       g.drawImage(renderer.domElement, 0, 0, W, H);       // the 3D canvas has the screen's shape
       return true;
     },
     stop() {
       renderer.setAnimationLoop(null);
-      window.removeEventListener("deviceorientation", onOrient);
+      motion.stop();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      if (stream) stream.getTracks().forEach((t) => t.stop());
-      renderer.dispose();
-      container.innerHTML = ""; container.classList.remove("no-camera");
+      closeCamera(); container.classList.remove("no-camera");
+      release(renderer);                                  // also gives the WebGL context back
     },
   };
 }

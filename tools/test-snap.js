@@ -187,9 +187,9 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     await p.click('#btn-snap-close');
     await p.waitForFunction(() => FE.world && FE.world.mode === 'room', null, { timeout: 60000 }); await p.waitForTimeout(800);
     r.closeReturnsToRoom = true; r.exploreUI = await visible(p, '#explore-ui'); r.recenterBtn = await visible(p, '#btn-recenter');
-    // outside Snap a session end still restarts the intro (unchanged behaviour)
-    await p.evaluate(() => FE.world.simulateEnd()); await p.waitForTimeout(1500);
-    r.introWhenNotSnapping = await p.evaluate(() => !FE.world && !document.body.classList.contains('exploring'));
+    // outside Snap a session end loads the page again (clean memory, 0 / 5)
+    await p.evaluate(() => { window.OLD = 1; FE.world.simulateEnd(); });
+    r.introWhenNotSnapping = await p.waitForFunction(() => !window.OLD && window.FE_BOOT, null, { timeout: 20000 }).then(() => true, () => false);
     r.ok = r.mode === 'room' && r.fallbackPanel && r.shutterHidden && r.switched && r.samePlace && r.backBtn && r.shutterNow && r.photoCream && r.photoMid > 40 &&
       r.panelAgain && !r.afterEnd.world && !r.afterEnd.introLoading && !r.afterEnd.scanHint && r.afterEnd.backBtn && r.exploreUI && r.recenterBtn && r.introWhenNotSnapping;
     R.fakeroom = r;

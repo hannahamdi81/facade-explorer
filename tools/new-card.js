@@ -4,7 +4,8 @@
    2. run:  node tools/new-card.js
    It then:
      - copies it to assets/card/card.png (the newest picture in the inbox)
-     - compiles assets/card/card.mind (the scanner's memory of the card)
+     - compiles assets/card/card.mind (+ .gz, the zipped copy phones download): the scanner's memory of the card,
+       made from a copy 500 px wide (a small download). If the scan report is not GOOD it tries 700, then 900 px.
      - reads the QR and checks it opens the live link
      - cuts out the drawn facade for the stand sign (assets/card/facade-*.png); if that fails it warns and goes on
        (the 3D pop-up is real 3D work in js/popup-box.js: it needs NO picture of the card and NO changes for a new card)
@@ -28,6 +29,7 @@ const CARD_DIR = path.join(ROOT, "assets", "card");
 const REPORT = path.join(ROOT, "cards", "report");
 const PORT = +process.env.PORT || 8091;
 const LIVE = "https://hannahamdi81.github.io/facade-explorer/";
+const WIDTHS = [500, 700, 900];
 const step = (n, msg) => console.log(`\n[${n}/8] ${msg}`);
 // waits WITHOUT blocking: our own little web server must keep answering while a step runs
 const run = (cmd, args, env = {}) => new Promise((ok, no) => {
@@ -73,14 +75,20 @@ print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "form
   const srv = await serve();
   const URL = `http://localhost:${PORT}/`;
   try {
-    step(2, "compiling the scan target (assets/card/card.mind) …");
-    await run("node", ["tools/compile-card.js", "/assets/card/card.png", "assets/card/card.mind"], { URL });
+    const compile = async (w) => {
+      const out = await run("node", ["tools/compile-card.js", "/assets/card/card.png", "assets/card/card.mind"], { URL, WIDTH: w });
+      if (hasQr) await run("node", ["tools/compile-card.js", "/assets/card/test/card-noqr.png", "assets/card/test/card-noqr.mind"], { URL, WIDTH: w });
+      return out.trim();
+    };
+    let hasQr = false;
+    step(2, `compiling the scan target from a copy ${WIDTHS[0]} px wide (assets/card/card.mind) …`);
+    console.log("   " + await compile(WIDTHS[0]));
 
     step(3, "QR check");
     const chk = JSON.parse(await run("python3", ["-I", "tools/card-check.py", "assets/card/card.png", "--noqr", "assets/card/test/card-noqr.png"]));
     if (!chk.qr) console.log("   ⚠ no QR found on the card (fine if the QR is on the back or the stand)");
     else console.log(`   ${chk.qr.text === LIVE ? "✔" : "✘ NOT THE LIVE LINK:"} ${chk.qr.text} (about ${chk.qr.sizeMm} mm wide)`);
-    if (chk.qr) await run("node", ["tools/compile-card.js", "/assets/card/test/card-noqr.png", "assets/card/test/card-noqr.mind"], { URL });
+    if (chk.qr) { hasQr = true; await run("node", ["tools/compile-card.js", "/assets/card/test/card-noqr.png", "assets/card/test/card-noqr.mind"], { URL, WIDTH: WIDTHS[0] }); }
 
     step(4, "cutting out the facade for the stand sign …");
     try {
@@ -104,7 +112,13 @@ print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "form
     await run("python3", ["-I", "tools/make-fake-camera.py", "assets/card/card.png", "cards/report"]);
 
     step(7, "scan tests (takes a few minutes) …");
-    await run("node", ["tools/scan-report.js", ...(process.argv.includes("--quick") ? ["--quick"] : [])], { URL });
+    for (const w of WIDTHS) {
+      if (w !== WIDTHS[0]) { console.log(`   not GOOD yet: trying a copy ${w} px wide …`); console.log("   " + await compile(w)); }
+      await run("node", ["tools/scan-report.js", ...(process.argv.includes("--quick") ? ["--quick"] : [])], { URL });
+      const { rating } = JSON.parse(fs.readFileSync(path.join(REPORT, "scan-report.json"), "utf8"));
+      console.log(`   scan file from ${w} px: ${rating.toUpperCase()}`);
+      if (rating === "good") break;
+    }
 
     step(8, "done");
     console.log(fs.readFileSync(path.join(REPORT, "scan-report.md"), "utf8"));

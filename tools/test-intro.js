@@ -5,13 +5,14 @@
 //   THROTTLE=4            slows the CPU 4× (like a slow phone): reports the frame rate and the automatic quality level
 //   LOST=1                also tests a lost card: the scene holds, then fades, and comes back
 //   ONLY=fit              stops after the pop-up checks (no Explore, no Restart): for the extra card positions
+// The scanner switches itself off 3 s after the card is found; LOST=1 keeps it on (?keepscan) to test the lost card.
 // Checks: Start AR tap, camera, card found, box opens, title, motifs + glitter, every layer at its own depth,
 // the box fills 85-90 % of the width and stays on screen for every turn (35° left/right, 20° up/down), the building is
 // completely still after the slow turn while the rest stays alive, sounds once each, Explore works, the pop-up's
 // 3D memory is 0 afterwards, Restart builds it again.
 const { chromium, devices } = require('playwright');
 const S = process.env.S || '/tmp', only = process.env.ONLY;
-const Q = '?debug' + (process.env.Q ? '&' + process.env.Q : '');
+const Q = '?debug' + (process.env.LOST ? '&keepscan' : '') + (process.env.Q ? '&' + process.env.Q : '');
 const MAX_TRIANGLES = 62000;
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required',
@@ -26,8 +27,8 @@ const MAX_TRIANGLES = 62000;
   const pre = `${S}/${process.argv[3]}`;
   let fail = 0; const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
   await p.goto('http://localhost:8080/' + Q);
-  await p.waitForSelector('#btn-start', { state: 'visible', timeout: 60000 });
-  ok(await p.isVisible('#start-panel'), 'Start AR panel shown after loading');
+  ok(await p.isVisible('#start-panel'), 'the steps are shown at once');
+  await p.waitForSelector('#btn-start:not([disabled])', { state: 'visible', timeout: 60000 });
   if (throttle) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle }); }
   await p.click('#btn-start');
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 90000 });
@@ -82,10 +83,15 @@ const MAX_TRIANGLES = 62000;
     await p.click('#btn-explore');
     await p.waitForFunction(() => !document.getElementById('explore-ui').hidden && document.getElementById('loading').hidden, null, { timeout: 60000 });
     const freed = await p.evaluate(() => window.OLD.freed);
+    await p.waitForFunction(() => window.OLD.scanner === 'off', null, { timeout: 10000 });
+    const left = await p.evaluate(() => [FE_COUNT.contexts(), FE_COUNT.workers, FE_CAMERA.opened]);
+    ok(left.join() === '1,0,1', `Explore: ${left[0]} WebGL context, ${left[1]} workers, camera opened ${left[2]}×`);
     ok(freed && freed.geometries === 0 && freed.textures === 0, `Explore starts, the pop-up's memory is free (${JSON.stringify(freed)})`);
     await p.click('#btn-restart');
-    await p.waitForFunction(() => window.FE_INTRO !== window.OLD && window.FE_INTRO.fold === 1, null, { timeout: 60000 });
-    ok(true, 'Restart: the pop-up is built again and plays');
+    await p.waitForFunction(() => !window.OLD, null, { timeout: 30000 });                 // Restart = a fresh page
+    await p.waitForSelector('#btn-start:not([disabled])', { state: 'visible', timeout: 60000 }); await p.click('#btn-start');
+    await p.waitForFunction(() => window.FE_INTRO && window.FE_INTRO.fold === 1, null, { timeout: 60000 });
+    ok(true, 'Restart: the steps again, then the pop-up is built again and plays');
   }
   ok(errs.length === 0, 'no errors ' + errs.join(' | '));
   await b.close();

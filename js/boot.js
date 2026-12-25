@@ -1,12 +1,13 @@
 /* =========================================================
    BOOT: runs first, before the AR code.
+   0. The steps (start panel) are already on the screen: everything here happens behind them.
    1. Inside WhatsApp / Instagram / Facebook / TikTok … ? → "Open in Chrome / Safari" card.
-   2. Version check (version.json from the network, 2.5 s timeout): new version →
-      delete the saved copy + reload once ("Updating…").
-   3. Loading screen: downloads the big AR files with a progress bar
-      ("Loading AR… 42 %"), then starts the app (main.js / ?models / ?style).
-   4. Saves the app on the phone (service worker sw.js + the file list in version.json)
-      so the second visit and a weak signal still work.
+   2. AT THE SAME TIME: the download (% in the Start button) and the version check (version.json
+      from the network, 2.5 s timeout). New version → stop, delete the saved copy + reload once ("Updating…").
+      The Start button only works after both, so nobody is interrupted later.
+   3. Then the app starts (main.js / ?models / ?style).
+   4. saveOnPhone(): saves the app on the phone (service worker sw.js + the file list in version.json) so the
+      second visit and a weak signal still work. main.js calls it when Explore has opened, NEVER during the scan.
    The service worker is OFF on localhost (so editing + testing always uses fresh files)
    unless the address has ?sw. ?nosw turns it off anywhere.
    Test info: window.FE_BOOT.
@@ -20,6 +21,25 @@
   const B = (window.FE_BOOT = { phase: "start", loaded: 0, total: 0, version: null, netVersion: null, inApp: null, sw: SW_ON, precache: null, updated: false });
   const $ = (id) => document.getElementById(id);
   const show = (id, on = true) => { const el = $(id); if (el) el.hidden = !on; };
+
+  /* which page is this? The normal page shows the steps; the test / preview pages show a plain "Loading" */
+  const PREVIEW = ["models", "style", "popup"].some((k) => q.has(k));
+  const PANEL = !PREVIEW && !q.has("skip") && !q.has("autostart");
+  const showWaiting = () => { show("start-panel", PANEL); show("loading", !PANEL); };
+
+  /* ?debug: count the WebGL contexts and workers that are alive (main.js shows them) */
+  if (q.has("debug")) {
+    const gls = [], n = (window.FE_COUNT = { workers: 0, contexts: () => gls.filter((g) => !g.isContextLost()).length, contextsMade: () => gls.length });
+    [window.HTMLCanvasElement, window.OffscreenCanvas].filter(Boolean).forEach((C) => {
+      const get = C.prototype.getContext;
+      C.prototype.getContext = function (type, ...a) { const g = get.call(this, type, ...a); if (g && /webgl/.test(type) && !gls.includes(g)) gls.push(g); return g; };
+    });
+    const W = window.Worker;
+    window.Worker = class extends W {
+      constructor(...a) { super(...a); n.workers++; this.alive = true; }
+      terminate() { if (this.alive) { this.alive = false; n.workers--; } super.terminate(); }
+    };
+  }
 
   /* ---------- 1. in-app browsers ---------- */
   function inAppName(ua) {
@@ -38,7 +58,7 @@
   window.showInAppCard = function (onContinue) {
     const card = $("inapp-card");
     if (!card) return;
-    show("loading", false);
+    show("loading", false); show("start-panel", false);
     show("btn-inapp-chrome", isAndroid);
     const url = location.href.split("#")[0];
     $("btn-inapp-chrome").onclick = () => {
@@ -57,7 +77,7 @@
       B.copied = ok;
     };
     $("btn-inapp-continue").hidden = !onContinue;
-    $("btn-inapp-continue").onclick = () => { show("inapp-card", false); show("loading"); onContinue && onContinue(); };
+    $("btn-inapp-continue").onclick = () => { show("inapp-card", false); onContinue && onContinue(); };
     $("inapp-link").textContent = url.length > 60 ? LIVE : url;
     show("inapp-card");
     B.inAppShown = true;
@@ -83,38 +103,58 @@
   }
 
   /* ---------- 3. loading with progress ---------- */
+  /* What the scan needs, with sizes for the % (tools/test-version.js checks this list).
+     The scan file is kept in memory (B.card), so it is never downloaded twice. */
+  const THREE_JS = ["vendor/three/build/three.module.min.js", 670681];
+  const FILES = [THREE_JS, ["vendor/mindar/controller-mGt1s8dJ.js", 2199370], [CARD.file, 300000]];
+  const SMALL = [...INTRO.motifs, INTRO.titleShapes, SOUNDS.burst, SOUNDS.sparkle, SOUNDS.title];
+  B.files = FILES; B.small = SMALL;
+
   function setLoading(text, frac) {
-    const p = $("loading-text"), bar = $("loading-bar");
+    const p = $("loading-text"), bar = $("loading-bar"), b = $("btn-start");
+    if (PANEL) { b.textContent = text; b.style.setProperty("--p", Math.round((frac || 0) * 100) + "%"); return; }
     if (p) p.textContent = text;
     if (bar) { bar.hidden = frac == null; if (frac != null) $("loading-fill").style.width = Math.round(frac * 100) + "%"; }
   }
-  async function download(files) {
-    const sizes = files.map((f) => f.size || 300000);
+  async function read(res, onBytes) {                       // the whole file, telling how much has arrived
+    const reader = res.body.getReader(), parts = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); n += value.length; onBytes(n);
+    }
+    const out = new Uint8Array(n); let at = 0;
+    for (const x of parts) { out.set(x, at); at += x.length; }
+    return out;
+  }
+  async function download(files, small, signal) {
+    const sizes = files.map((f) => f[1]), got = files.map(() => 0);
     B.total = sizes.reduce((a, b) => a + b, 0);
-    const got = files.map(() => 0);
     const tick = () => {
+      if (signal.aborted) return;
       B.loaded = got.reduce((a, b) => a + b, 0);
       const f = Math.min(1, B.loaded / B.total);
-      setLoading(`${T("loadingAR")} ${Math.round(f * 100)} %`, f);
+      setLoading(PANEL ? T("startLoading", { n: Math.round(f * 100) }) : `${T("loadingAR")} ${Math.round(f * 100)} %`, f);
     };
     tick();
-    await Promise.all(files.map(async (f, i) => {
-      try {
-        const r = await fetch(f.path, { cache: "no-cache" });
-        if (!r.ok || !r.body) { got[i] = sizes[i]; tick(); return; }
-        const reader = r.body.getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          got[i] = Math.min(sizes[i], got[i] + value.length); tick();
-        }
-        got[i] = sizes[i]; tick();
-      } catch (e) { got[i] = sizes[i]; tick(); }   // the app loads it again itself; it then shows its own error
-    }));
+    const opts = { cache: "no-cache", signal };
+    // a file that fails here is loaded again by the app itself; it then shows its own error
+    await Promise.all([
+      ...files.map(async ([path, size], i) => {
+        try {
+          const r = await fetch(path, opts);
+          if (r.ok && r.body) { const data = await read(r, (n) => { got[i] = Math.min(size, n); tick(); }); if (path === CARD.file) B.card = data; }
+        } catch (e) { /* see above */ }
+        got[i] = size; tick();
+      }),
+      ...small.map((path) => fetch(path, opts).then((r) => r.arrayBuffer()).catch(() => {})),
+    ]);
   }
 
   /* ---------- 4. save the app on the phone ---------- */
   async function precache(files) {
+    const other = CARD.file === CARD.zipped ? CARD.target : CARD.zipped;         // the other copy of the scan file: not needed on this phone
+    files = files.filter((f) => f.path !== other);
     const cache = await caches.open(CACHE);
     B.precache = { done: 0, total: files.length, failed: 0 };
     let i = 0;
@@ -134,6 +174,12 @@
     await Promise.all([worker(), worker(), worker()]);
   }
 
+  let info = null, saving = null;
+  B.saveOnPhone = () => {
+    if (SW_ON && info && info.files && !saving) saving = precache(info.files).catch(() => {});
+    return saving;
+  };
+
   function startApp() {
     B.phase = "app";
     if (q.has("models")) return import("./model-preview.js").then((m) => m.startPreview());
@@ -143,13 +189,16 @@
   }
 
   async function run() {
-    let v = { net: null, saved: null };
+    showWaiting();
+    const stop = new AbortController();
+    B.phase = "loading";
+    const preview = q.has("style") ? [] : [THREE_JS];
+    const loading = download(PREVIEW ? preview : FILES, PREVIEW ? [] : SMALL, stop.signal);
     if (SW_ON) {
-      v = await getVersion();
-      const { net, saved } = v;
+      const { net, saved } = await getVersion();
       if (net && saved && net.version !== saved.version && sessionStorage.getItem("fe-updated") !== net.version) {
-        B.phase = "updating";
-        setLoading(T("updating"), null);
+        B.phase = "updating"; stop.abort();
+        setLoading(T("updating"), PANEL ? 0 : null);
         sessionStorage.setItem("fe-updated", net.version);
         localStorage.setItem("fe-version", JSON.stringify(net));
         await clearCache();
@@ -159,24 +208,18 @@
       if (net) localStorage.setItem("fe-version", JSON.stringify(net));
       B.updated = sessionStorage.getItem("fe-updated") === (net && net.version);
       navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker", e));
-    } else if (q.has("progress")) {
-      try { v.net = await (await fetch("version.json", { cache: "no-store" })).json(); } catch (e) {}   // tests: progress without the cache
+      info = net || saved; B.version = info && info.version;
+      // the app's own small files: fetch them side by side now, instead of one after the other when the app starts
+      const own = PREVIEW ? [] : ((info && info.files) || []).filter((f) => /^js\/(?!.*preview)|BufferGeometryUtils/.test(f.path));
+      await Promise.all(own.map((f) => fetch(f.path, { cache: "no-cache" }).then((r) => r.arrayBuffer()).catch(() => {})));
     }
-    const info = v.net || v.saved;
-    B.version = info && info.version;
-    if (!q.has("style")) {
-      B.phase = "loading";
-      const boot = (info && info.boot) || [];
-      const card = typeof CARD !== "undefined" ? CARD.target : null;
-      const files = boot.filter((f) => !/\.mind$/.test(f.path) || (f.path === card && !q.has("models")) );
-      if (files.length) await download(files);
-      setLoading(T("startingCamera"), null);
-    }
+    await loading;
+    if (!PANEL) setLoading(T(q.has("autostart") ? "startingCamera" : "gettingReady"), null);
     await startApp();
-    if (SW_ON && info && info.files) setTimeout(() => precache(info.files).catch(() => {}), 3000);
   }
 
   function go() { run().catch((e) => { console.error("boot", e); startApp(); }); }
+  if (!B.inApp) showWaiting();
   if (B.inApp && !q.has("models") && !q.has("style")) window.showInAppCard(go);
   else go();
 })();

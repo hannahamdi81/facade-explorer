@@ -1,6 +1,6 @@
 /* =========================================================
    INTRO (E3): scan the card → the card opens into a real 3D, portrait POP-UP BOX.
-   Uses MindAR (image tracking) + three.js (3D graphics).
+   Uses js/scanner.js (MindAR image tracking) + three.js (3D graphics).
    The box (js/popup-box.js) has the shape of the card: 1 = the width of the card, y up, z out of the box.
 
    What happens (seconds after the card is found):
@@ -10,19 +10,27 @@
      2.9  the one slow turn ends; from now on the building stays still. Motifs, glitter and clouds keep moving gently.
    PLACE: the box is always as big as the screen allows (INTRO.boxWidth), whatever the distance to the card.
    TURN: moving the phone round the card turns the box (up to INTRO.turn degrees). Too wide → a little smaller.
-   Card lost: the scene stays where it was for INTRO.hold s, then fades; it comes back (no restart).
+   SCANNER OFF: INTRO.scanFor s after the card is found the box is open, so the scanner is switched off completely
+   (worker + graphics memory). From then on the visitor can walk away: the box stays on the screen and turns with the
+   phone's motion sensors, easing back to its rest angle. No sensors → it just stays.
+   Card lost BEFORE that: the scene stays where it was for INTRO.hold s, then fades; it comes back (no restart).
    Slow phone: the frame time is measured during the burst: fewer motifs + simple shadows, then also no thin outlines
    and a lower resolution. Sounds: burst, sparkle, title (gamelan set, mute respected).
-   stop() frees all the 3D memory of the pop-up before Explore starts.
+   prepareIntro() builds everything while the visitor reads the steps, so after the tap only the camera is left to open.
+   stop() frees all the 3D memory of the pop-up (and its WebGL context) before Explore starts. The camera stays open.
    Test info: window.FE_INTRO.
    ========================================================= */
 import * as THREE from "three";
-import { MindARThree } from "mindar-image-three";
+import { startScanner, scannerOff, warmScanner } from "./scanner.js";
+import { openCamera } from "./camera.js";
+import { watchMotion, headingOf, pitchOf } from "./motion.js";
+import { guard, release } from "./gl-care.js";
+import { isIOS } from "./device.js";
 import { buildPopupBox, createFitter, freeArea } from "./popup-box.js";
 import { idlePause } from "./models/index.js";
 import { sound } from "./sound.js";
 
-const loader = new THREE.TextureLoader();
+const loader = new THREE.TextureLoader(), waiting = [];       // waiting = pictures still loading
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const clamp = (x, a) => Math.min(a, Math.max(-a, x));
 const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
@@ -34,7 +42,10 @@ const DEG = Math.PI / 180;
 const [RED, NAVY, CREAM, BLUSH, MIST] = INTRO.colors;
 const TURN_END = 2.9;                                          // s: the slow turn is over, the building is still
 
-function tex(src) { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function tex(src) {
+  let done; waiting.push(new Promise((ok) => { done = ok; }));
+  const t = loader.load(src, done, undefined, done); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function canvasTex(w, h, draw) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   draw(c.getContext("2d"), w, h);
@@ -82,6 +93,29 @@ export function prebuildPopup() {
     prebuilt.catch(() => { prebuilt = null; });               // e.g. no signal: startIntro tries again
   }
   return prebuilt;
+}
+
+/* everything that does not need the camera: the box, its sparkle, the pictures, the shadow picture and the graphics programs */
+let prepared = null;
+export function prepareIntro() {
+  if (!prepared) {
+    prepared = (async () => {
+      const box = await prebuildPopup(), P = buildSparkle(box);
+      await Promise.all(waiting.splice(0));
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      guard(renderer.domElement);
+      renderer.domElement.className = "gyro-canvas";
+      const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
+      scene.add(box.root);
+      box.bakeShadow(renderer);                                // the one shadow picture
+      await idlePause();
+      renderer.compile(scene, camera);                         // prepare the materials now, not when the card is found
+      box.root.visible = false;
+      return { box, P, renderer, scene, camera };
+    })();
+    prepared.catch(() => { prepared = null; });
+  }
+  return prepared;
 }
 
 /* motifs, ribbons, glitter and the flash round the box */
@@ -224,20 +258,22 @@ function animate(box, P, t, fade) {
 const trs = (o) => [...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray()].map((v) => +v.toFixed(5)).join(",");
 
 /* ======================= START / STOP ======================= */
-export async function startIntro({ container, onFound, onLost, onReady }) {
-  const box = await prebuildPopup(); prebuilt = null;          // this intro owns it now (and frees it in stop)
-  const P = buildSparkle(box), root = box.root;
-  const mindar = new MindARThree({
-    container, imageTargetSrc: CARD.target, maxTrack: 1,
-    uiLoading: "no", uiScanning: "no", uiError: "no",
-    filterMinCF: 0.0001, filterBeta: 0.001,
-  });
-  const { renderer, scene, camera } = mindar;
-  const anchor = mindar.addAnchor(0);
-  scene.add(root);
-  const q = new URLSearchParams(location.search), forced = +q.get("quality") || 0;
-  const maxPixels = (r) => renderer.setPixelRatio(Math.min(r, window.devicePixelRatio));
-  const setQuality = (n) => { applyQuality(box, P, n); maxPixels(n >= 3 ? 2.5 : n === 2 ? 1.75 : 1); };
+/* permission = the answer about the motion sensors (asked first inside the tap; the camera question comes after it) */
+export async function startIntro({ container, permission = null, onFound, onLost, onReady, onScannerOff }) {
+  // the camera opens while the last preparations finish. If it is refused, everything prepared is kept for "Try again".
+  const opening = (async () => { await permission; return openCamera(container); })();
+  const [video, pre] = await Promise.all([opening, prepareIntro(), warmScanner()]);
+  prepared = null; prebuilt = null;                            // this intro owns them now (and frees them in stop)
+  const { box, P, renderer, scene, camera } = pre, root = box.root;
+  container.appendChild(renderer.domElement);
+  const q = new URLSearchParams(location.search), forced = +q.get("quality") || 0, KEEP = q.has("keepscan");   // ?keepscan: tests of the tracking
+  let scanning = true;
+  // iPhone: less sharp while the scanner also needs the memory
+  const maxPixels = (r) => renderer.setPixelRatio(Math.min(r, window.devicePixelRatio, isIOS ? (scanning ? 1.5 : 2) : 9));
+  const pixelsFor = (n) => (n >= 3 ? 2.5 : n === 2 ? 1.75 : 1);
+  const setQuality = (n) => { applyQuality(box, P, n); maxPixels(pixelsFor(n)); };
+  const fitCanvas = () => renderer.setSize(container.clientWidth, container.clientHeight);
+  fitCanvas();
   setQuality(forced ? Math.min(3, Math.max(1, forced)) : 3);
   const stats = box.stats();
 
@@ -249,9 +285,10 @@ export async function startIntro({ container, onFound, onLost, onReady }) {
   const start = { p: new THREE.Vector3(), q: new THREE.Quaternion(), size: 1 };                   // the card when it was found
   const look = { ref: new THREE.Quaternion(), dir: new THREE.Vector3(), inv: new THREE.Quaternion(), yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 };
   const place = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, Z = new THREE.Vector3(0, 0, 1);
+  const motion = watchMotion(), turn = { q: new THREE.Quaternion(), heading: null, pitch: 0 };          // the phone's own turning (scanner off)
   const count = () => ({ motifs: P.motifSets.reduce((a, s) => a + s.mesh.count, 0), glitter: P.glitter.geometry.drawRange.count, outlines: box.parts.outlines.visible });
   const info = (window.FE_INTRO = { popup: true, section: INTRO.section, card: CARD.image, ready: null, found: null, foundCount: 0, lostCount: 0,
-    t: 0, fold: 0, phase: "waiting", quality: P.quality, fps: 0, fpsBurst: 0, held: false, fade: 1, yaw: 0, pitch: 0, view: null, freed: null,
+    t: 0, fold: 0, phase: "waiting", quality: P.quality, fps: 0, fpsBurst: 0, held: false, fade: 1, yaw: 0, pitch: 0, view: null, freed: null, scanner: "on", sensors: false,
     title: !!box.parts.title, layers: Object.keys(box.parts).filter((k) => k !== "outlines").length, ...stats, ...count(),
     snapshot: () => root.children.filter((o) => !o.isInstancedMesh).map(trs).join("|"),
     building: () => trs(box.parts.building),
@@ -263,9 +300,11 @@ export async function startIntro({ container, onFound, onLost, onReady }) {
 
   /* from which side does the phone look at the card? (0, 0, 1) = straight on, in the card's own space */
   const viewDir = (out) => out.copy(card.p).negate().applyQuaternion(look.inv.copy(card.q).invert()).normalize();
-  const readCard = () => anchor.group.matrix.decompose(card.p, card.q, card.s);
+  const readCard = () => scan.anchor.matrix.decompose(card.p, card.q, card.s);
 
-  anchor.onTargetFound = () => {
+  let scan = null;
+  const cardFound = () => {
+    if (!scanning) return;
     info.foundCount++; lostAt = null; info.held = false;
     if (foundAt === null) {
       foundAt = clock.getElapsedTime(); info.found = +(foundAt - startedAt).toFixed(2);
@@ -276,44 +315,60 @@ export async function startIntro({ container, onFound, onLost, onReady }) {
     }
     onFound && onFound();
   };
-  anchor.onTargetLost = () => { info.lostCount++; lostAt = clock.getElapsedTime(); onLost && onLost(); };
+  const cardLost = () => { if (!scanning) return; info.lostCount++; lostAt = clock.getElapsedTime(); onLost && onLost(); };
+  /* the box is open: no more scanning. Frees the scanner's worker and graphics memory. */
+  const endScan = () => {
+    if (!scanning) return; scanning = false;
+    lostAt = null; info.held = false; info.scanner = "stopping";
+    scannerOff().then(() => { info.scanner = "off"; info.offAt = Date.now(); if (!stopped) { maxPixels(pixelsFor(P.quality)); onScannerOff && onScannerOff(); } });
+  };
 
   let forcedLost = false;
   if (q.has("debug")) {                                        // tests: pretend the card is lost / found, or the phone moves (degrees); FE_INTRO_TIME = freeze the show at that second
-    window.FE_INTRO_LOSE = () => { forcedLost = true; anchor.onTargetLost(); };
-    window.FE_INTRO_FIND = () => { forcedLost = false; anchor.onTargetFound(); };
+    window.FE_INTRO_LOSE = () => { forcedLost = true; cardLost(); };
+    window.FE_INTRO_FIND = () => { forcedLost = false; cardFound(); };
     window.FE_INTRO_VIEW = (yaw, pitch) => { info.view = yaw === null ? null : [yaw, pitch]; };
   }
-  const onResize = () => { if (fit) area = freeArea(INTRO.boxWidth); };
+  const onResize = () => {
+    fitCanvas(); if (scan) scan.resize();
+    if (fit) area = freeArea(INTRO.boxWidth);
+  };
   window.addEventListener("resize", onResize);
 
   const free = () => {
     if (stopped) return; stopped = true;
     window.removeEventListener("resize", onResize);
-    renderer.setAnimationLoop(null);
-    try { mindar.stop(); } catch (e) { /* camera already closed */ }
+    renderer.setAnimationLoop(null); motion.stop(); endScan();
     P.dispose(); box.dispose(); scene.clear(); renderer.renderLists.dispose();
     info.freed = { ...renderer.info.memory };                 // tests: geometries + textures left (must be 0)
-    renderer.dispose(); renderer.forceContextLoss();
-    container.innerHTML = "";
+    release(renderer);                                         // gives the WebGL context back too
   };
 
-  try {
-    box.bakeShadow(renderer);                                  // the one shadow picture
-    renderer.compile(scene, camera);                           // prepare the materials now, not when the card is found
-    root.visible = false;
-    await mindar.start();
-  } catch (e) { free(); throw e; }
+  try { scan = await startScanner({ video, container, camera, onFound: () => cardFound(), onLost: () => cardLost() }); }
+  catch (e) { free(); throw e; }
   startedAt = clock.getElapsedTime(); info.ready = true;
   onReady && onReady();
 
   const dbs = new THREE.Vector2();
   renderer.setAnimationLoop(() => {
+    if (document.hidden) return;                               // nobody is looking: don't draw
     const time = clock.getElapsedTime(), now = performance.now(), dt = now - perf.last; perf.last = now;
     if (foundAt !== null) {
       const t = (info.t = window.FE_INTRO_TIME ?? time - foundAt), smooth = 1 - Math.exp(-dt / 130);
       // 1. which way is the box turned?
-      if (anchor.visible && !forcedLost) {
+      if (t >= (INTRO.scanFor ?? 3) && scanning && !KEEP) endScan();
+      if (!scanning) {
+        // the phone's own turning since the last frame; moving it to the left shows the same side as walking to the right
+        if (motion.read(turn.q)) {
+          const h = headingOf(turn.q) ?? turn.heading, p = pitchOf(turn.q);
+          if (turn.heading !== null && h !== null) {
+            look.wantYaw += Math.atan2(Math.sin(h - turn.heading), Math.cos(h - turn.heading)) / DEG; look.wantPitch -= (p - turn.pitch) / DEG;
+          }
+          turn.heading = h; turn.pitch = p; info.sensors = true;
+        }
+        const back = Math.exp(-dt / 1000 / (INTRO.easeBack ?? 3));          // and slowly back to the rest angle
+        look.wantYaw = clamp(look.wantYaw, 60) * back; look.wantPitch = clamp(look.wantPitch, 45) * back;
+      } else if (scan.anchor.visible && !forcedLost) {
         readCard(); viewDir(look.dir).applyQuaternion(look.ref);
         const az = Math.atan2(look.dir.x, look.dir.z) / DEG, el = Math.asin(clamp(look.dir.y, 1)) / DEG;
         if (Math.abs(az - look.wantYaw) > 0.5) look.wantYaw = az;             // ignore the camera's tiny trembling

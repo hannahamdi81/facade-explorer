@@ -66,9 +66,14 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
     const dc = (await dots()).reduce((a, d) => (Math.abs(d.x - vp.width / 2) < Math.abs(a.x - vp.width / 2) ? d : a));
     await p.mouse.click(dc.x, dc.y + 30); await p.waitForTimeout(300); result.edit = await p.textContent('#edit-readout'); }
   // restart → back to the card intro
+  // (Restart loads the page again; with ?skip the test page goes straight to Explore, with ?autostart to the card)
+  await p.evaluate(() => { window.OLD = 1; });
   await p.click('#btn-restart');
-  result.restartShowsIntro = await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);
+  await p.waitForFunction(() => !window.OLD && document.readyState === 'complete', null, { timeout: 30000 });
+  result.restartShowsIntro = variant === 'room' ? await p.waitForFunction(() => window.FE && FE.world && FE.explored.size === 0, null, { timeout: 60000 }).then(() => true, () => false)
+    : await p.waitForSelector('#btn-explore', { state: 'visible', timeout: 120000 }).then(() => true, () => false);
   result.exploreHiddenAfterRestart = await p.evaluate(() => document.getElementById('explore-ui').hidden);
+  result.camera = await p.evaluate(() => FE_CAMERA.opened);
   result.errors = errs.filter(e => !/fonts\.g/.test(e));
   result.recenterCentres = Math.abs(result.afterRecenterDot1X - result.screenCentreX) < Math.abs(result.turnShiftPx) / 2 + 40;
   result.ok = result.noMoveBtn && result.recenterBtn && result.restartShowsIntro && !result.errors.length &&

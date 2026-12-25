@@ -20,7 +20,14 @@ if (saved) {
   const a = new Set(saved.files.map((f) => f.path)), b = new Set(now.files.map((f) => f.path));
   const added = [...b].filter((p) => !a.has(p)), removed = [...a].filter((p) => !b.has(p));
   ok(!added.length && !removed.length, `file list matches${added.length ? " · new: " + added.join(", ") : ""}${removed.length ? " · gone: " + removed.join(", ") : ""}`);
-  ok(saved.boot && saved.boot.length >= 4, `loading screen file list (${saved.boot ? saved.boot.length : 0} files)`);
+  ok(saved.boot && saved.boot.length === 3, `files before the Start button (${saved.boot ? saved.boot.length : 0}: three.js, scanner, scan file)`);
+  // the list with sizes in js/boot.js (used for the % before version.json has arrived)
+  const bootJs = fs.readFileSync(path.join(__dirname, "..", "js", "boot.js"), "utf8");
+  for (const f of saved.boot || []) {
+    const m = f.path.endsWith(".gz") ? bootJs.match(/\[CARD\.file, (\d+)\]/) : bootJs.match(new RegExp(`"${f.path.replace(/[.]/g, "\\.")}", (\\d+)\\]`));
+    ok(m && Math.abs(m[1] - f.size) < f.size * 0.15, `js/boot.js knows ${f.path} (${f.size} bytes, listed ${m ? m[1] : "-"})`);
+  }
+  ok(!saved.files.some((f) => /assets\/targets|card-placeholder/.test(f.path)), "the old test card is never saved on phones");
 }
 if (fail) console.log("\nRun:  node tools/stamp-version.js   then commit version.json");
 console.log(fail ? `\n${fail} FAILED` : "\nALL PASS");

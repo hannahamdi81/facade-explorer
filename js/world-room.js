@@ -7,6 +7,7 @@
    ========================================================= */
 import * as THREE from "three";
 import { createOffscreen } from "./offscreen-capture.js";
+import { guard, release } from "./gl-care.js";
 
 export const PLAY_STORE_AR = "https://play.google.com/store/apps/details?id=com.google.ar.core";
 
@@ -36,7 +37,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
   renderer.xr.enabled = true;
   renderer.localClippingEnabled = true;     // the element view clips arches while they lift out
   renderer.xr.setReferenceSpaceType("local");
-  container.appendChild(renderer.domElement);
+  container.appendChild(renderer.domElement); guard(renderer.domElement);
   await renderer.xr.setSession(session);
 
   const scene = new THREE.Scene();
@@ -73,7 +74,10 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
     onTap(origin, dir);
   });
 
-  session.addEventListener("end", () => { renderer.setAnimationLoop(null); onEnded && onEnded(); });
+  // the end of AR (Stop, or the phone's Back button): give the graphics memory back, after three.js has tidied up its own AR part
+  let freed = false;
+  const free = () => { if (freed) return; freed = true; offscreen.dispose(); release(renderer); };
+  session.addEventListener("end", () => { renderer.setAnimationLoop(null); setTimeout(free, 0); onEnded && onEnded(); });
 
   renderer.setAnimationLoop((t, frame) => {
     const time = clock.getElapsedTime() + t0;
@@ -133,10 +137,7 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
       overlayRoot.removeEventListener("beforexrselect", blockSelect);
       onEnded = null;
       renderer.setAnimationLoop(null);
-      session.end().catch(() => {});
-      offscreen.dispose();
-      renderer.dispose();
-      container.innerHTML = "";
+      session.end().catch(() => {}).then(() => setTimeout(free, 0));
     },
   };
 }

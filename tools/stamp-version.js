@@ -3,7 +3,7 @@
    - version = a short fingerprint of all the app's files; when any file
      changes, the version changes, and phones throw away their saved copy.
    - files   = everything the phone saves for offline use (with sizes)
-   - boot    = the big AR files the loading screen shows progress for
+   - boot    = the big AR files that load before the Start button works
    Only files git will publish are listed (git-ignored files, like an
    unpublished card, are left out).
    Run:  node tools/stamp-version.js        (check only: node tools/test-version.js)
@@ -15,10 +15,9 @@ const { execSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const APP = /^(index\.html|css\/|js\/|vendor\/|assets\/)/;
-const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$|^assets\/card\/(?!.*\.mind$)/i;   // card pictures: only for the sign and the tests, the app needs just the .mind file
-const BOOT = [/^vendor\/three\/build\/three\.module\.min\.js$/, /^vendor\/mindar\/mindar-image-three\.prod\.js$/,
-  /^vendor\/mindar\/controller-[^/]+\.js$/, /^vendor\/mindar\/ui-[^/]+\.js$/, /^vendor\/three\/examples\/jsm\/renderers\/CSS3DRenderer\.js$/,
-  /^assets\/card\/[^/]+\.mind$/]; // only the card in use (the old test card loads on demand)
+// never on a visitor's phone: card pictures (only for the sign and the tests; the app needs just the scan file), the OLD test card, tool files
+const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$|^assets\/card\/(?!.*\.mind(\.gz)?$)|^assets\/targets\/|^assets\/images\/card-placeholder|^vendor\/mindar\/(mindar-image|ui-)/i;
+const BOOT = [/^vendor\/three\/build\/three\.module\.min\.js$/, /^vendor\/mindar\/controller-[^/]+\.js$/, /^assets\/card\/[^/]+\.mind\.gz$/];
 
 function compute() {
   const out = execSync("git ls-files --cached --others --exclude-standard", { cwd: ROOT, encoding: "utf8" });

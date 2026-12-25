@@ -1,4 +1,4 @@
-# Draws 6 textile-inspired motifs (transparent PNG, 512 px) in the card colours.
+# Draws 6 textile-inspired motifs (transparent PNG, 256 px, 128 colours: small files, sharp enough for their size on a phone) in the card colours.
 # Usage: python3 tools/make-motifs.py assets/intro
 import math, sys
 from PIL import Image, ImageDraw
@@ -7,7 +7,7 @@ OUT=sys.argv[1]; S=1024  # draw big, shrink for smooth edges
 LR,CR,NV,RD=(237,187,169),(251,246,236),(30,42,74),(178,59,44)
 Y,B,P,C,G,INK,W=LR,CR,NV,RD,RD,NV,CR
 def new(): im=Image.new("RGBA",(S,S),(0,0,0,0)); return im,ImageDraw.Draw(im)
-def save(im,n): im.resize((512,512),Image.LANCZOS).save(f"{OUT}/{n}.png")
+def save(im,n): im.resize((256,256),Image.LANCZOS).quantize(128,method=Image.FASTOCTREE).save(f"{OUT}/{n}.png",optimize=True)
 def rot(pts,a,cx=S/2,cy=S/2): return [(cx+(x-cx)*math.cos(a)-(y-cy)*math.sin(a), cy+(x-cx)*math.sin(a)+(y-cy)*math.cos(a)) for x,y in pts]
 c=S/2
 # 1 songket diamond (lattice of nested diamonds)

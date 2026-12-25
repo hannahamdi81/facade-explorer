@@ -19,7 +19,8 @@ const CARDS = {
   },
   final: {
     image: "assets/card/card.png",
-    target: "assets/card/card.mind",
+    target: "assets/card/card.mind",             // made from a small copy of the card (tools/new-card.js)
+    zipped: "assets/card/card.mind.gz",          // the same file, zipped: half the download
     aspect: 1794 / 1203,
   },
 };
@@ -27,7 +28,8 @@ const USE_CARD = "final";
 const CARD = (() => {
   const q = new URLSearchParams(location.search);
   const c = { ...(CARDS[q.get("card")] || CARDS[USE_CARD]) };
-  if (q.has("cardmind")) c.target = q.get("cardmind");      // tests: another scan file for the same card
+  if (q.has("cardmind")) { c.target = q.get("cardmind"); c.zipped = null; }      // tests: another scan file for the same card
+  c.file = c.zipped && "DecompressionStream" in window ? c.zipped : c.target;    // what this phone downloads (older phones can't unzip)
   return c;
 })();
 
@@ -57,7 +59,9 @@ const INTRO = {
   motifCount: 60,                   // textile motifs bursting out in a spiral
   glitter: 520,                     // twinkling sparkles all over the screen
   ribbons: 2,                       // awan larat ribbons swirling round the box
-  hold: 2.0,                        // seconds the scene stays when the card is lost, before it fades out
+  scanFor: 3.0,                     // seconds after the card is found: the box is open, the scanner is switched off for good
+  hold: 2.0,                        // before that: seconds the scene stays when the card is lost, before it fades out
+  easeBack: 3.0,                    // scanner off: how slowly the turned box comes back to its rest angle (seconds)
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
   buttonDelay: 3.0,                 // seconds after the card is found before the button appears
 };

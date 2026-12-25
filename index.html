@@ -14,7 +14,7 @@
     "imports": {
       "three": "./vendor/three/build/three.module.min.js",
       "three/addons/": "./vendor/three/examples/jsm/",
-      "mindar-image-three": "./vendor/mindar/mindar-image-three.prod.js",
+      "mindar-controller": "./vendor/mindar/controller-mGt1s8dJ.js",
       "mp4-muxer": "./vendor/mp4-muxer/mp4-muxer.mjs"
     }
   }
@@ -31,19 +31,20 @@
 
     <div class="chip chip-title"><b data-text="appName">Facade Explorer</b> <span data-text="museum">Muzium Tekstil Negara</span></div>
 
-    <div id="loading" class="center-msg">
+    <div id="loading" class="center-msg" hidden>
       <div class="spinner"></div>
       <p id="loading-text" data-text="loadingAR">Loading AR…</p>
       <div id="loading-bar" class="loading-bar" hidden><div id="loading-fill"></div></div>
     </div>
 
-    <!-- E2: one tap before the camera opens, so the pop-up burst can play with sound -->
-    <div id="start-panel" class="center-msg" hidden>
+    <!-- The steps: on the screen from the first moment. The files load behind it (% in the button), then the button becomes "Start AR".
+         One tap before the camera opens: phones then allow the motion sensors, the sound and the camera. -->
+    <div id="start-panel" class="center-msg">
       <div class="start-card panel">
         <p class="start-kicker" data-text="appName">Facade Explorer</p>
         <h2 class="start-title" data-text="museum">Muzium Tekstil Negara</h2>
         <p class="start-text" data-text="startText">Turn your sound on, then point your camera at the card.</p>
-        <button id="btn-start" class="ar-btn ar-btn-primary" data-text="startButton">Start AR</button>
+        <button id="btn-start" class="ar-btn ar-btn-primary loading" disabled>Loading…</button>
       </div>
     </div>
 
@@ -164,6 +165,14 @@
         <button id="btn-snap-save" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="save">Save</button>
         <button id="btn-snap-share" class="ar-btn ar-btn-small" data-text="share">Share</button>
         <button id="btn-snap-retake" class="ar-btn ar-btn-small" data-text="retake">Retake</button>
+      </div>
+    </div>
+
+    <!-- the phone took the graphics memory away: never a frozen screen -->
+    <div id="gl-lost" class="center-msg gl-lost" hidden>
+      <div class="start-card panel">
+        <p class="start-text" data-text="glLostText">The picture stopped.</p>
+        <button id="btn-gl-lost" class="ar-btn ar-btn-primary" data-text="glLostButton">Tap to continue</button>
       </div>
     </div>
 

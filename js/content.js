@@ -107,12 +107,16 @@ const CONTENT = {
     museum: "Muzium Tekstil Negara",
     loadingAR: "Loading AR…",
     updating: "Updating…",
+    startLoading: "Loading {n} %",
     startingCamera: "Starting camera…",
     startButton: "Start AR",
     startText: "Turn your sound on, then point your camera at the card.",
     gettingReady: "Getting ready…",
     scanHint: "Point your camera at the facade card",
     lostHint: "Point back at the card to see it again",
+    // the phone took the graphics away (too little memory)
+    glLostText: "The picture stopped.",
+    glLostButton: "Tap to continue",
     exploreButton: "Explore the facade",
     // camera problems
     cameraTitle: "Camera needed",

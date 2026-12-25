@@ -355,6 +355,11 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
 .start-title { font: 900 26px/1.02 var(--display); color: var(--red); text-shadow: 1px 1px 0 var(--navy); margin: 0 0 6px; }
 .start-text { font-size: 13px; margin: 0 0 12px !important; }
 .start-card .ar-btn-primary { min-width: 190px; }
+/* the button while the files load: it fills up from the left (--p) */
+.ar-btn.loading { --p: 0%; opacity: 1; color: var(--navy); font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, var(--blush) var(--p), var(--cream) var(--p)); }
+.ar-btn.loading::before, .ar-btn.loading::after { display: none; }
+.gl-lost { background: rgba(30,42,74,.55); pointer-events: auto; z-index: 60; }
 
 /* E2: narrow phones (iPhone SE): the Playfair app name is wider than the old font */
 .chip-title { max-width: calc(100vw - 92px); }                /* never under the sound button */

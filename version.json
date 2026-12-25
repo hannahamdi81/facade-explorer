@@ -1,36 +1,28 @@
 {
- "version": "f7f3019b478e",
- "stamped": "2026-12-23T18:56:54.161Z",
+ "version": "424729c926c6",
+ "stamped": "2026-12-25T08:20:27.032Z",
  "boot": [
   {
-   "path": "assets/card/card.mind",
-   "size": 950590
+   "path": "assets/card/card.mind.gz",
+   "size": 285155
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",
    "size": 2199370
   },
   {
-   "path": "vendor/mindar/mindar-image-three.prod.js",
-   "size": 385065
-  },
-  {
-   "path": "vendor/mindar/ui-fBadYuor.js",
-   "size": 4552
-  },
-  {
    "path": "vendor/three/build/three.module.min.js",
    "size": 670681
-  },
-  {
-   "path": "vendor/three/examples/jsm/renderers/CSS3DRenderer.js",
-   "size": 7804
   }
  ],
  "files": [
   {
    "path": "assets/card/card.mind",
-   "size": 950590
+   "size": 587689
+  },
+  {
+   "path": "assets/card/card.mind.gz",
+   "size": 285155
   },
   {
    "path": "assets/fonts/barlow-condensed-latin-600-normal.woff2",
@@ -89,36 +81,32 @@
    "size": 16724
   },
   {
-   "path": "assets/images/card-placeholder.png",
-   "size": 302374
-  },
-  {
    "path": "assets/images/facade-placeholder.svg",
    "size": 2779
   },
   {
    "path": "assets/intro/motif-1-songket.png",
-   "size": 20510
+   "size": 2342
   },
   {
    "path": "assets/intro/motif-2-batik-flower.png",
-   "size": 45731
+   "size": 5044
   },
   {
    "path": "assets/intro/motif-3-pucuk-rebung.png",
-   "size": 36891
+   "size": 3883
   },
   {
    "path": "assets/intro/motif-4-kawung.png",
-   "size": 56202
+   "size": 5330
   },
   {
    "path": "assets/intro/motif-5-clove-star.png",
-   "size": 39174
+   "size": 4608
   },
   {
    "path": "assets/intro/motif-6-awan-larat.png",
-   "size": 90762
+   "size": 8304
   },
   {
    "path": "assets/intro/title-shapes.json",
@@ -177,16 +165,12 @@
    "size": 8685
   },
   {
-   "path": "assets/targets/card.mind",
-   "size": 687916
-  },
-  {
    "path": "css/fonts.css",
    "size": 2630
   },
   {
    "path": "css/style.css",
-   "size": 28120
+   "size": 28519
   },
   {
    "path": "css/ui-themes.css",
@@ -194,7 +178,7 @@
   },
   {
    "path": "index.html",
-   "size": 10060
+   "size": 10593
   },
   {
    "path": "js/animate.js",
@@ -202,15 +186,19 @@
   },
   {
    "path": "js/boot.js",
-   "size": 8576
+   "size": 11574
+  },
+  {
+   "path": "js/camera.js",
+   "size": 2822
   },
   {
    "path": "js/config.js",
-   "size": 6860
+   "size": 7437
   },
   {
    "path": "js/content.js",
-   "size": 8320
+   "size": 8492
   },
   {
    "path": "js/device.js",
@@ -237,8 +225,12 @@
    "size": 2348
   },
   {
+   "path": "js/gl-care.js",
+   "size": 1416
+  },
+  {
    "path": "js/intro.js",
-   "size": 24557
+   "size": 28406
   },
   {
    "path": "js/labels3d.js",
@@ -246,7 +238,7 @@
   },
   {
    "path": "js/main.js",
-   "size": 23228
+   "size": 25797
   },
   {
    "path": "js/model-preview.js",
@@ -297,6 +289,10 @@
    "size": 18847
   },
   {
+   "path": "js/motion.js",
+   "size": 2517
+  },
+  {
    "path": "js/offscreen-capture.js",
    "size": 4192
   },
@@ -307,6 +303,10 @@
   {
    "path": "js/popup-preview.js",
    "size": 2304
+  },
+  {
+   "path": "js/scanner.js",
+   "size": 5557
   },
   {
    "path": "js/snap-frame.js",
@@ -338,27 +338,15 @@
   },
   {
    "path": "js/world-gyro.js",
-   "size": 6655
+   "size": 5293
   },
   {
    "path": "js/world-room.js",
-   "size": 7536
+   "size": 7830
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",
    "size": 2199370
-  },
-  {
-   "path": "vendor/mindar/mindar-image-three.prod.js",
-   "size": 385065
-  },
-  {
-   "path": "vendor/mindar/mindar-image.prod.js",
-   "size": 266
-  },
-  {
-   "path": "vendor/mindar/ui-fBadYuor.js",
-   "size": 4552
   },
   {
    "path": "vendor/mp4-muxer/mp4-muxer.mjs",
@@ -371,10 +359,6 @@
   {
    "path": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
    "size": 108522
-  },
-  {
-   "path": "vendor/three/examples/jsm/renderers/CSS3DRenderer.js",
-   "size": 7804
   },
   {
    "path": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",

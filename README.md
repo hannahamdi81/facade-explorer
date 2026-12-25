@@ -15,9 +15,13 @@ facade-explorer/
 ├── js/content.js       ← ✏️ ALL THE WORDS: element names, label cards, buttons, hints, messages (one file)
 ├── js/config.js        ← ✏️ CARD (scan target, USE_CARD), intro motifs + colours, sounds
 ├── js/elements.js      ← the 5 elements, technical part: dot anchors (3D points), arrow points, colours, models
-├── js/boot.js          ← runs first: in-app browser card, version check, loading screen with %, saved copy
+├── js/boot.js          ← runs first: in-app browser card, version check, loading % in the Start button, saved copy
 ├── js/main.js          ← the order of the experience + buttons
 ├── js/intro.js         ← A: Start tap, card scanning + the 3D pop-up animation (place on the screen, turning, motifs, glitter, sounds)
+├── js/scanner.js       ← A: finds the card (MindAR), warms up before the tap, switches off completely afterwards
+├── js/camera.js        ← ONE camera for the scan and Explore
+├── js/motion.js        ← the phone's motion sensors (permission, which way it is turned)
+├── js/gl-care.js       ← graphics memory: give it back, "Tap to continue" if the phone takes it away, Restart
 ├── js/popup-box.js    ← A: the 3D pop-up box (frame, sun, rays, clouds, border step, title, light + shadows)
 ├── js/explore-scene.js ← B: the floating 3D facade, fading, the tappable elements
 ├── js/facade-dots.js   ← B: the 5 numbered dots on the 3D facade (also used by ?models)
@@ -38,7 +42,7 @@ facade-explorer/
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
 ├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
 ├── assets/
-│   ├── card/           ← YOUR card: card.png, card.mind (the scanner's memory; the only file phones download), facade cut-out for the sign
+│   ├── card/           ← YOUR card: card.png, card.mind (the scanner's memory) + card.mind.gz (the same, zipped: the only file phones download), facade cut-out for the sign
 │   ├── images/         ← card-placeholder.png (the old test card)
 │   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG) + title-shapes.json (outlines of the title words, not a font)
@@ -56,7 +60,7 @@ facade-explorer/
 |---|---|
 | **Scan card** | See **New card** below (one command) |
 | **Words (labels, names, buttons)** | `js/content.js` only. Fill-in sheet with limits: `CONTENT-TEMPLATE.md`. Check: `node tools/test-content.js` |
-| **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, about 512 px) with the same names |
+| **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, 256 px, under about 10 KB each: they load before the scan) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
 | **App sounds** | Replace any file in `assets/sounds/` (same name), change `SOUNDS` in `js/config.js`, or edit + run `python3 tools/make-sounds.py` (gamelan set, one pelog-like scale) |
 | **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres). Exact cuts + lids: `js/solid-cut.js` |
@@ -76,14 +80,14 @@ facade-explorer/
 - `?style`: style preview page (**Card colours** = the app now, A+, A++, A and Teal pastel)
 - `?debug`: small on-screen log (taps, "camera-access: yes/no", video encoder, frames, file length, size, fps) for testing on a real phone
 - `?card=final`: use your card (assets/card/) even before it is published · `?cardmind=…`: another scan file (tests)
-- `?sw`: turn the saved copy (service worker) on at localhost (it is always on at the live site) · `?nosw`: off anywhere · `?inapp`: show the "Open in Chrome / Safari" card · `?progress`: loading screen without the saved copy (tests)
+- `?sw`: turn the saved copy (service worker) on at localhost (it is always on at the live site) · `?nosw`: off anywhere · `?inapp`: show the "Open in Chrome / Safari" card · `?keepscan`: the scanner stays on (tests; normally it switches off 3 s after the card is found)
 - `?rec=mr`: force the built-in video recorder (MediaRecorder) instead of WebCodecs
 - `?debug&skip&fakeroom`: pretend room AR without camera-access (tests the Snap fallbacks on a computer); `&fakeroom=cam` = with camera-access (uses the room-AR copy path); `&fakeroom=fail` = every capture fails · `?camflip`: flip the room-AR camera picture in Snap photos (only if it comes out upside down on a phone)
 
 ## New card (one command)
 1. Put the new card picture in `cards/inbox/` (PNG is best; JPG / WebP work too).
 2. Run `node tools/new-card.js` (or ask Claude: "compile the new card"). It needs no web server.
-3. It copies the picture to `assets/card/card.png`, compiles `card.mind`, reads the QR (is it the live link?), cuts out the drawn facade for the stand sign (if that fails it only warns: the 3D pop-up does not use the card picture), updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
+3. It copies the picture to `assets/card/card.png`, compiles `card.mind` + `card.mind.gz` from a copy 500 px wide (small and quick to download; if the scan report is not GOOD it tries 700, then 900 px), reads the QR (is it the live link?), cuts out the drawn facade for the stand sign (if that fails it only warns: the 3D pop-up does not use the card picture), updates the card size in `js/config.js`, makes a pretend-camera video and runs the scan tests (straight, tilted, far, dim, covered, with and without the QR).
 4. Read `cards/report/scan-report.md` (good / OK / poor + why) and check the cut line in `cards/report/cutout-check.png`.
 5. Try it with `?card=final`. The live site switches to it when `USE_CARD = "final"` in `js/config.js` and `assets/card/` is no longer in `.gitignore` (done: your card is live).
 
@@ -101,7 +105,7 @@ Card design tips (for MindAR scanning): lots of small details and sharp edges ·
 - The first visit saves the app on the phone (`sw.js`); the next visit loads from the phone, even with no signal.
 - Every visit asks `version.json` (2.5 s at most) whether there is a new version; if yes, the saved copy is thrown away and the page reloads once.
 - **Before every push:** `node tools/stamp-version.js` (new version number). `node tools/test-version.js` fails if you forgot.
-- The loading screen shows "Loading AR… %" while the big AR files download. Links opened inside WhatsApp / Instagram / Facebook / TikTok … show an "Open in Chrome or Safari" card (Copy link, and "Open in Chrome" on Android).
+- The steps show at once; the Start button shows "Loading… %" while the files download and the scanner warms up. The app is saved on the phone only after Explore has opened, never during the scan. Restart loads the page again (clean memory). Links opened inside WhatsApp / Instagram / Facebook / TikTok … show an "Open in Chrome or Safari" card (Copy link, and "Open in Chrome" on Android).
 
 ## 3D models (built in code)
 Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, `arch-rounded.js`, `tower.js`, `dome.js`, `pilaster.js`, `brick.js`, and `facade.js` = the full facade).
