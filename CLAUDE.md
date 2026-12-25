@@ -6,9 +6,9 @@
 - Live: https://hannahamdi81.github.io/facade-explorer/ · Repo: hannahamdi81/facade-explorer (push to `main` = publish).
 
 ## HANDOFF (2026-12-25): start of a new session
-- **ROUND 4 is running** (friends' feedback: slow start, iPhone crash, model gets lost, unclear steps). Three parts, one commit each, STOP after each for the user's test: **Part 1 published 2026-12-25, waiting for the user's Oppo + friend's iPhone results** (each later part needs its own "OK to publish" before `main`); Part 2 = the model follows the phone (rig), Part 3 = BM + English steps + sign. The user chose NO separate test page. Read "Round 4 status" below.
+- **ROUND 4 is running** (friends' feedback: slow start, iPhone crash, model gets lost, unclear steps). Three parts, one commit each, STOP after each for the user's test: **Part 1 published 2026-12-25 and CONFIRMED on the Oppo + a friend's iPhone (Safari, 3 Restarts, no crash); E3 confirmed too** (each later part needs its own "OK to publish" before `main`); Part 2 = the model follows the phone (rig), Part 3 = BM + English steps + sign. The user chose NO separate test page. Read "Round 4 status" below.
 - State: everything up to **E3** (the card opens into a real 3D portrait pop-up box) is built and tested on emulators; E2 is confirmed on the user's Oppo. The 4R sign (`print/`), `cards/` and `assets/card/test/` stay local.
-- Next (user's order): card **v6** is published (2026-12-23) → user's Oppo test of E3 with the printed v6 card → real content → **G2** (ON HOLD, plan approved, see G1 status; start ONLY when asked).
+- Next (user's order): card **v6** is published (2026-12-23) and E3 confirmed on the Oppo → real content → **G2** (ON HOLD, plan approved, see G1 status; start ONLY when asked).
 - IMPORTANT in a NEW session: `print/`, `cards/` (and `assets/card/test/`) only exist on the machine where they were made (git-ignored). If they are missing, ask the user to send the card PNG again (as a .zip, the chat turns pictures into WebP) and run `node tools/new-card.js` + `node tools/make-sign.js`.
 - First steps in a new session: read PROGRESS.md (Current status, Next steps, Not working yet), run `python3 -m http.server 8080` before any test, and ask the user what they want to do next. Plan first for big changes, and wait for their OK.
 

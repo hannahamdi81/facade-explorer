@@ -11,8 +11,8 @@
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done (real 3D, portrait pop-up box). Real label texts still to come.
-  - **Feedback round 4** (your friends' test): 🟡 **Part 1** built and tested on emulators: fast start + no memory leak. **Published 2026-12-25:** waiting for the test on your Oppo + your friend's iPhone. Then Part 2 (the model follows the phone), then Part 3 (clear steps in Bahasa Melayu + English).
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
+  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). 🟡 **Part 2** (the model follows the phone): plan first. Then Part 3 (clear steps in Bahasa Melayu + English).
 - **Overall: about 98% done** (without round 4, parts 2 and 3).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -71,6 +71,7 @@
 - **Scan report with the smaller file: GOOD** (found in about 0.2 s straight, tilted, far, dim, partly covered).
 - **Tested:** all old tests + the new `tools/test-start.js` on emulated Pixel 7, iPhone 14, iPhone SE. The basic flow also ran in Ubuntu's WebKit (a relative of Safari, not iPhone Safari).
 - **Not testable here:** a real iPhone (speed, memory, questions), real room AR on your Oppo, the printed card.
+- **Your tests:** Oppo A78: all OK, including the 3D box. Friend's iPhone (Safari): all OK; Explore → open 2–3 elements → Restart, 3 times: no crash.
 
 ### 2026-12-23 – Card v6 published
 - You asked for the new card as a PNG and said **"OK to publish card v6"**.
@@ -352,7 +353,6 @@
 ## Not working yet / known issues
 - Gyro mode follows turning, not walking, and may drift slowly. **Explore.** Fix: Recenter (by design).
 - The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
-- The speed of the new 3D pop-up on a real phone is untested (the test computer has no graphics chip). **Intro.** Fix: you test on your Oppo; it lowers the detail by itself if slow.
 - In the pop-up, how far the entrance and tower stand forward is made bigger on purpose, to look 3D. It is not a real measurement. **Intro.** By design.
 - Labels in real room AR (walking round the model with the new 3D cards) are untested. **Element view.** Fix: you test on your Oppo.
 - Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
@@ -361,7 +361,6 @@
 - iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
 - The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
 - The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
-- The iPhone crash: the memory leak is fixed, but only a real iPhone can show that it was the cause. **All.** Fix: your friend tests with `?debug` and sends a screenshot.
 - Restart loads the page again, so an iPhone will probably ask for the camera again. **Explore.** By design.
 - Android room AR opens the camera a second time (AR needs the camera for itself). **Explore.** By design.
 - WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: the sign says "open in Chrome / Safari".
@@ -378,8 +377,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-0. **Round 4, Part 1** is live: you test on your Oppo, your friend on the iPhone (add `?debug` to the link) → tell me the results → then I start **Part 2**.
-1. **Print one copy of card v6** from the PNG in the .zip → **your Oppo test:** Start AR → scan the card → watch the box open → move the phone left / right / up / down → Explore the Facade.
+1. **Round 4, Part 2:** you say OK to the plan → I build and test it → you say "OK to publish" → you test on your Oppo (and an iPhone) → then **Part 3**.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
