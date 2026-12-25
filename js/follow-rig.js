@@ -19,14 +19,16 @@ const rad = THREE.MathUtils.degToRad, wrap = (a) => Math.atan2(Math.sin(a), Math
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
 
-/* a "leash": `held` only moves when `now` is more than `slack` away, and then stays exactly `slack` behind (no steps) */
+/* a "leash": `held` only moves when `now` is more than `slack` away, and then stays exactly `slack` behind (no steps).
+   EXACT: ignore the computer's own rounding, so that "still" is exactly still */
+const EXACT = 1e-6;
 export function leashTurn(held, now, slack) {
   const a = held.angleTo(now);
-  if (a > slack) held.slerp(now, 1 - slack / a);
+  if (a > slack + EXACT) held.slerp(now, 1 - slack / a);
 }
 function leashMove(held, now, slack) {
   const d = held.distanceTo(now);
-  if (d > slack) held.lerp(now, 1 - slack / d);
+  if (d > slack + EXACT) held.lerp(now, 1 - slack / d);
 }
 
 /* how far the model leans (radians) when the phone looks up / down by `pitch`: 0 near level,

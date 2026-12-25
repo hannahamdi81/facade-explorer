@@ -21,6 +21,7 @@ module.exports = () => {
       this.frame = { session, getViewerPose: () => ({ transform: xf(PHONE.q, PHONE.p), views: [{ eye: 'none', projectionMatrix: proj(), transform: xf(PHONE.q, PHONE.p) }] }),
         getPose: (space, base) => ({ transform: base.type === 'viewer' ? xf(space.ray, [0, 0, 0]) : xf(mul(PHONE.q, space.ray), PHONE.p) }) };
       const fire = (type, s) => { const ev = new Event(type); ev.frame = session.frame; ev.inputSource = s; session.dispatchEvent(ev); };
+      window.LOSE_FINGER = () => fire('selectstart', { targetRaySpace: { ray: [0, 0, 0, 1] } });      // a finger that never ends
       const blocked = (e) => { const b = new Event('beforexrselect', { bubbles: true, cancelable: true }); e.target.dispatchEvent(b); return b.defaultPrevented; };
       this.on = { down: (e) => { if (blocked(e)) return; const s = { targetRaySpace: { ray: ray(e) } }; src.set(e.pointerId, s); fire('selectstart', s); },
         move: (e) => { const s = src.get(e.pointerId); if (s) s.targetRaySpace.ray = ray(e); },

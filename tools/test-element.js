@@ -82,7 +82,8 @@ const S = process.env.S || '/tmp';
   // pinch out: bigger; then a two-finger move slides the zoomed model; back at the start size it is in the middle again
   await two(i => [[cx - 60 - i * 15, cy], [cx + 60 + i * 15, cy]]); R.afterPinch = await g();
   await two(i => [[cx - 80, cy - i * 8], [cx + 80, cy - i * 8]]); R.afterSlide = await g();
-  await two(i => [[cx - 160 + i * 20, cy], [cx + 160 - i * 20, cy]]); await two(i => [[cx - 160 + i * 20, cy], [cx + 160 - i * 20, cy]]); R.afterPinchIn = await g();
+  const wide = Math.min(160, cx - 15), inwards = (i) => { const d = wide - i * (wide - 35) / 6; return [[cx - d, cy], [cx + d, cy]]; };     // both fingers on the screen (iPhone SE is narrow)
+  await two(inwards); await two(inwards); R.afterPinchIn = await g();
   R.gesturesOk = R.afterDrag.yaw !== g0.yaw && R.afterPinch.zoom > R.afterDrag.zoom + 0.5 && R.panTwistMoveMm < 1 && Math.abs(R.afterTwist.yaw - g1.yaw) < 1e-9 && Math.abs(R.afterTwist.zoom - g1.zoom) < 0.05 &&
     R.afterSlide.y > R.afterPinch.y + 0.05 && Math.abs(R.afterSlide.zoom - R.afterPinch.zoom) < 0.05 && R.afterPinchIn.zoom <= 1 && Math.abs(R.afterPinchIn.x) + Math.abs(R.afterPinchIn.y) < 1e-9;
   // zoom is clamped (0.5 … 3)

@@ -73,11 +73,16 @@ async function setup(sessionPromise, { container, overlayRoot, scenePromise, onS
   };
   const viewerSpace = await session.requestReferenceSpace("viewer").catch(() => null);
   const downs = new Map(); let several = false;
-  session.addEventListener("selectstart", (e) => { if (!downs.size) several = false; downs.set(e.inputSource, viewerSpace && onScreen(e)); if (downs.size > 1) several = true; });
+  session.addEventListener("selectstart", (e) => {
+    const t = performance.now();
+    for (const [s, d] of downs) if (t - d.t > 5000) downs.delete(s);       // a finger we never heard the end of: forget it, or no tap would count any more
+    if (!downs.size) several = false;
+    downs.set(e.inputSource, { t, dir: viewerSpace && onScreen(e) }); if (downs.size > 1) several = true;
+  });
   session.addEventListener("selectend", (e) => { downs.delete(e.inputSource); });
   session.addEventListener("select", (e) => {
     if (elementMode) return;                               // element view: taps are handled by gestures
-    const from = downs.get(e.inputSource), to = from && onScreen(e);
+    const from = (downs.get(e.inputSource) || {}).dir, to = from && onScreen(e);
     if (several || (from && to && from.angleTo(to) > 0.026)) { log("tap ignored (drag)"); return; }     // more than 1.5°
     const pose = e.frame && e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
     if (!pose) { log("tap: no pose"); return; }

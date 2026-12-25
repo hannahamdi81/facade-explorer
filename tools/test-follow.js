@@ -124,8 +124,14 @@ const S = process.env.S || '/tmp', DEV = process.argv[2] || 'Pixel 7', MODE = pr
     await pinch([cx, cy], 30, [cx, cy], 200); q.zoomMax = (await s3()).zoom; q.nearest = 9;
     for (let i = 0; i < 8; i++) { await drag([[cx - 60, cy], [cx, cy], [cx + 60, cy]]); const n = await p.evaluate(() => { const s = FE.world.scene3d, b = new FE.THREE.Vector3(), W = s.width / 2, H = s.height / 2, D = s.depth / 2, c = FE.world.camera; let m = 9; s.group.updateWorldMatrix(true, false); for (const x of [-W, 0, W]) for (const y of [-H, H]) for (const z of [-D, D]) m = Math.min(m, -c.worldToLocal(s.group.localToWorld(b.set(x, y, z))).z); return m; }); q.nearest = Math.min(q.nearest, +n.toFixed(2)); }
     await p.screenshot({ path: pre + '-5-turned-x4.png' }); await p.waitForTimeout(350); await zoomOut();
+    if (MODE === 'xr') {       // room AR "loses" a finger: 5 s later a tap opens a dot again
+      await p.evaluate(() => { FE.world.scene3d.turnBy(-FE.world.scene3d.turn); LOSE_FINGER(); }); await p.waitForTimeout(5300);
+      const c = (await dots()).find((x) => x.id === 'pilaster'); await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []);
+      q.tapAfterLostFinger = await p.waitForFunction(() => FE.view && FE.view.phase === 'open', null, { timeout: 20000 }).then(() => true, () => false);
+      if (q.tapAfterLostFinger) { await p.click('#btn-back'); await p.waitForFunction(() => !FE.view, null, { timeout: 20000 }); }
+    }
     const zero = (a) => Math.abs(a[0]) < 1e-6 && Math.abs(a[1]) < 1e-6;
-    q.ok = q.dragFromDot && q.dragBackToDot && q.selectBeforeLift && q.selectAfterLift && Math.abs(q.turned) > 20 && !q.pinchOpens && q.zoom > 2.5 && q.underFingersPx < 8 && q.leftReach && q.tapOpensZoomed && q.modelCentred < 5 && z1.zoom === 1 && zero(z1.at) && zero(q.slideAt1) && q.zoomMax === 4 && q.nearest > 0.5;
+    q.ok = q.dragFromDot && q.dragBackToDot && q.selectBeforeLift && q.selectAfterLift && Math.abs(q.turned) > 20 && !q.pinchOpens && q.zoom > 2.5 && q.underFingersPx < 8 && q.leftReach && q.tapOpensZoomed && q.modelCentred < 5 && z1.zoom === 1 && zero(z1.at) && zero(q.slideAt1) && q.zoomMax === 4 && q.nearest > 0.5 && q.tapAfterLostFinger !== false;
     R.fingersOnFacade = q;
   }
   if (ONLY.includes('D')) {

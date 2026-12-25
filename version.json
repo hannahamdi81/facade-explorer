@@ -1,6 +1,6 @@
 {
- "version": "83bd1750ef7e",
- "stamped": "2026-12-25T13:18:16.307Z",
+ "version": "713e51568146",
+ "stamped": "2026-12-25T13:39:59.403Z",
  "boot": [
   {
    "path": "assets/card/card.mind.gz",
@@ -222,7 +222,7 @@
   },
   {
    "path": "js/follow-rig.js",
-   "size": 7884
+   "size": 8000
   },
   {
    "path": "js/gestures.js",
@@ -346,7 +346,7 @@
   },
   {
    "path": "js/world-room.js",
-   "size": 8892
+   "size": 9115
   },
   {
    "path": "vendor/mindar/controller-mGt1s8dJ.js",
