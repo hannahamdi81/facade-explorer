@@ -12,7 +12,7 @@
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
   - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
-  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). 🟡 **Part 2** (the model follows the phone) built and tested on emulators. **NOT published yet:** waiting for your "OK to publish", then your Oppo + an iPhone. Then Part 3 (clear steps in Bahasa Melayu + English).
+  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). 🟡 **Part 2** (the model follows the phone) built and tested on emulators. **Published 2026-12-25**, waiting for your test on your Oppo + an iPhone. Then Part 3 (clear steps in Bahasa Melayu + English).
 - **Overall: about 98% done** (without round 4, parts 2 and 3).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -63,7 +63,7 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
-### 2026-12-25 – Feedback round 4, Part 2: the model follows the phone (not published yet)
+### 2026-12-25 – Feedback round 4, Part 2: the model follows the phone (published)
 - **Your test of Part 1 + the 3D box:** all OK on your Oppo and your friend's iPhone (3 Restarts, no crash).
 - **Now:** the facade and the element model glide with the phone and are always in the middle of the screen, in camera mode and room AR. Recenter is gone. A finger on the picture = the model waits. 1 finger = turn the facade. A drag or pinch never opens a dot.
 - **Your choice:** zoom goes to where your fingers are. Without this, some dots could not be reached at 4 ×.
@@ -385,7 +385,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Round 4, Part 2** is built: you say "OK to publish" → you test on your Oppo (and an iPhone) → then **Part 3**.
+1. **Round 4, Part 2** is live: you test it on your Oppo (and an iPhone) → then **Part 3**.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
