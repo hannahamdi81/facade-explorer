@@ -1,7 +1,7 @@
 /* =========================================================
    TEST BOOT: loading screen, saved copy (offline), updates, in-app browser card.
    Usage (site served on :8080):  S=<folder with card.y4m> node tools/test-boot.js "Pixel 7" pixel
-   A. loading: slow network → the steps are on the screen at once, "Memuatkan NN % / Loading" in the Start button goes up, then "Mula / Start"
+   A. loading: slow network → the steps are on the screen at once, "Loading NN %" in the Start button goes up, then "Start"
    B. saved copy: first visit (?sw) saves the app once Explore has opened; second visit with the network OFF still starts the camera
    C. update: a new version.json + a changed file → the phone throws away its copy, reloads once,
       and shows the new text (not the old saved one)
@@ -62,7 +62,7 @@ const waitCamera = (p, t = 240000) => p.waitForFunction(() => {
       await p.waitForTimeout(250);
     }
     const loading = seen.filter((s) => s.phase === "loading" && s.total > 0);
-    const pcts = loading.map((s) => +(s.text.match(/(\d+) %/) || [0, -1])[1]).filter((x) => x >= 0);
+    const pcts = loading.map((s) => +(s.text.match(/^Loading (\d+) %$/) || [0, -1])[1]).filter((x) => x >= 0);
     ok(loading.length >= 3 && seen.every((s) => s.panel) && loading.every((s) => s.off), `the steps show while the AR code downloads, the button waits (${loading.length} samples)`);
     ok(pcts.length >= 3 && pcts[pcts.length - 1] > pcts[0], `progress goes up: ${pcts.slice(0, 8).join(" → ")}${pcts.length > 8 ? " …" : ""} %`);
     ok(Math.abs(loading[0].total - version.boot.reduce((a, f) => a + f.size, 0)) < 40000, `the % counts the right files (${Math.round(loading[0].total / 1024)} KB)`);

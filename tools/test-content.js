@@ -5,8 +5,7 @@
    - every element / arch name fits in its dot name tag
    - every label in js/elements.js has its text in content.js (and no text is unused)
    - every data-text key in index.html exists
-   - every other text (buttons, hints, messages) has Malay AND English, unless it is in ENGLISH_ONLY;
-     wherever the Malay names the phone's "Allow" button, "Benarkan" is there too
+   - every text of the app is there, in English only (no Malay in js/, css/ or index.html)
    - when FINAL_CONTENT = true: nothing may still be marked draft
    Measured in the browser with the real card fonts, exactly as the cards draw them.
    Run:  python3 -m http.server 8080   then   node tools/test-content.js
@@ -73,16 +72,10 @@ const URL = process.env.URL || "http://localhost:8080/";
     for (const [where, name, w] of names) if (w > tagMax / 0.75) problems.push(`${where}: name "${name}" is too long for the dot name tag (${Math.round(w)} px, max ${Math.round(tagMax / 0.75)} px even when shrunk): shorten it`);
     if (CONTENT.buildingIntro.draft) drafts.push("buildingIntro");
     for (const k of htmlKeys) if (!(k in CONTENT.ui)) problems.push(`index.html uses text "${k}" which is missing in content.js ui`);
-    for (const [k, t] of Object.entries(CONTENT.ui)) {
-      if (ENGLISH_ONLY.includes(k)) { if (typeof t !== "string") problems.push(`ui "${k}" is in ENGLISH_ONLY: it must be just one text`); continue; }
-      if (typeof t === "string" || !t.bm || !t.en) { problems.push(`ui "${k}" needs { bm: "...", en: "..." }`); continue; }
-      if (/"Allow"(?! \/ "Benarkan")/.test(t.bm)) problems.push(`ui "${k}": the Malay must say "Allow" / "Benarkan"`);
-      if ((t.bm.match(/\{\w+\}/g) || []).join() !== (t.en.match(/\{\w+\}/g) || t.bm.match(/\{\w+\}/g) || []).join()) problems.push(`ui "${k}": the {numbers} differ`);
-    }
-    for (const k of ENGLISH_ONLY) if (!(k in CONTENT.ui)) problems.push(`ENGLISH_ONLY names "${k}", which does not exist`);
+    for (const [k, t] of Object.entries(CONTENT.ui)) if (!(typeof t === "string" ? t : t.en) || t.bm) problems.push(`ui "${k}" needs one English text`);
     // a rough "letters" limit for the template: the widest letters-per-px seen
     return { rows, names: names.map(([w, n, px]) => ({ where: w, name: n, px: Math.round(px), max: Math.round(tagMax) })),
-      problems, drafts, final: FINAL_CONTENT, both: Object.keys(CONTENT.ui).length - ENGLISH_ONLY.length, ui: CONTENT.ui };
+      problems, drafts, final: FINAL_CONTENT, count: Object.keys(CONTENT.ui).length, ui: CONTENT.ui };
   }, htmlKeys);
 
   fs.mkdirSync(path.join(__dirname, "out"), { recursive: true });
@@ -93,7 +86,10 @@ const URL = process.env.URL || "http://localhost:8080/";
   ok(errors.length === 0, `no page errors ${errors.join(" | ")}`);
   for (const row of r.rows) console.log(`      ${row.where.padEnd(28)} title ${String(row.titleW).padStart(3)}/${row.titleMax}px · text ${row.lines} line${row.lines > 1 ? "s" : ""}`);
   for (const n of r.names) console.log(`      name ${n.where.padEnd(22)} ${String(n.px).padStart(3)}/${n.max}px  ${n.name}${n.px > n.max ? `  (tag shrinks it to ${Math.round(100 * n.max / n.px)} %)` : ""}`);
-  ok(r.problems.length === 0, `all ${r.rows.length} labels + ${r.names.length} names fit, keys match, ${r.both} texts in Malay + English` + (r.problems.length ? "\n        " + r.problems.join("\n        ") : ""));
+  ok(r.problems.length === 0, `all ${r.rows.length} labels + ${r.names.length} names fit, keys match, ${r.count} texts in English` + (r.problems.length ? "\n        " + r.problems.join("\n        ") : ""));
+  const app = ["index.html", ...["js", "css"].flatMap((d) => fs.readdirSync(path.join(__dirname, "..", d), { recursive: true }).map((f) => `${d}/${f}`))].filter((f) => /\.(js|css|html)$/.test(f));
+  const malay = app.filter((f) => /\b(kad|imbas|tekan|ketik|benarkan|mula|memuatkan|sebentar|seluruh|halakan|tunggu|telefon|maaf|sekarang|teroka|buka|cuba|foto)\b/i.test(fs.readFileSync(path.join(__dirname, "..", f), "utf8")));
+  ok(!malay.length, `no Malay left in ${app.length} app files ${malay.join(", ")}`);
   if (r.final || process.argv.includes("--final")) ok(r.drafts.length === 0, `FINAL content: nothing marked draft` + (r.drafts.length ? ` (${r.drafts.length} still draft: ${r.drafts.slice(0, 6).join(", ")}${r.drafts.length > 6 ? " …" : ""})` : ""));
   else console.log(`INFO  draft check is OFF (FINAL_CONTENT = false): ${r.drafts.length} texts still marked draft`);
   await browser.close();

@@ -246,7 +246,7 @@ const SKIP_VIDEO = process.argv[4] === 'skipvideo';
     const bb = await p.locator('#btn-shutter').boundingBox();
     await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(500);
     r.fallbackAfterVideo = await visible(p, '#snap-room'); r.noSorryVideo = !(await visible(p, '#snap-msg'));
-    r.ok = r.shutterFirst && r.fallbackAfterPhoto && /Foto tidak boleh diambil/.test(r.text) && /can't take the photo/.test(r.text) && r.orTip && r.noSorry && r.errorLogged && r.shutterHidden &&
+    r.ok = r.shutterFirst && r.fallbackAfterPhoto && /can't take the photo/.test(r.text) && r.orTip && r.noSorry && r.errorLogged && r.shutterHidden &&
       r.photoAfterSwitch && r.shutterInNewRoom && r.fallbackAfterVideo && r.noSorryVideo;
     R.roomFail = r;
     await p.close();

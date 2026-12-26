@@ -95,11 +95,12 @@ facade-explorer/
 Card design tips (for MindAR scanning): lots of small details and sharp edges · high contrast · few repeating patterns · few empty areas · matte paper · keep it flat and well lit.
 
 ## Editing the words
-- Every word visitors see is in `js/content.js` (a note at the top explains how to edit safely). Buttons, hints and messages are `{ bm: "Malay", en: "English" }`: the Malay is big, the English smaller below.
+- Every word visitors see is in `js/content.js` (a note at the top explains how to edit safely). Everything is in English; `{ en: "…" }` = an instruction, shown big.
 - `CONTENT-TEMPLATE.md` lists every label with its DRAFT text and how much room is left on the card.
 - `node tools/test-content.js` checks with the real card font that every title fits on one line, every text on two lines, every name in its dot tag. When all texts are checked, set `FINAL_CONTENT = true`: then the test also fails if anything is still marked `draft: true`.
 
 ## Stand sign (4R)
+(Not used any more. The tool stopped working when the Malay texts were removed on 2026-12-26.)
 `node tools/make-sign.js` → `print/sign-4r.pdf` (102 × 152 mm) + `print/sign-4r.png` (300 dpi): your facade drawing, a big QR to the live link, "Muzium Tekstil Negara" and 3 steps in Bahasa Melayu + English (the words come from `js/content.js`). Headline font: Playfair Display (OFL, `tools/sign/fonts/`).
 
 ## Saved copy, updates, loading screen

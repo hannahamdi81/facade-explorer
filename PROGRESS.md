@@ -26,7 +26,7 @@
 - **No stand sign. Visitors scan the QR on AR card v6, then the whole card. Don't redesign the card or make a sign unless Hanna asks.**
 
 ## Done so far
-- ✅ **Instructions anyone can understand (round 4, part 3):** Malay big, English smaller. Start panel with 2 steps and drawings, your faint card in the scan frame, a tip after 8 s ("Imbas seluruh kad, bukan QR sahaja"), "Kad dijumpai!" with a tick and a short vibration (Android), "Anda boleh bergerak sekarang" when the card is no longer needed. Tips come one at a time, once per visit, and go away when done or after 6 s. Camera help has its own steps for iPhone (Safari) and Android (Chrome). Small buttons stay English.
+- 🟡 **Instructions anyone can understand (round 4, part 3; English only since 2026-12-26, waiting for "OK to publish"):** one line of big English text. Start panel with 2 steps and drawings, your faint card in the scan frame, a tip after 8 s ("Scan the whole card, not just the QR"), "Card found!" with a tick and a short vibration (Android), "You can move away from the card now" when the card is no longer needed. Tips come one at a time, once per visit, and go away when done or after 6 s. Camera help has its own steps for iPhone (Safari) and Android (Chrome).
 - ✅ **Intro, step 1 (E3, faster in round 4):** the steps show at once, the button counts the % → **Mula / Start** (your tap turns the sound on) → the camera opens → scan the card → your card opens into a **deep, portrait 3D box** (same shape as the card) and floats up to fill the phone screen, near or far from the card. Inside: songket wall, sun with rays, 4 clouds, the **real 3D building** from the entrance bay to the right tower and dome, a songket step, and the thick 3D title in the museum's sign font. One slow turn into place, then the building stays still. Move the phone and the box turns, so you see its sides. Motifs, ribbons, glitter and the gamelan sounds are kept. About 3 seconds after the card is found the scanner switches off: you can walk away from the card, and the box turns with the phone's motion sensors. "Explore the Facade" frees the pop-up's memory.
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
@@ -63,6 +63,13 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-26 – English only (final stage, not published yet)
+- **Your wish:** no Malay in the app. All 46 Malay texts are gone; the English words are the same as before. Only "Loading" now also shows the number ("Loading 45 %").
+- **Style:** the English has the big style the Malay had. Nothing else changed (design, colours, drawings, 3D, sounds, Snap, card v6).
+- **Stays:** the museum's name, and the Malay printed on your card (it is part of the card picture).
+- **New check:** the content test fails if Malay comes back into the app.
+- **The old sign tool** (`tools/make-sign.js`) no longer works, because it needs the Malay texts. You don't use it any more.
+
 ### 2026-12-26 – Feedback round 4, Part 3: instructions in Bahasa Melayu + English (published)
 - **Why:** visitors didn't know there are 2 scans: the QR opens the app, then the CARD opens the 3D box.
 - **Now:** new start panel (2 steps with drawings), faint card in the scan frame, clear messages at the right moment, one tip at a time, camera help for iPhone and for Android, Snap and WhatsApp / Instagram messages in both languages. Your 7 text changes are in.
@@ -397,7 +404,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Round 4, Part 3:** it is live: test on your Oppo and an iPhone.
+1. **Round 4, Part 3:** the Malay + English version is live; the **English-only** version waits for your "OK to publish" → then test on your Oppo and an iPhone.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.

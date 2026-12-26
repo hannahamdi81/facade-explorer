@@ -1,5 +1,5 @@
 /* =========================================================
-   TEST WORDS (round 4, part 3): the instructions in Bahasa Melayu + English.
+   TEST WORDS (round 4, part 3): the instructions (English only since 2026-12-26).
    Usage:  S=<folder with the pretend camera videos> node tools/test-words.js "iPhone SE" [A,B,C,D]      (no letters = everything)
      needs card.y4m, up0.y4m, up15.y4m, upside.y4m, empty.y4m:  python3 tools/make-fake-camera.py assets/card/card.png $S --name up15 --stand --lean 15 --above 12 --width 230
                                                                   (up0: --stand · upside: --stand --lean 10 --side 28 --above 8 · empty: --empty)
@@ -7,7 +7,7 @@
    B. no card: the tip comes after 8 s
    C. tips: one at a time, once per visit, gone when done or after 6 s · Explore → element → Animate → arches → Snap
    D. all the other panels (camera help, inside an app, Snap messages, graphics lost …), shown one by one
-   On every screen: nothing is cut off, nothing overlaps, Malay ≥ 16 px, English ≥ 13 px. Pictures: $S/words-<device>-*.png
+   On every screen: nothing is cut off, nothing overlaps, no Malay, instructions ≥ 16 px. Pictures: $S/words-<device>-*.png
    VIDEO=up15 = another pretend camera for part A.   DPR=2 = sharper pictures.   SLOW=1 = "Card found!" stays longer, so that it is on the picture
    (always use it together with DPR=2: this computer draws sharp pictures so slowly that the test looks too late).
    ========================================================= */
@@ -32,12 +32,13 @@ const layout = () => {
       if (w > 1 && h > 1) bad.push(`${name(e)} and ${name(f)} overlap (${Math.round(w)} × ${Math.round(h)} px)`);
     }
   }
-  for (const e of [...document.querySelectorAll(".bm, .en")].filter(vis)) {
-    const px = parseFloat(getComputedStyle(e).fontSize), min = e.className === "bm" ? 16 : 13;
+  for (const e of [...document.querySelectorAll(".en")].filter(vis)) {
+    const px = parseFloat(getComputedStyle(e).fontSize), min = 16;
     if (px < min) bad.push(`"${e.textContent}" is only ${px} px`);
     const p = e.closest("button, .panel, .pill"), r = e.getBoundingClientRect(), q = p && p.getBoundingClientRect();
     if (q && (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1)) bad.push(`"${e.textContent}" sticks out of its box`);
   }
+  if (/\b(kad|imbas|tekan|ketik|benarkan|mula|memuatkan|sebentar|seluruh|halakan|tunggu|telefon|maaf|sekarang|teroka|buka|cuba|foto)\b/i.test(document.getElementById("ui").textContent)) bad.push("there is still Malay on the page");
   return bad;
 };
 
@@ -51,7 +52,7 @@ const layout = () => {
       window.BUZZ = 0; navigator.vibrate = () => { window.BUZZ++; return true; };
       window.SAID = []; const t0 = performance.now();                    // every message, with its time
       const look = () => { for (const id of ["scan-text", "intro-msg", "tip", "toast"]) { const e = document.getElementById(id); if (!e) continue;
-        const s = e.closest("[hidden]") ? "" : (e.querySelector(".bm") || e).textContent, last = SAID.filter((x) => x.id === id).pop();
+        const s = e.closest("[hidden]") ? "" : e.textContent, last = SAID.filter((x) => x.id === id).pop();
         if (s !== (last ? last.s : "")) SAID.push({ id, s, t: +((performance.now() - t0) / 1000).toFixed(2) }); } requestAnimationFrame(look); };
       requestAnimationFrame(look);
     });
@@ -59,9 +60,9 @@ const layout = () => {
     const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(URL + query); p.done = () => b.close(); p.cdp = await ctx.newCDPSession(p); return p;
   };
-  const both = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return [".bm", ".en"].map((c) => (e.querySelector(c) || {}).textContent); }, sel);
-  const text = (p, key) => p.evaluate((k) => [CONTENT.ui[k].bm, CONTENT.ui[k].en], key);
-  const says = async (p, sel, key) => { const a = await both(p, sel), b = await text(p, key); ok(await p.isVisible(sel) && a.join() === b.join(), `${sel}: ${a.join(" / ")}`); };
+  const both = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return (e.querySelector(".en") || {}).textContent; }, sel);
+  const text = (p, key) => p.evaluate((k) => CONTENT.ui[k].en, key);
+  const says = async (p, sel, key) => { const a = await both(p, sel), b = await text(p, key); ok(await p.isVisible(sel) && a === b, `${sel}: ${a}`); };
   const fits = async (p, name, shot = true) => { await p.waitForTimeout(shot ? 600 : 0); const bad = await p.evaluate(layout); if (shot) await p.screenshot({ path: `${PRE}-${name}.png` }); ok(!bad.length, `${name}: everything fits ${bad.join(" · ")}`); };
   const ready = (p) => p.waitForSelector("#btn-start:not([disabled])", { timeout: 60000 });
 
@@ -83,7 +84,7 @@ const layout = () => {
     ok(I.buzz === 1, "one short vibration"); ok(I.box.y1 <= I.msg, `the 3D box ends above the message (${Math.round(I.box.y1)} ≤ ${Math.round(I.msg)} px), ${Math.round(I.w * 100)} % of the width`);
     ok(I.scanner !== "on" && I.found < 5, `card found after ${I.found} s; "you can move" only once the scanner is off (${I.scanner})`);
     const said = await p.evaluate(() => SAID.filter((x) => x.s).map((x) => x.id + ":" + x.s));
-    ok(!said.some((x) => /QR sahaja/.test(x)), "the 8 s tip does not come when the card is found");
+    ok(!said.some((x) => /not just the QR/.test(x)), "the 8 s tip does not come when the card is found");
     await p.click("#btn-explore"); await p.waitForFunction(() => window.FE && FE.world, null, { timeout: 60000 });
     await p.waitForSelector("#tip:not([hidden])", { timeout: 20000 }); await p.waitForTimeout(600); await says(p, "#tip", "tipDot"); await fits(p, `${VIDEO}-5-explore`);
     await p.done();
@@ -91,7 +92,7 @@ const layout = () => {
   if (parts.includes("B")) {
     const p = await open("empty", "?debug"); await ready(p); await p.click("#btn-start"); await p.waitForSelector("#scan-hint:not([hidden])", { timeout: 30000 });
     await p.waitForTimeout(500); await says(p, "#scan-text", "scanHint"); await fits(p, "2-scanning");
-    await p.waitForFunction(() => /QR sahaja/.test(document.getElementById("scan-text").textContent), null, { timeout: 20000 });
+    await p.waitForFunction(() => /not just the QR/.test(document.getElementById("scan-text").textContent), null, { timeout: 20000 });
     await says(p, "#scan-text", "scanTip"); await fits(p, "2-tip8s");
     const s = await p.evaluate(() => SAID.filter((x) => x.id === "scan-text" && x.s)), dt = s[1].t - s[0].t; ok(dt > 7.7 && dt < 9, `the tip comes after ${dt.toFixed(1)} s`);
     await p.done();
@@ -100,7 +101,7 @@ const layout = () => {
     const p = await open("card", "?debug&skip"); await p.waitForFunction(() => window.FE && FE.world, null, { timeout: 60000 });
     const vp = p.viewportSize(), touch = (type, pts) => p.cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
     const tap = async (x, y) => { await touch("touchStart", [[x, y]]); await touch("touchEnd", []); };
-    const waitTip = async (key, ms = 15000) => { const t = (await text(p, key))[0]; return p.waitForFunction((t) => { const e = document.getElementById("tip"); return !e.hidden && e.firstChild.textContent === t; }, t, { timeout: ms }).then(() => true, () => false); };
+    const waitTip = async (key, ms = 15000) => { const t = await text(p, key); return p.waitForFunction((t) => { const e = document.getElementById("tip"); return !e.hidden && e.firstChild.textContent === t; }, t, { timeout: ms }).then(() => true, () => false); };
     const dot = async (id) => { const d = (await p.evaluate(([w, h]) => FE.world.scene3d.screenPositions(FE.world.camera, w, h), [vp.width, vp.height])).find((x) => x.id === id); await tap(d.x, d.y); await p.waitForFunction(() => FE.view && FE.view.phase === "open", null, { timeout: 20000 }); };
     const back = async () => { await p.click("#btn-back"); await p.waitForFunction(() => !FE.view && !document.getElementById("explore-bar").hidden, null, { timeout: 20000 }); };
     ok(await waitTip("tipDot"), "tip 1 in Explore: tap a dot"); await dot("pilaster");
@@ -112,7 +113,7 @@ const layout = () => {
     ok(await p.isHidden("#tip"), "gone as soon as the visitor drags"); await touch("touchEnd", []); await p.waitForTimeout(700);
     await dot("arch"); ok(await waitTip("tipArch"), "arches frame: tap an arch"); await fits(p, "8-arches");
     await p.waitForTimeout(1500); const t0 = Date.now(); await p.waitForSelector("#tip", { state: "hidden", timeout: 12000 });
-    const seen = await p.evaluate(() => { const l = SAID.filter((x) => x.id === "tip"), i = l.findIndex((x) => /gerbang/.test(x.s)); return l[i + 1].t - l[i].t; });
+    const seen = await p.evaluate(() => { const l = SAID.filter((x) => x.id === "tip"), i = l.findIndex((x) => /Tap an arch/.test(x.s)); return l[i + 1].t - l[i].t; });
     ok(seen > 5.6 && seen < 7.5, `a tip nobody follows goes away after ${seen.toFixed(1)} s`);
     await p.evaluate(() => FE.focusArch(1)); await p.waitForTimeout(1500); ok(await p.isHidden("#tip"), "the Animate tip does not come a second time");
     await p.click("#btn-all-arches"); await p.waitForTimeout(900); await back(); await p.waitForTimeout(1200);

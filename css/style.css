@@ -64,11 +64,10 @@ h2 { font: 900 1.3rem/1.08 var(--display); letter-spacing: .01em; text-transform
 .chip-title b, .chip-title span { white-space: nowrap; }
 .pill { padding: 7px 11px; font: 400 12.5px/1.3 var(--body); text-align: center; }
 .pill-top { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); }
-/* two languages: Malay big on top, English smaller below (js/content.js setText). Never smaller than 16 / 13 px */
-.bm, .en { text-wrap: balance; }   /* no single word alone on a line */
-.bm, .en { display: block; }
-.bm { font: 600 16px/1.22 var(--body); }
-.en { font: 400 13px/1.25 var(--body); margin-top: 2px; }
+/* the instructions (js/content.js setText). Never smaller than 16 px */
+.en { text-wrap: balance; }   /* no single word alone on a line */
+.en { display: block; }
+.en { font: 600 16px/1.22 var(--body); }
 
 /* ----- buttons: flat colour blocks with a thin line ----- */
 .ar-btn {
@@ -360,8 +359,7 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
 .start-card .ar-btn-primary { min-width: 200px; }
 /* the 2 steps: a drawing on the left, the words on the right */
 .start-title { text-transform: none; margin: 0 0 8px; }
-.start-title .bm { font: 900 23px/1.08 var(--display); color: var(--red); white-space: pre-line; }
-.start-title .en { font-size: 15px; margin-top: 4px; }
+.start-title .en { font: 900 23px/1.08 var(--display); color: var(--red); }
 .steps { list-style: none; margin: 0 0 4px; padding: 0; width: 100%; counter-reset: step; }
 .steps li { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: var(--line) solid rgba(30,42,74,.25); text-align: left; counter-increment: step; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: var(--cream);
@@ -369,17 +367,16 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
 .steps .step-pic { flex: none; width: 108px; height: 90px; padding-left: 12px; }
 .steps p { margin: 0; }
 .allow-hint { margin: 0 0 12px !important; padding-top: 8px; border-top: var(--line) solid rgba(30,42,74,.25); width: 100%; }
-/* buttons with two languages */
+/* the big buttons */
 .ar-btn.two { min-height: 58px; padding-top: 7px; padding-bottom: 7px; white-space: normal; }
-.ar-btn.two .bm { font: 700 20px/1 var(--head); letter-spacing: .04em; }
-.ar-btn.two .en { font: 500 13px/1.1 var(--body); letter-spacing: 0; text-transform: none; margin-top: 3px; }
+.ar-btn.two .en { font: 700 20px/1 var(--head); letter-spacing: .04em; }
 /* small phones (iPhone SE) */
 @media (max-height: 620px) {
   .start-card { padding: 12px 14px 14px; }
-  .start-title { margin-bottom: 6px; } .start-title .bm { font-size: 20px; } .start-title .en { font-size: 14px; margin-top: 2px; }
+  .start-title { margin-bottom: 6px; } .start-title .en { font-size: 20px; }
   .steps li { padding: 5px 0; gap: 10px; } .steps .step-pic { width: 84px; height: 70px; padding-left: 8px; }
   .allow-hint { padding-top: 6px; margin-bottom: 8px !important; }
-  .panel { padding: 12px 16px 12px; } .panel p { margin-bottom: 7px; } .panel h2 { margin-bottom: 6px; } .panel h2 .bm { font-size: 19px; }
+  .panel { padding: 12px 16px 12px; } .panel p { margin-bottom: 7px; } .panel h2 { margin-bottom: 6px; } .panel h2 .en { font-size: 19px; }
   .panel .col { gap: 7px; } .link-btn { margin-top: 4px; padding: 6px 8px; }
 }
 /* the message above the Explore button; the tip above the bottom bar, left of the Snap button */
@@ -388,10 +385,9 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
 .intro-msg.found::before { left: 11px; width: 22px; height: 22px; margin-top: -11px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='%23B23B2C'/><path d='M6.5 12.5l4 4 7.500-8.500' fill='none' stroke='%23FBF6EC' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/contain no-repeat; }
 .tip { position: absolute; left: 12px; right: 76px; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 62px); width: max-content; max-width: calc(100% - 88px); margin: 0 auto; }
-#loading p .bm { font: 600 16px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
-#loading p .en { letter-spacing: 0; text-transform: none; }
-.panel h2 { text-transform: none; } .panel h2 .bm { font: 900 21px/1.1 var(--display); } .panel h2 .en { font-size: 15px; margin-top: 3px; }
-.link-btn .bm { text-decoration: underline; text-underline-offset: 3px; } .link-btn { text-decoration: none; }
+#loading p .en { font: 600 16px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
+.panel h2 { text-transform: none; } .panel h2 .en { font: 900 21px/1.1 var(--display); }
+.link-btn .en { text-decoration: underline; text-underline-offset: 3px; } .link-btn { text-decoration: none; }
 /* the button while the files load: it fills up from the left (--p) */
 .ar-btn.loading { --p: 0%; opacity: 1; color: var(--navy); font-variant-numeric: tabular-nums;
   background: linear-gradient(90deg, var(--blush) var(--p), var(--cream) var(--p)); }
