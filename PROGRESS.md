@@ -11,8 +11,8 @@
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
-  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). ✅ **Part 3** (clear steps in Bahasa Melayu + English) **published 2026-12-26**, waiting for your test on real phones. The new sign is sent in chat, not published.
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
+  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). ✅ **Part 3** (clear steps in Bahasa Melayu + English) **published 2026-12-26**, waiting for your test on real phones.
 - **Overall: about 98% done** (real texts are still missing).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -23,7 +23,7 @@
 - **Live link:** https://hannahamdi81.github.io/facade-explorer/ (QR code: `qr-code.png`, and the QR on your card)
 - **Code on GitHub:** https://github.com/hannahamdi81/facade-explorer
 - **Your card:** MTN-kad-AR-scan-target-**v6** (4R, title in the museum's sign font). Scan report: **GOOD**. **Published** 2026-12-23.
-- **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
+- **No stand sign. Visitors scan the QR on AR card v6, then the whole card. Don't redesign the card or make a sign unless Hanna asks.**
 
 ## Done so far
 - ✅ **Instructions anyone can understand (round 4, part 3):** Malay big, English smaller. Start panel with 2 steps and drawings, your faint card in the scan frame, a tip after 8 s ("Imbas seluruh kad, bukan QR sahaja"), "Kad dijumpai!" with a tick and a short vibration (Android), "Anda boleh bergerak sekarang" when the card is no longer needed. Tips come one at a time, once per visit, and go away when done or after 6 s. Camera help has its own steps for iPhone (Safari) and Android (Chrome). Small buttons stay English.
@@ -31,7 +31,6 @@
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
 - ✅ **Exhibition ready** (E1): the app is saved on the phone once Explore has opened (second visit fast, even with no signal); a new version is picked up on the next visit; inside WhatsApp / Instagram / Facebook / TikTok … an "Open in Chrome or Safari" card (Copy link, Open in Chrome on Android).
-- ✅ **4R stand sign** (E1): your facade drawing, a big QR (50 mm) to the live link, "Muzium Tekstil Negara", 3 steps in Bahasa Melayu + English. PDF + 300 dpi PNG. New in round 4, part 3: the same words as the app, and a red banner "2 imbasan: QR, kemudian KAD".
 - ✅ A friendly "Camera needed" message with Try again, if the camera is blocked.
 - ✅ **Explore, step 2:** "Explore the Facade" plays the intro sound and picks the AR mode by itself:
   - **Room AR (Android):** the facade appears in the middle of the screen at once (no floor finding) and follows the phone, also when you walk.
@@ -74,6 +73,7 @@
 - **All old tests pass** (68 runs), and the basic flow also ran in WebKit (the engine Safari uses).
 - **Found and fixed:** the loading screen still pointed to a text that no longer exists. Nine old tests could say "OK" with a wrong answer inside; now they fail properly.
 - **New files:** `tools/test-words.js`, `assets/card/card-faint.webp` (35 KB).
+- **Your decision after publishing:** no stand sign (old or new). The QR on AR card v6 is enough, and the card stays exactly as it is.
 - **Not testable here:** your printed card on its stand, a real iPhone / Oppo, the vibration, the exact menu names on your phones, and if real visitors understand it.
 
 ### 2026-12-25 – Feedback round 4, Part 2: the model follows the phone (published)
@@ -384,7 +384,7 @@
 - The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
 - Restart loads the page again, so an iPhone will probably ask for the camera again. **Explore.** By design.
 - Android room AR opens the camera a second time (AR needs the camera for itself). **Explore.** By design.
-- WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: the sign says "open in Chrome / Safari".
+- WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: scan the QR with the phone's own camera; it normally opens the browser.
 - The "camera blocked" steps use the menu names from Apple's and Google's help pages; they were not checked on a real phone, and another version can look a little different. **Camera help.** Fix: check once on your Oppo and an iPhone.
 - Info text is still a DRAFT. **Element view.** Fix: you send corrections.
 - Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
@@ -397,7 +397,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Round 4, Part 3:** it is live: test on your Oppo and an iPhone → print the new sign.
+1. **Round 4, Part 3:** it is live: test on your Oppo and an iPhone.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
@@ -405,7 +405,6 @@
 ## Questions for me
 - New 3D pop-up: does it look 3D enough straight from the front? Does it play smoothly? Is the title easy to read?
 - Ask a friend who has never seen the app to try it: do they understand the 2 scans without help?
-- Sign: is the QR big enough for your stand?
 - Animate: is the bounce and spin playful enough? Should any element separate differently?
 - Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
 - Tower v3: do the stair openings, band and the 2 doors match the real tower?
