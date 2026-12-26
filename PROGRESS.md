@@ -68,6 +68,7 @@
 - **Style:** the English has the big style the Malay had. Nothing else changed (design, colours, drawings, 3D, sounds, Snap, card v6).
 - **Stays:** the museum's name, and the Malay printed on your card (it is part of the card picture).
 - **New check:** the content test fails if Malay comes back into the app.
+- **Tests:** 79 runs on Pixel 7, iPhone 14 and iPhone SE (emulated). 77 passed at once; 2 found the small two-finger leftover (see "Not working yet") and passed when repeated.
 - **The old sign tool** (`tools/make-sign.js`) no longer works, because it needs the Malay texts. You don't use it any more.
 
 ### 2026-12-26 – Feedback round 4, Part 3: instructions in Bahasa Melayu + English (published)
@@ -381,6 +382,7 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
+- **Small, rare (also in the live version since round 4 part 2, not fixed):** in Explore, after sliding the building with two fingers at normal size, it can stay about 5 % bigger and a little to the side (2 to 4 of about 90 slides on the test computer). A pinch smaller puts it back. Fix it only if Hanna asks.
 - Camera mode follows turning and tilting, not walking (it can't feel steps). The model is still always in the middle. **Explore.** By design.
 - The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
 - In the pop-up, how far the entrance and tower stand forward is made bigger on purpose, to look 3D. It is not a real measurement. **Intro.** By design.
