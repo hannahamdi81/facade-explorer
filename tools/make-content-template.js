@@ -39,6 +39,8 @@ for (const [where, rows] of groups) {
 }
 out.push("## arch (the frame of 3)", `**Name:** ${nameOf("arch")}  ·  your name: ________________________`, "");
 out.push("## Building intro (for later use)", `DRAFT: "${intro}"`, "", "Your text: ______________________________________________", "");
-out.push("## Buttons and messages", "All the other words (buttons, hints, messages) are in `js/content.js` under `ui:`. They are not drafts, but you can change them too. Keep them short: buttons ≤ 14 letters.", "");
+out.push("## Buttons and messages", "All the other words are in `js/content.js` under `ui:`, as `{ bm: \"Malay\", en: \"English\" }`: the Malay is shown big, the English smaller below. Small buttons and names stay English.", "",
+  "| key | Bahasa Melayu | English |", "|---|---|---|",
+  ...Object.entries(r.ui).map(([k, t]) => (typeof t === "string" ? `| \`${k}\` | (English only) | ${t} |` : `| \`${k}\` | ${t.bm.replace(/\n/g, " ")} | ${t.en} |`)), "");
 fs.writeFileSync(path.join(root, "CONTENT-TEMPLATE.md"), out.join("\n"));
 console.log("CONTENT-TEMPLATE.md written:", r.rows.length, "labels");

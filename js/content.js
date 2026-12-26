@@ -100,84 +100,113 @@ const CONTENT = {
     draft: true,
   },
 
-  /* ---------- buttons, hints and messages ---------- */
+  /* ---------- buttons, hints and messages ----------
+     { bm: "Bahasa Melayu", en: "English" } = shown on two lines: Malay big on top, English smaller below.
+     "just English" = small buttons and names: one line, English only (their list is ENGLISH_ONLY below).
+     Rules for the Malay: "Tekan" = a button, "Ketik" = something in the picture;
+     wherever the phone's Allow button is named, write  \"Allow\" / \"Benarkan\"  (phones set to Malay may show "Benarkan"). */
   ui: {
-    // top chip + start
+    // top chip
     appName: "Facade Explorer",
     museum: "Muzium Tekstil Negara",
-    loadingAR: "Loading AR…",
-    updating: "Updating…",
-    startLoading: "Loading {n} %",
-    startingCamera: "Starting camera…",
-    startButton: "Start AR",
-    startText: "Turn your sound on, then point your camera at the card.",
-    gettingReady: "Getting ready…",
-    scanHint: "Point your camera at the facade card",
-    lostHint: "Point back at the card to see it again",
-    // the phone took the graphics away (too little memory)
-    glLostText: "The picture stopped.",
-    glLostButton: "Tap to continue",
-    exploreButton: "Explore the facade",
-    // camera problems
-    cameraTitle: "Camera needed",
-    cameraText: "This AR experience uses your camera. Please tap <b>Allow</b> when your phone asks.",
-    cameraBlocked: "If you tapped \"Block\": tap the lock icon next to the web address → <b>Permissions</b> → turn <b>Camera</b> on, then try again.",
-    tryAgain: "Try again",
-    // inside an app (WhatsApp, Instagram …)
-    inappTitle: "Open in Chrome or Safari",
-    inappText: "This page is open inside another app, which may block the camera. Please open it in <b>Chrome</b> (Android) or <b>Safari</b> (iPhone).",
-    inappSteps: "Tap the <b>⋮</b> or <b>…</b> menu, then <b>Open in browser</b>. Or copy the link and paste it into Chrome / Safari.",
-    inappChrome: "Open in Chrome",
+    // 1. start panel: the QR is done, now the card (two scans!)
+    startTitle:  { bm: "QR selesai!\nSekarang imbas KAD", en: "QR done! Now scan the CARD" },     // \n = new line
+    step1:       { bm: "Halakan kamera ke seluruh kad", en: "Point the camera at the whole card" },
+    step2:       { bm: "Tunggu, muzium akan timbul!", en: "Wait, the museum pops up!" },
+    allowHint:   { bm: "Tekan \"Allow\" / \"Benarkan\" jika telefon bertanya", en: "Tap \"Allow\" if your phone asks" },
+    startButton: { bm: "Mula", en: "Start" },
+    startLoading: { bm: "Memuatkan {n} %", en: "Loading" },
+    gettingReady: { bm: "Sebentar…", en: "Getting ready…" },
+    updating:    { bm: "Mengemas kini…", en: "Updating…" },
+    startingCamera: { bm: "Membuka kamera…", en: "Starting camera…" },
+    // 2. scanning the card
+    scanHint:    { bm: "Pastikan seluruh kad dalam bingkai", en: "Fit the whole card in the frame" },
+    scanTip:     { bm: "Imbas seluruh kad, bukan QR sahaja", en: "Scan the whole card, not just the QR" },   // not found after INTRO.tipAfter seconds
+    cardFound:   { bm: "Kad dijumpai!", en: "Card found!" },
+    lostHint:    { bm: "Halakan semula ke kad", en: "Point back at the card" },
+    canMove:     { bm: "Anda boleh bergerak sekarang", en: "You can move away from the card now" },
+    exploreButton: { bm: "Teroka fasad", en: "Explore the facade" },
+    // 3. tips: one at a time, each once per visit
+    tipDot:      { bm: "Ketik titik bernombor", en: "Tap a numbered dot" },
+    tipDrag:     { bm: "Seret untuk pusing, cubit untuk zoom", en: "Drag to turn, pinch to zoom" },
+    tipAnimate:  { bm: "Tekan Animate untuk lihat bahagiannya", en: "Tap Animate to see its parts" },
+    tipArch:     { bm: "Ketik satu gerbang", en: "Tap an arch" },
+    allExplored: { bm: "Tahniah! Semua sudah diterokai", en: "Well done! You explored it all" },
+    // 4. camera problems (the menus of Safari and Chrome are different)
+    cameraTitle: { bm: "Kamera diperlukan", en: "Camera needed" },
+    cameraText:  { bm: "Tekan \"Allow\" / \"Benarkan\" apabila telefon bertanya", en: "Tap \"Allow\" when your phone asks" },
+    cameraBlockedIphone:  { bm: "Sudah tekan \"Don't Allow\"? Safari: tekan ikon di sebelah alamat web → Website Settings → Camera → \"Allow\" / \"Benarkan\"",
+                            en: "Tapped \"Don't Allow\"? Safari: tap the icon next to the web address → Website Settings → Camera → \"Allow\"" },
+    cameraBlockedAndroid: { bm: "Sudah tekan \"Block\"? Chrome: tekan ⋮ → Site controls → Permissions → Camera → \"Allow\" / \"Benarkan\"",
+                            en: "Tapped \"Block\"? Chrome: tap ⋮ → Site controls → Permissions → Camera → \"Allow\"" },
+    tryAgain:    { bm: "Cuba lagi", en: "Try again" },
+    // 5. inside an app (WhatsApp, Instagram …)
+    inappTitle:  { bm: "Buka dalam Chrome atau Safari", en: "Open in Chrome or Safari" },
+    inappText:   { bm: "Kamera mungkin tidak berfungsi di sini", en: "The camera may not work here" },
+    inappSteps:  { bm: "Tekan ⋮ atau …, kemudian \"Open in browser\"", en: "Tap ⋮ or …, then \"Open in browser\"" },
+    inappChrome: { bm: "Buka dalam Chrome", en: "Open in Chrome" },
     inappCopy: "Copy link",
-    inappCopied: "Link copied: paste it into Chrome or Safari",
-    inappContinue: "Try here anyway",
+    inappCopied: { bm: "Pautan disalin. Tampal dalam Chrome atau Safari", en: "Link copied. Paste it into Chrome or Safari" },
+    inappContinue: { bm: "Tetap cuba di sini", en: "Try here anyway" },
     // explore
     progress: "{n} / {total} explored",
-    allExplored: "You explored the whole facade!",
     restart: "Restart",
-    iosTip: "Tip: hold your phone steady",
-    arcoreText: "<b>Want the full room AR?</b><br>Install <b>Google Play Services for AR</b> (free), then tap Try again.",
+    arcoreText:  { bm: "Mahu AR penuh? Pasang Google Play Services for AR (percuma)", en: "Want full AR? Install Google Play Services for AR (free)" },
     playStore: "Open Play Store",
     arcoreRetry: "Try room AR again",
-    roomReopenFailed: "Room AR could not reopen: staying in camera mode",
+    roomReopenFailed: { bm: "AR tidak dapat dibuka semula. Mod kamera digunakan", en: "AR could not reopen. Using camera mode" },
     // element view
     back: "Back",
     animate: "Animate",
     assemble: "Assemble",
     allArches: "All arches",
-    tapArch: "Tap an arch to explore it",
-    dragHint: "Drag to turn · Pinch to zoom",
-    modelFailed: "Sorry, this model could not load",
-    // snap
+    modelFailed: { bm: "Maaf, model ini tidak dapat dibuka", en: "Sorry, this model could not open" },
+    // 6. snap
     snapFacadeTitle: "The Facade",
-    snapHint: "Tap for a photo · Hold for a video",
-    snapHintHandsFree: "Tap to start and stop a video",
+    snapHint:    { bm: "Tekan untuk foto, tahan untuk video", en: "Tap for a photo, hold for a video" },
+    snapHintHandsFree: { bm: "Tekan untuk mula dan berhenti", en: "Tap to start and stop" },
     backToRoom: "Back to room AR",
-    snapRoomNoCamera: "<b>Photo tip:</b> in room AR this phone can't add the camera picture to a photo.",
-    snapRoomFailed: "<b>Photo tip:</b> the photo could not be made in room AR on this phone.",
-    snapSwitch: "Switch to camera mode for the photo",
-    snapOr: "Or use your phone's screenshot / screen recorder.",
+    snapRoom:    { bm: "Foto tidak boleh diambil dalam mod ini", en: "This phone can't take the photo in this mode" },
+    snapSwitch:  { bm: "Tukar ke mod kamera", en: "Switch to camera mode" },
+    snapOr:      { bm: "Atau guna tangkapan skrin telefon", en: "Or use your phone's screenshot" },
     save: "Save",
     share: "Share",
     retake: "Retake",
     yourPhoto: "Your photo",
-    photoFailed: "Sorry, the photo could not be made",
-    videoStartFailed: "Sorry, the video could not start",
-    videoSaveFailed: "Sorry, the video could not be saved",
+    photoFailed: { bm: "Maaf, foto gagal diambil", en: "Sorry, the photo did not work" },
+    videoFailed: { bm: "Maaf, video gagal dirakam", en: "Sorry, the video did not work" },
+    // 7. the phone took the graphics away (too little memory)
+    glLostText:  { bm: "Paparan terhenti", en: "The picture stopped" },
+    glLostButton: { bm: "Tekan untuk sambung", en: "Tap to continue" },
     editMode: "Edit mode: tap the facade",
+    // 8. only on the printed stand sign (tools/make-sign.js); its steps 2 and 3 are step1 and step2 above
+    signHeading: { bm: "2 imbasan: QR, kemudian KAD", en: "2 scans: the QR, then the CARD" },
+    signScan:    { bm: "Imbas kod QR", en: "Scan the QR code" },
+    signSmall:   { bm: "Buka dalam Chrome atau Safari. Tekan \"Allow\" / \"Benarkan\" jika telefon bertanya", en: "Open in Chrome or Safari. Tap \"Allow\" if your phone asks" },
   },
 };
 
-/* T("key", {n: 1}) = the ui text, with {n} replaced. Used by the app code. */
+/* these stay in English, on one line (small buttons, names, the test tools); every other text needs bm + en (tools/test-content.js) */
+const ENGLISH_ONLY = ["appName", "museum", "inappCopy", "progress", "restart", "playStore", "arcoreRetry", "back", "animate", "assemble", "allArches",
+  "snapFacadeTitle", "backToRoom", "save", "share", "retake", "yourPhoto", "editMode"];
+
+/* T("key", {n: 1}) = the text on one line, with {n} replaced ("Malay / English" when there are two). */
 function T(key, vars) {
-  let s = CONTENT.ui[key];
+  const s = CONTENT.ui[key];
   if (s == null) { console.warn("missing text", key); return key; }
-  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
-  return s;
+  return typeof s === "string" ? withVars(s, vars) : `${withVars(s.bm, vars)} / ${withVars(s.en, vars)}`;
+}
+function withVars(s, vars) { if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]); return s; }
+
+/* setText(element, "key", {n: 1}) = write a text into the page: Malay big, English smaller below (css: .bm, .en) */
+function setText(el, key, vars) {
+  const s = CONTENT.ui[key];
+  if (s == null || typeof s === "string") { el.textContent = T(key, vars); return; }
+  const line = (lang, cls, text) => { const x = document.createElement("span"); x.className = cls; x.lang = lang; x.textContent = withVars(text, vars); return x; };
+  el.replaceChildren(line("ms", "bm", s.bm), line("en", "en", s.en));
 }
 
-/* fill every element with data-text="key" (plain text) or data-html="key" (allows <b>) */
+/* fill every element that has data-text="key" */
 function fillTexts(root) {
-  (root || document).querySelectorAll("[data-text]").forEach((el) => { el.textContent = T(el.dataset.text); });
-  (root || document).querySelectorAll("[data-html]").forEach((el) => { el.innerHTML = T(el.dataset.html); });
+  (root || document).querySelectorAll("[data-text]").forEach((el) => setText(el, el.dataset.text));
 }

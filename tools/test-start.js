@@ -83,7 +83,7 @@ const kb = (list) => Math.round(list.reduce((a, x) => a + x.bytes, 0) / 1000);
     const p = await open("?debug"); await ready(p); await p.click("#btn-start"); await scannerOff(p);
     const I = (k) => p.evaluate((k) => window.FE_INTRO[k], k);
     await p.evaluate(() => window.FE_INTRO_LOSE()); await p.waitForTimeout(2600);
-    ok(await I("fade") === 1 && await p.evaluate(() => document.getElementById("lost-hint").hidden), "card gone after the scanner is off: no message, no fade");
+    ok(await I("fade") === 1 && await p.evaluate(() => document.getElementById("intro-msg").dataset.key !== "lostHint"), "card gone after the scanner is off: no message, no fade");
     const c = await counts(p); ok(c.gl === 1 && c.workers === 0, `scanner off while the pop-up plays: ${c.gl} WebGL context, ${c.workers} workers`);
     const rest = [await I("yaw"), await I("pitch")]; await p.waitForTimeout(700);
     ok(Math.abs(await I("yaw") - rest[0]) < 0.3 && !(await I("sensors")), `no sensors: the box stays still at rest (${rest.join(" / ")}°)`);

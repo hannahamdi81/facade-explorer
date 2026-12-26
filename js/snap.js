@@ -86,15 +86,13 @@ export function createSnap(hooks) {
     if (xr !== document.body.classList.contains("snap-xr")) drawScreenFrame();
     const fb = roomNeedsFallback() && !sessionLost, w = hooks.getWorld();
     show("snap-room", fb);
-    if (fb) $("snap-room-text").innerHTML = failedWorld === w
-      ? T("snapRoomFailed") : T("snapRoomNoCamera");
     show("btn-shutter", !fb && !sessionLost);
     show("btn-snap-timer", !fb && !sessionLost);
     show("btn-snap-handsfree", !fb && !sessionLost);
     const recBusy = !!rec || starting || countdown;          // while recording: only Animate can change
     $("btn-snap-timer").disabled = recBusy; $("btn-snap-handsfree").disabled = recBusy;
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
-    $("snap-hint").lastChild.textContent = handsFree ? T("snapHintHandsFree") : T("snapHint");
+    setText($("snap-hint"), handsFree ? "snapHintHandsFree" : "snapHint");
     const c = hooks.getContext();
     show("btn-snap-animate", !!(c.view && c.view.canAnimate));
     $("btn-snap-animate").classList.toggle("active", !!(c.view && ["exploding", "exploded"].includes(c.view.animState)));
@@ -104,7 +102,7 @@ export function createSnap(hooks) {
   }
 
   function flash() { const f = $("snap-flash"); f.hidden = false; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(() => (f.hidden = true), 450); }
-  function toastMsg(t) { const x = $("snap-msg"); x.textContent = t; x.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => (x.hidden = true), 3000); }
+  function toastMsg(key) { const x = $("snap-msg"); setText(x, key); x.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => (x.hidden = true), 3000); }
 
   /* ---------- photo ---------- */
   function takePhoto() {
@@ -114,7 +112,7 @@ export function createSnap(hooks) {
     busy = true;
     const blob = await takePhoto();
     busy = false;
-    if (!blob) { if (!roomNeedsFallback()) toastMsg(T("photoFailed")); return; }
+    if (!blob) { if (!roomNeedsFallback()) toastMsg("photoFailed"); return; }
     sound.play("shutter");
     flash();
     showPreview(blob, "photo");
@@ -127,12 +125,12 @@ export function createSnap(hooks) {
     starting = true; stopAsked = false; compMs = 0; updateUI();
     let writer = null;
     try {
-      if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg(T("videoStartFailed")); return; }
+      if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg("videoFailed"); return; }
       writer = await createVideoWriter({ canvas: cap, width: W, height: H, fps: SNAP.fps, force: FORCE });
     } catch (e) {
       starting = false;
       hooks.log && hooks.log(`video could not start · ${pathOf(w)} · ${e.name}: ${e.message}`);
-      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg(T("videoStartFailed")); }
+      if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg("videoFailed"); }
       return;
     }
     starting = false;
@@ -162,7 +160,7 @@ export function createSnap(hooks) {
       showPreview(blob, "video", info);
     }).catch((e) => {
       hooks.log && hooks.log(`video failed while saving · ${r.method} · ${e.name}: ${e.message}`);
-      toastMsg(T("videoSaveFailed"));
+      toastMsg("videoFailed");
     });
   }
 

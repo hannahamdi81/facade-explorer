@@ -107,13 +107,15 @@
      The scan file is kept in memory (B.card), so it is never downloaded twice. */
   const THREE_JS = ["vendor/three/build/three.module.min.js", 670681];
   const FILES = [THREE_JS, ["vendor/mindar/controller-mGt1s8dJ.js", 2199370], [CARD.file, 300000]];
-  const SMALL = [...INTRO.motifs, INTRO.titleShapes, SOUNDS.burst, SOUNDS.sparkle, SOUNDS.title];
+  const SMALL = [...(CARD.faint ? [CARD.faint] : []), ...INTRO.motifs, INTRO.titleShapes, SOUNDS.burst, SOUNDS.sparkle, SOUNDS.title];
   B.files = FILES; B.small = SMALL;
 
-  function setLoading(text, frac) {
+  let shown = "";
+  function setLoading(key, frac, vars) {
     const p = $("loading-text"), bar = $("loading-bar"), b = $("btn-start");
-    if (PANEL) { b.textContent = text; b.style.setProperty("--p", Math.round((frac || 0) * 100) + "%"); return; }
-    if (p) p.textContent = text;
+    const now = key + JSON.stringify(vars || 0), same = now === shown; shown = now;      // write the words only when they change
+    if (PANEL) { if (!same) setText(b, key, vars); b.style.setProperty("--p", Math.round((frac || 0) * 100) + "%"); return; }
+    if (p && !same) setText(p, key, vars);
     if (bar) { bar.hidden = frac == null; if (frac != null) $("loading-fill").style.width = Math.round(frac * 100) + "%"; }
   }
   async function read(res, onBytes) {                       // the whole file, telling how much has arrived
@@ -134,7 +136,7 @@
       if (signal.aborted) return;
       B.loaded = got.reduce((a, b) => a + b, 0);
       const f = Math.min(1, B.loaded / B.total);
-      setLoading(PANEL ? T("startLoading", { n: Math.round(f * 100) }) : `${T("loadingAR")} ${Math.round(f * 100)} %`, f);
+      setLoading("startLoading", f, { n: Math.round(f * 100) });
     };
     tick();
     const opts = { cache: "no-cache", signal };
@@ -198,7 +200,7 @@
       const { net, saved } = await getVersion();
       if (net && saved && net.version !== saved.version && sessionStorage.getItem("fe-updated") !== net.version) {
         B.phase = "updating"; stop.abort();
-        setLoading(T("updating"), PANEL ? 0 : null);
+        setLoading("updating", PANEL ? 0 : null);
         sessionStorage.setItem("fe-updated", net.version);
         localStorage.setItem("fe-version", JSON.stringify(net));
         await clearCache();
@@ -214,7 +216,7 @@
       await Promise.all(own.map((f) => fetch(f.path, { cache: "no-cache" }).then((r) => r.arrayBuffer()).catch(() => {})));
     }
     await loading;
-    if (!PANEL) setLoading(T(q.has("autostart") ? "startingCamera" : "gettingReady"), null);
+    if (!PANEL) setLoading(q.has("autostart") ? "startingCamera" : "gettingReady", null);
     await startApp();
   }
 

@@ -295,12 +295,12 @@ export function createFitter(points, size = 1) {
   };
 }
 
-/* the free part of the screen: `share` of the width, between the top chip / sound button and the Explore button */
+/* the free part of the screen: `share` of the width, between the top chip / sound button and the message above the Explore button */
 export function freeArea(share = 0.87) {
   const rect = (sel) => {                               // also measures buttons that are still hidden
     const el = document.querySelector(sel); if (!el) return null;
     const was = el.hidden; el.hidden = false; const r = el.getBoundingClientRect(); el.hidden = was; return r;
   };
-  const top = Math.max(rect("#btn-mute").bottom, rect(".chip-title").bottom) + 8, bottom = rect("#btn-explore").top - 10;
+  const top = Math.max(rect("#btn-mute").bottom, rect(".chip-title").bottom) + 8, msg = rect("#intro-msg"), bottom = Math.min(rect("#btn-explore").top, msg ? msg.top : Infinity) - 10;
   return { x0: -share, x1: share, y0: 1 - 2 * bottom / innerHeight, y1: 1 - 2 * top / innerHeight, top, bottom };
 }

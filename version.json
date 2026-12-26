@@ -1,6 +1,6 @@
 {
- "version": "713e51568146",
- "stamped": "2026-12-25T14:09:18.845Z",
+ "version": "b6ea6c40aa8b",
+ "stamped": "2026-12-26T09:25:31.851Z",
  "boot": [
   {
    "path": "assets/card/card.mind.gz",
@@ -16,6 +16,10 @@
   }
  ],
  "files": [
+  {
+   "path": "assets/card/card-faint.webp",
+   "size": 35246
+  },
   {
    "path": "assets/card/card.mind",
    "size": 587689
@@ -170,7 +174,7 @@
   },
   {
    "path": "css/style.css",
-   "size": 28519
+   "size": 31803
   },
   {
    "path": "css/ui-themes.css",
@@ -178,7 +182,7 @@
   },
   {
    "path": "index.html",
-   "size": 10492
+   "size": 13564
   },
   {
    "path": "js/animate.js",
@@ -186,7 +190,7 @@
   },
   {
    "path": "js/boot.js",
-   "size": 11574
+   "size": 11722
   },
   {
    "path": "js/camera.js",
@@ -194,11 +198,11 @@
   },
   {
    "path": "js/config.js",
-   "size": 8088
+   "size": 8794
   },
   {
    "path": "js/content.js",
-   "size": 8443
+   "size": 12419
   },
   {
    "path": "js/device.js",
@@ -242,7 +246,7 @@
   },
   {
    "path": "js/main.js",
-   "size": 26510
+   "size": 29172
   },
   {
    "path": "js/model-preview.js",
@@ -302,7 +306,7 @@
   },
   {
    "path": "js/popup-box.js",
-   "size": 24892
+   "size": 24972
   },
   {
    "path": "js/popup-preview.js",
@@ -318,7 +322,7 @@
   },
   {
    "path": "js/snap.js",
-   "size": 17483
+   "size": 17322
   },
   {
    "path": "js/solid-cut.js",

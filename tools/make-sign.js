@@ -6,7 +6,7 @@
    Writes print/sign-4r.pdf (exact 4R size) + print/sign-4r.png (300 dpi, 1205 × 1795 px)
    + print/sign-4r.html. print/ is git-ignored (it contains the card drawing).
    Usage:  node tools/make-sign.js        (needs python3 + qrcode, and the card cut-out)
-   The step texts are at the top of this file (STEPS).
+   The words come from js/content.js (signHeading, signScan, step1, step2, signSmall), so the sign and the app always say the same.
    ========================================================= */
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
@@ -15,11 +15,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const LINK = "https://hannahamdi81.github.io/facade-explorer/";
-const STEPS = [
-  ["Imbas kod QR", "Scan the QR code"],
-  ["Buka dalam Chrome / Safari (bukan dalam WhatsApp / Instagram)", "Open in Chrome / Safari (not inside WhatsApp / Instagram)"],
-  ["Benarkan kamera, kemudian halakan ke kad", "Allow the camera, then point at the card"],
-];
+const UI = require("vm").runInNewContext(fs.readFileSync(path.join(ROOT, "js/content.js"), "utf8") + "\nCONTENT.ui");
+const STEPS = [UI.signScan, UI.step1, UI.step2];
 const C = { red: "#B23B2C", navy: "#1E2A4A", cream: "#FBF6EC", light: "#EDBBA9", mat: "#EAE0CB" };
 
 const b64 = (f) => fs.readFileSync(path.join(ROOT, f)).toString("base64");
@@ -60,19 +57,22 @@ h1 { position: absolute; left: 3mm; right: 3mm; top: 3.2mm; font: 900 9.5mm/0.98
 h1 span { display: block; text-align: right; color: ${C.red}; font-size: 10.8mm; }
 .sub { position: absolute; left: 3.2mm; top: 15.6mm; font: 700 1.95mm/1.55 "Playfair Display", serif; letter-spacing: .3em; color: ${C.navy}; }
 .sub b { color: ${C.red}; font-weight: 700; }
-.rule { position: absolute; left: 3mm; right: 3mm; top: 25.2mm; border-top: .3mm solid ${C.navy}; }
-.qr { position: absolute; left: 3.4mm; top: 28.6mm; width: 56.4mm; background: ${C.cream};
-  border: .45mm solid ${C.navy}; outline: .3mm solid ${C.navy}; outline-offset: .9mm; padding: 2mm 3mm 3mm; text-align: center; }
-.qr .t1 { font: 900 3.5mm/1 "Playfair Display", serif; letter-spacing: .14em; color: ${C.navy}; }
-.qr .t2 { font: 700 1.95mm/1 "Playfair Display", serif; letter-spacing: .2em; color: ${C.red}; margin: 1mm 0 1.8mm; }
+.rule { position: absolute; left: 3mm; right: 3mm; top: 23.7mm; border-top: .3mm solid ${C.navy}; }
+.qr { position: absolute; left: 3.9mm; top: 36.8mm; width: 56.4mm; background: ${C.cream};
+  border: .45mm solid ${C.navy}; outline: .3mm solid ${C.navy}; outline-offset: .9mm; padding: 2.8mm 2mm 2.2mm; text-align: center; }
+.qr .note { margin-top: 1.7mm; font: 600 2.1mm/1.2 Inter, sans-serif; color: ${C.navy}; }
+.qr .note small { display: block; margin-top: .4mm; font: 400 1.9mm/1.2 Inter, sans-serif; }
+.two-scans { position: absolute; left: 3mm; right: 3mm; top: 25.4mm; height: 8.7mm; background: ${C.red}; color: ${C.cream}; border: .3mm solid ${C.navy}; text-align: center;
+  font: 900 3.9mm/1 "Playfair Display", serif; letter-spacing: .02em; padding-top: 1mm; }
+.two-scans small { display: block; margin-top: .55mm; font: 400 2.2mm/1 Inter, sans-serif; letter-spacing: 0; }
 .qr svg { display: block; width: 50mm; height: 50mm; margin: 0 auto; }
-ol { position: absolute; left: 62.6mm; right: 2.6mm; top: 28.4mm; list-style: none; }
-li { margin-bottom: 2.2mm; }
-li i { float: left; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: ${C.red}; color: ${C.cream}; margin: .1mm 1.3mm .4mm 0;
+ol { position: absolute; left: 62.6mm; right: 2.6mm; top: 36.6mm; list-style: none; }
+li { margin-bottom: 3mm; display: flex; }
+li i { flex: none; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: ${C.red}; color: ${C.cream}; margin: .1mm 1.3mm .4mm 0;
   font: 900 2.9mm/4.6mm "Playfair Display", serif; text-align: center; font-style: normal; }
-li p { font: 600 2.35mm/1.2 Inter, sans-serif; color: ${C.navy}; }
+li p { font: 600 2.55mm/1.2 Inter, sans-serif; color: ${C.navy}; }
 li p small { display: block; margin-top: .5mm; font: 400 2.2mm/1.2 Inter, sans-serif; color: ${C.navy}; opacity: .85; }
-.facade { position: absolute; left: 3.8mm; right: 3.8mm; bottom: 2.6mm; }
+.facade { position: absolute; left: 6mm; right: 6mm; bottom: 2.6mm; }
 .facade img { display: block; width: 100%; }
 .base { position: absolute; left: 0; right: 0; bottom: 0; height: 2.6mm; background: ${C.red};
   background-image: linear-gradient(135deg, transparent 50%, ${C.cream} 50%), linear-gradient(225deg, transparent 50%, ${C.cream} 50%);
@@ -84,8 +84,9 @@ li p small { display: block; margin-top: .5mm; font: 400 2.2mm/1.2 Inter, sans-s
   <h1>MUZIUM TEKSTIL<span>NEGARA</span></h1>
   <div class="sub">FACADE EXPLORER · <b>AR</b><br>KUALA LUMPUR</div>
   <div class="rule"></div>
-  <div class="qr"><div class="t1">IMBAS · SCAN</div><div class="t2">UNTUK PENGALAMAN AR</div>${qrSvg}</div>
-  <ol>${STEPS.map(([bm, en], i) => `<li><i>${i + 1}</i><p>${bm}<small>${en}</small></p></li>`).join("")}</ol>
+  <div class="qr">${qrSvg}<div class="note">${UI.signSmall.bm}<small>${UI.signSmall.en}</small></div></div>
+  <ol>${STEPS.map((t, i) => `<li><i>${i + 1}</i><p>${t.bm}<small>${t.en}</small></p></li>`).join("")}</ol>
+  <div class="two-scans">${UI.signHeading.bm}<small>${UI.signHeading.en}</small></div>
   <div class="facade"><img src="data:image/png;base64,${b64("assets/card/facade-cutout.png")}"></div>
   <div class="base"></div>
 </div>
@@ -103,12 +104,12 @@ li p small { display: block; margin-top: .5mm; font: 400 2.2mm/1.2 Inter, sans-s
   const lay = await p.evaluate(() => {
     const mm = 96 / 25.4, r = (s) => document.querySelector(s).getBoundingClientRect();
     const ol = r("ol"), img = r(".facade img"), qr = r(".qr"), sheet = r(".sheet"), h1 = r("h1");
-    // the facade's tallest part (the dome) is on the right ~20 %; its roof line is ~39 % of the width above the base
+    // (chhatris and pinnacles stand about 4.5 mm above the roof line) the facade's tallest part (the dome) is on the right ~20 %; its roof line is ~39 % of the width above the base
     const roofTop = img.bottom - img.width * 0.392, domeTop = img.top;   // (the 3.8 mm side margins keep the dome under the steps)
     return { qrMm: +(document.querySelector(".qr svg").getBoundingClientRect().width / mm).toFixed(1),
       stepsBottomMm: +((ol.bottom - sheet.top) / mm).toFixed(1), qrBottomMm: +((qr.bottom - sheet.top) / mm).toFixed(1),
       roofTopMm: +((roofTop - sheet.top) / mm).toFixed(1), domeTopMm: +((domeTop - sheet.top) / mm).toFixed(1),
-      ok: ol.bottom < domeTop - 2 && qr.bottom < roofTop - 2 && ol.right <= sheet.right && h1.right <= sheet.right };
+      ok: ol.bottom < domeTop - 2 && qr.bottom + 0.9 * mm + 1 < roofTop - img.width * 0.045 && r(".two-scans").bottom < qr.top - 1 && r(".two-scans").top > r(".rule").bottom && ol.right <= sheet.right && h1.right <= sheet.right };
   });
   if (!lay.ok) console.log("⚠ LAYOUT: something overlaps (see the numbers below)");
   await p.pdf({ path: path.join(out, "sign-4r.pdf"), width: "102mm", height: "152mm", printBackground: true, preferCSSPageSize: true });

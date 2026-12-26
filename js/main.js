@@ -38,18 +38,47 @@ function markExplored(id) {
   const isNew = !explored.has(id);
   explored.add(id); updateProgress();
   if (world) world.scene3d.refreshDots();
-  if (isNew && explored.size === ELEMENTS.length) { toast(T("allExplored"), 4000); sound.play("done"); }
+  if (isNew && explored.size === ELEMENTS.length) { toast("allExplored"); sound.play("done"); }
 }
 
-let intro = null, world = null, buttonTimer = null;
+let intro = null, world = null, buttonTimer = null, tipTimer = null;
 let elementView = null, currentEl = null, busy = false;
 let roomSupported = false;
 canUseRoomAR().then((ok) => (roomSupported = ok));   // decided early, so the Explore tap can start AR at once
 
-function toast(msg, ms = 2600) {
-  const t = $("toast"); t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.hidden = true), ms);
+/* a short message (key = its name in js/content.js) */
+function toast(key, ms = 4000) {
+  tips.pause();                                                // never two messages at once
+  setText($("toast"), key); show("toast");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { show("toast", false); tips.next(); }, ms);
 }
+/* TIPS: one at a time, each once per visit; gone when the visitor does it, or after TIPS.stay seconds */
+const tips = {
+  seen: new Set(), now: null, since: 0, timer: 0,
+  wanted() {                                                   // the tip that fits what is on the screen now
+    if (!world || busy || EDIT || snap.isOpen || !$("toast").hidden || !$("arcore-card").hidden) return null;
+    const v = elementView, list = !v ? ["tipDot", "tipDrag"] : v.isArches && !v.focusedName ? ["tipArch"] : ["tipAnimate"];
+    return list.find((k) => !this.seen.has(k)) || null;
+  },
+  next(wait = TIPS.gap) {                                      // show the next one after a short pause (or none)
+    this.pause();
+    this.timer = setTimeout(() => {
+      const k = this.wanted(); if (!k) return;
+      this.now = k; this.since = performance.now(); this.seen.add(k);
+      setText($("tip"), k); show("tip");
+      this.timer = setTimeout(() => { this.now = null; this.next(); }, TIPS.stay * 1000);
+    }, wait * 1000);
+  },
+  pause() {                                                    // something else needs the screen; a tip that was only on for a moment may come back later
+    clearTimeout(this.timer); show("tip", false);
+    if (this.now && performance.now() - this.since < 2000) this.seen.delete(this.now);
+    this.now = null;
+  },
+  done(k) {                                                    // the visitor just did it
+    this.seen.add(k);
+    if (this.now === k) { this.now = null; this.next(); }
+  },
+};
 /* tiny on-screen log, only with ?debug (helps test on a real phone) */
 const logLines = [];
 function log(msg) {
@@ -98,10 +127,10 @@ async function showStart() {
   if (params.has("autostart")) { show("start-panel", false); sound.unlock(); runIntro(); return; }
   const b = $("btn-start");
   show("loading", false); show("start-panel");
-  b.textContent = T("gettingReady"); b.style.setProperty("--p", "100%");
+  setText(b, "gettingReady"); b.style.setProperty("--p", "100%");
   await pause(60);                                             // let the text appear first: warming up keeps the phone busy for a moment
   await warmScanner().catch((e) => console.warn("Scanner warm-up failed, will try again", e));
-  b.disabled = false; b.textContent = T("startButton"); b.classList.remove("loading");
+  b.disabled = false; setText(b, "startButton"); b.classList.remove("loading");
   if (window.FE_BOOT) window.FE_BOOT.startReady = performance.now();
   await pause(60);
   prepareIntro().catch((e) => console.warn("Pop-up build failed, will try again", e));
@@ -115,30 +144,48 @@ $("btn-start").addEventListener("click", () => {
   runIntro();
 });
 
+/* the message just above the Explore button: only one at a time (key = null: none) */
+function introMsg(key, seconds = 0) {
+  clearTimeout(introMsg.timer);
+  const m = $("intro-msg"); m.hidden = !key; m.dataset.key = key || ""; m.classList.toggle("found", key === "cardFound");
+  if (!key) return;
+  setText(m, key);
+  if (seconds) introMsg.timer = setTimeout(() => introMsg(null), seconds * 1000);
+}
+if (CARD.faint) { $("scan-card").src = CARD.faint; show("scan-card"); }
+if (isIOS) setText($("camera-blocked"), "cameraBlockedIphone");
+
 async function runIntro() {
   ["start-panel", "camera-help", "inapp-card", "explore-ui", "element-ui", "gesture-layer", "arcore-card", "toast", "edit-readout", "btn-mute", "btn-snap", "snap-ui", "snap-preview"]
     .forEach((id) => show(id, false));
   if (!stats.tap) stats.tap = performance.now();
-  $("loading-text").textContent = T("startingCamera");
-  show("loading"); show("scan-hint", false); show("lost-hint", false); show("btn-explore", false);
+  setText($("loading-text"), "startingCamera");
+  show("loading"); show("scan-hint", false); introMsg(null); show("btn-explore", false);
   let everFound = false;
   try {
     intro = await startIntro({
       container: $("ar-container"), permission: motionAsked,
-      onReady: () => { stats.ready = performance.now() - stats.tap; show("loading", false); show("scan-hint"); show("btn-mute"); },   // the burst has sound: offer mute
+      onReady: () => {
+        stats.ready = performance.now() - stats.tap; show("loading", false);
+        setText($("scan-text"), "scanHint"); show("scan-hint"); show("btn-mute");                    // the burst has sound: offer mute
+        clearTimeout(tipTimer); tipTimer = setTimeout(() => setText($("scan-text"), "scanTip"), INTRO.tipAfter * 1000);     // not found yet: "the whole card, not just the QR"
+      },
       onFound: () => {
-        show("scan-hint", false); show("lost-hint", false);
-        if (!everFound) {
+        clearTimeout(tipTimer); show("scan-hint", false);
+        if (everFound) introMsg(null);
+        else {
           everFound = true;
+          introMsg("cardFound", INTRO.foundFor);
+          try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* no vibration on this phone */ }
           buttonTimer = setTimeout(() => {
-            show("btn-explore"); show("lost-hint", false);
+            show("btn-explore");
           }, INTRO.buttonDelay * 1000);
         }
       },
-      onLost: () => { if (everFound) show("lost-hint"); },
+      onLost: () => { if (everFound) introMsg("lostHint"); },
       // the box is open and the scanner is gone (memory free): from now on the visitor may walk away from the card
       onScannerOff: () => {
-        show("lost-hint", false);
+        introMsg("canMove", INTRO.moveFor);
         // build the 3D facade now, in small steps during quiet moments, so the animation never stutters
         prebuildFacade().catch((e) => console.warn("Facade build failed", e));
         sound.preloadAll();                              // decode the (tiny) sounds now, so the first tap plays at once
@@ -146,6 +193,7 @@ async function runIntro() {
     });
   } catch (err) {
     console.warn("Camera could not start", err);
+    clearTimeout(tipTimer);
     show("loading", false);
     // inside WhatsApp / Instagram …: their browser often blocks the camera → "Open in Chrome / Safari"
     if (window.FE_BOOT && window.FE_BOOT.inApp && window.showInAppCard) window.showInAppCard(() => runIntro());
@@ -159,7 +207,7 @@ function onTapDot(origin, dir) {
   if (notATap()) { log("tap ignored (drag / pinch)"); return; }
   const el = world.scene3d.pick(origin, dir);
   log(el ? `dot tapped: ${el.name}` : "tap: no dot");
-  if (el) { sound.play("dot"); openElement(el); }
+  if (el) { sound.play("dot"); tips.done("tipDot"); openElement(el); }
 }
 function onEditTap(origin, dir) {
   if (!EDIT || !world || elementView || notATap()) return;
@@ -178,7 +226,7 @@ function enterExploreUI(mode) {
   updateProgress();
   show("btn-mute"); show("btn-snap");
   if (window.FE_BOOT && window.FE_BOOT.saveOnPhone) window.FE_BOOT.saveOnPhone();     // only now: never during the scan
-  if (mode === "gyro" && isIOS) toast(T("iosTip"), 3500);
+  tips.next(1);
 }
 
 async function startGyroMode(motionPromise, showArcoreCard = false) {
@@ -215,8 +263,8 @@ $("btn-explore").addEventListener("click", async () => {
   sound.preloadAll();
   const motionPromise = askMotion();                   // already asked at Start: this only gives back the answer
   clearTimeout(buttonTimer);
-  show("btn-explore", false); show("lost-hint", false);
-  $("loading-text").textContent = T("gettingReady"); show("loading");
+  show("btn-explore", false); introMsg(null);
+  setText($("loading-text"), "gettingReady"); show("loading");
   if (intro) { intro.stop(); intro = null; }           // the camera stays open for camera mode
 
   if (roomSupported) {
@@ -240,6 +288,7 @@ $("btn-restart").addEventListener("click", () => {     // a fresh page: clean me
    A drag or pinch is never a tap: it can't open a dot, also not in room AR, where the tap comes from the AR session. */
 const TAP_MOVE = 12, TURN_PER_PX = 0.007;                    // px a tap may wobble · radians per px (about 160° for a full swipe)
 const fingers = { pts: new Map(), start: null, dragged: false, two: false, until: 0, mid: null };
+const learntDrag = () => { if (world && !snap.isOpen) tips.done("tipDrag"); };
 const notATap = () => fingers.dragged || performance.now() < fingers.until;
 const facadeInHand = () => world && !elementView && !busy && !snap.isOpen;
 const holdModel = () => { const s3 = world ? world.scene3d : scene3dRef; if (s3) s3.rig.setFinger(fingers.pts.size > 0); };
@@ -265,7 +314,7 @@ window.addEventListener("pointerdown", (e) => {
   if (e.isPrimary) fingers.pts.clear();                       // a new first finger: forget any that got lost
   if (!fingers.pts.size) { fingers.start = { x: e.clientX, y: e.clientY }; fingers.dragged = false; fingers.two = false; }
   fingers.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.pts.size > 1) fingers.dragged = fingers.two = true;
+  if (fingers.pts.size > 1) { fingers.dragged = fingers.two = true; learntDrag(); }
   fingers.mid = null; pinchFacade();
   holdModel();
 });
@@ -273,7 +322,7 @@ window.addEventListener("pointermove", (e) => {
   const f = fingers.pts.get(e.pointerId); if (!f) return;
   const dx = e.clientX - f.x;
   f.x = e.clientX; f.y = e.clientY;
-  if (!fingers.dragged && Math.hypot(f.x - fingers.start.x, f.y - fingers.start.y) > TAP_MOVE) fingers.dragged = true;
+  if (!fingers.dragged && Math.hypot(f.x - fingers.start.x, f.y - fingers.start.y) > TAP_MOVE) { fingers.dragged = true; learntDrag(); }
   if (fingers.dragged && !fingers.two && facadeInHand()) world.scene3d.turnBy(dx * TURN_PER_PX);       // after a pinch, the finger that is left does nothing
 });
 function fingersUp(e) {
@@ -299,14 +348,11 @@ function updateElementUI() {
   show("btn-all-arches", !!focusedName);
   show("btn-animate", !v || !v.isArches || !!focusedName);     // arch frame: only once an arch is chosen
   updateAnimateButton();
-  $("element-hint").textContent = v && v.isArches && !focusedName ? T("tapArch") : T("dragHint");
-  show("element-hint");
-  clearTimeout(updateElementUI.t);                       // the hint disappears after a few seconds
-  updateElementUI.t = setTimeout(() => show("element-hint", false), 4500);
+  if (focusedName) { tips.done("tipArch"); if (!tips.now) tips.next(); }
 }
 
 async function openElement(el) {
-  busy = true; currentEl = el;
+  busy = true; currentEl = el; tips.pause();
   world.setElementMode(true);
   show("explore-bar", false); show("edit-readout", false);
   show("element-ui"); show("gesture-layer");
@@ -330,15 +376,15 @@ async function openElement(el) {
     log(`element view: ${el.name}`);
   } catch (err) {
     console.error("Could not open element view", err && err.stack ? err.stack : err);
-    toast(T("modelFailed"));
+    toast("modelFailed");
     await closeElement(false);
   }
-  busy = false;
+  busy = false; tips.next();
 }
 
 async function closeElement(markDone = true) {
   if (busy && elementView) return;
-  busy = true;
+  busy = true; tips.pause();
   const v = elementView, el = currentEl;                   // keep them: nothing may change them while we wait
   show("element-ui", false); show("gesture-layer", false);
   if (v && v.animated) await v.assembleNow();            // animated: fly back together first (quick), then put back
@@ -355,7 +401,7 @@ async function closeElement(markDone = true) {
   if (markDone && el) markExplored(el.id);
   if (currentEl === el) currentEl = null;
   showExploreBar();
-  busy = false;
+  busy = false; tips.next();
 }
 
 $("btn-back").addEventListener("click", () => closeElement(true));
@@ -363,7 +409,7 @@ $("btn-all-arches").addEventListener("click", async () => {
   if (!elementView) return;
   const v = elementView;
   if (v.animated) { await v.assembleNow(); if (v !== elementView) return; }
-  v.unfocus(); updateElementUI();
+  v.unfocus(); updateElementUI(); tips.next();
 });
 /* ANIMATE / ASSEMBLE */
 function updateAnimateButton() {
@@ -374,7 +420,7 @@ function updateAnimateButton() {
 $("btn-animate").addEventListener("click", () => {
   if (!elementView || !elementView.canAnimate) return;
   elementView.toggleAnimate(); updateAnimateButton();
-  show("element-hint", false);
+  tips.done("tipAnimate");
 });
 /* sound on / off */
 sound.onChange((m) => { $("btn-mute").classList.toggle("muted", m); $("btn-mute").setAttribute("aria-label", m ? "Sound on" : "Sound off"); });
@@ -441,7 +487,7 @@ async function backToRoom() {
     const ctrl = await reopenGyro();
     world = { ...ctrl, scene3d: scene3dRef, switchedFromRoom: true };
     adoptWorld();
-    toast(T("roomReopenFailed"));
+    toast("roomReopenFailed");
   }
 }
 const snap = createSnap({
@@ -453,12 +499,13 @@ const snap = createSnap({
     }
     return { title: T("snapFacadeTitle"), color: "#B23B2C", view: null };
   },
-  onOpen: () => { if (world) { rememberScene(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
+  onOpen: () => { tips.pause(); if (world) { rememberScene(); world.scene3d.setDotsVisible(false); } if (elementView) elementView.setSnapMode(true); show("btn-snap", false); },
   onClose: () => {
     const s3 = world ? world.scene3d : scene3dRef;
     if (s3) s3.setDotsVisible(true);
     if (elementView) elementView.setSnapMode(false);
     if (world) show("btn-snap");
+    setTimeout(() => tips.next(), 0);                          // after Snap has really closed
   },
   onAnimate: () => updateAnimateButton(),
   switchToCamera: switchRoomToCamera,
@@ -497,11 +544,11 @@ const roomStarter = FAKE_ROOM ? fakeRoom : startRoom;
 
 /* "Install Google Play Services for AR" card */
 $("btn-playstore").addEventListener("click", () => window.open(PLAY_STORE_AR, "_blank"));
-$("btn-arcore-close").addEventListener("click", () => show("arcore-card", false));
+$("btn-arcore-close").addEventListener("click", () => { show("arcore-card", false); tips.next(); });
 $("btn-arcore-retry").addEventListener("click", async () => {
   show("arcore-card", false);
   if (world) { const w = world; world = null; w.stop(); }
-  $("loading-text").textContent = T("gettingReady"); show("loading");
+  setText($("loading-text"), "gettingReady"); show("loading");
   try { await startRoomMode(); }
   catch (err) { clearStage($("ar-container")); await startGyroMode(Promise.resolve(true), true); }
 });
@@ -511,10 +558,10 @@ $("btn-retry").addEventListener("click", () => runIntro());         // everythin
 $("btn-camera-inapp").addEventListener("click", () => { show("camera-help", false); window.showInAppCard(() => runIntro()); });
 
 /* testing helpers (only with ?debug in the address) */
-if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, createOffscreen, THREE, tapDot: onTapDot,
+if (DEBUG) window.FE = { get world() { return world; }, get view() { return elementView; }, explored, openElement, sound, snap, tips, createOffscreen, THREE, tapDot: onTapDot,
   focusArch(i) { if (elementView) { elementView.focus(i); updateElementUI(); } } };
 
 /* testing shortcut: ?skip jumps straight to explore (gyro mode) */
 if (params.has("skip") && FAKE_ROOM) { startRoomMode(); }
-else if (params.has("skip")) { $("loading-text").textContent = T("gettingReady"); startGyroMode(Promise.resolve(true)); }
+else if (params.has("skip")) { setText($("loading-text"), "gettingReady"); startGyroMode(Promise.resolve(true)); }
 else showStart();   // one tap (Start AR): motion sensors, sound, then the camera

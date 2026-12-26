@@ -67,7 +67,8 @@ import sys, json
 from PIL import Image
 im = Image.open(sys.argv[1]); dpi = im.info.get("dpi", (0, 0))[0]
 im.convert("RGB").save(sys.argv[2])
-print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "format": im.format}))`, src, path.join(CARD_DIR, "card.png")]));
+W = 400; im.convert("RGB").resize((W, round(im.height * W / im.width)), Image.LANCZOS).save(sys.argv[3], quality=55, method=6)   # the faint card in the scan frame
+print(json.dumps({"w": im.width, "h": im.height, "dpi": round(float(dpi)), "format": im.format}))`, src, path.join(CARD_DIR, "card.png"), path.join(CARD_DIR, "card-faint.webp")]));
   console.log(`   ${info.w} × ${info.h} px, ${info.format}${info.dpi ? `, ${info.dpi} dpi` : ""} → assets/card/card.png`);
   if (info.w < 900) console.log("   ⚠ small picture: 1200 px wide or more scans better");
   if (info.format === "JPEG" || info.format === "WEBP") console.log("   ⚠ JPG / WebP can blur fine lines: a PNG export is better if you have one");

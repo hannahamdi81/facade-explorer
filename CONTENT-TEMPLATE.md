@@ -91,4 +91,71 @@ DRAFT: "Built in 1905 and designed by A.B. Hubback, this building first served t
 Your text: ______________________________________________
 
 ## Buttons and messages
-All the other words (buttons, hints, messages) are in `js/content.js` under `ui:`. They are not drafts, but you can change them too. Keep them short: buttons ≤ 14 letters.
+All the other words are in `js/content.js` under `ui:`, as `{ bm: "Malay", en: "English" }`: the Malay is shown big, the English smaller below. Small buttons and names stay English.
+
+| key | Bahasa Melayu | English |
+|---|---|---|
+| `appName` | (English only) | Facade Explorer |
+| `museum` | (English only) | Muzium Tekstil Negara |
+| `startTitle` | QR selesai! Sekarang imbas KAD | QR done! Now scan the CARD |
+| `step1` | Halakan kamera ke seluruh kad | Point the camera at the whole card |
+| `step2` | Tunggu, muzium akan timbul! | Wait, the museum pops up! |
+| `allowHint` | Tekan "Allow" / "Benarkan" jika telefon bertanya | Tap "Allow" if your phone asks |
+| `startButton` | Mula | Start |
+| `startLoading` | Memuatkan {n} % | Loading |
+| `gettingReady` | Sebentar… | Getting ready… |
+| `updating` | Mengemas kini… | Updating… |
+| `startingCamera` | Membuka kamera… | Starting camera… |
+| `scanHint` | Pastikan seluruh kad dalam bingkai | Fit the whole card in the frame |
+| `scanTip` | Imbas seluruh kad, bukan QR sahaja | Scan the whole card, not just the QR |
+| `cardFound` | Kad dijumpai! | Card found! |
+| `lostHint` | Halakan semula ke kad | Point back at the card |
+| `canMove` | Anda boleh bergerak sekarang | You can move away from the card now |
+| `exploreButton` | Teroka fasad | Explore the facade |
+| `tipDot` | Ketik titik bernombor | Tap a numbered dot |
+| `tipDrag` | Seret untuk pusing, cubit untuk zoom | Drag to turn, pinch to zoom |
+| `tipAnimate` | Tekan Animate untuk lihat bahagiannya | Tap Animate to see its parts |
+| `tipArch` | Ketik satu gerbang | Tap an arch |
+| `allExplored` | Tahniah! Semua sudah diterokai | Well done! You explored it all |
+| `cameraTitle` | Kamera diperlukan | Camera needed |
+| `cameraText` | Tekan "Allow" / "Benarkan" apabila telefon bertanya | Tap "Allow" when your phone asks |
+| `cameraBlockedIphone` | Sudah tekan "Don't Allow"? Safari: tekan ikon di sebelah alamat web → Website Settings → Camera → "Allow" / "Benarkan" | Tapped "Don't Allow"? Safari: tap the icon next to the web address → Website Settings → Camera → "Allow" |
+| `cameraBlockedAndroid` | Sudah tekan "Block"? Chrome: tekan ⋮ → Site controls → Permissions → Camera → "Allow" / "Benarkan" | Tapped "Block"? Chrome: tap ⋮ → Site controls → Permissions → Camera → "Allow" |
+| `tryAgain` | Cuba lagi | Try again |
+| `inappTitle` | Buka dalam Chrome atau Safari | Open in Chrome or Safari |
+| `inappText` | Kamera mungkin tidak berfungsi di sini | The camera may not work here |
+| `inappSteps` | Tekan ⋮ atau …, kemudian "Open in browser" | Tap ⋮ or …, then "Open in browser" |
+| `inappChrome` | Buka dalam Chrome | Open in Chrome |
+| `inappCopy` | (English only) | Copy link |
+| `inappCopied` | Pautan disalin. Tampal dalam Chrome atau Safari | Link copied. Paste it into Chrome or Safari |
+| `inappContinue` | Tetap cuba di sini | Try here anyway |
+| `progress` | (English only) | {n} / {total} explored |
+| `restart` | (English only) | Restart |
+| `arcoreText` | Mahu AR penuh? Pasang Google Play Services for AR (percuma) | Want full AR? Install Google Play Services for AR (free) |
+| `playStore` | (English only) | Open Play Store |
+| `arcoreRetry` | (English only) | Try room AR again |
+| `roomReopenFailed` | AR tidak dapat dibuka semula. Mod kamera digunakan | AR could not reopen. Using camera mode |
+| `back` | (English only) | Back |
+| `animate` | (English only) | Animate |
+| `assemble` | (English only) | Assemble |
+| `allArches` | (English only) | All arches |
+| `modelFailed` | Maaf, model ini tidak dapat dibuka | Sorry, this model could not open |
+| `snapFacadeTitle` | (English only) | The Facade |
+| `snapHint` | Tekan untuk foto, tahan untuk video | Tap for a photo, hold for a video |
+| `snapHintHandsFree` | Tekan untuk mula dan berhenti | Tap to start and stop |
+| `backToRoom` | (English only) | Back to room AR |
+| `snapRoom` | Foto tidak boleh diambil dalam mod ini | This phone can't take the photo in this mode |
+| `snapSwitch` | Tukar ke mod kamera | Switch to camera mode |
+| `snapOr` | Atau guna tangkapan skrin telefon | Or use your phone's screenshot |
+| `save` | (English only) | Save |
+| `share` | (English only) | Share |
+| `retake` | (English only) | Retake |
+| `yourPhoto` | (English only) | Your photo |
+| `photoFailed` | Maaf, foto gagal diambil | Sorry, the photo did not work |
+| `videoFailed` | Maaf, video gagal dirakam | Sorry, the video did not work |
+| `glLostText` | Paparan terhenti | The picture stopped |
+| `glLostButton` | Tekan untuk sambung | Tap to continue |
+| `editMode` | (English only) | Edit mode: tap the facade |
+| `signHeading` | 2 imbasan: QR, kemudian KAD | 2 scans: the QR, then the CARD |
+| `signScan` | Imbas kod QR | Scan the QR code |
+| `signSmall` | Buka dalam Chrome atau Safari. Tekan "Allow" / "Benarkan" jika telefon bertanya | Open in Chrome or Safari. Tap "Allow" if your phone asks |

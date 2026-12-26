@@ -109,7 +109,7 @@ const S = process.env.S || '/tmp';
   const a = (await dots()).find(d => d.id === 'arch');
   await p.mouse.click(a.x, a.y);
   await p.waitForFunction(() => FE.view && FE.view.isArches, null, { timeout: 60000 }); await p.waitForTimeout(1500);
-  R.archHint = await p.textContent('#element-hint');
+  R.archHint = await p.waitForSelector('#tip:not([hidden])', { timeout: 10000 }).then(() => p.textContent('#tip')).catch(() => null);
   await p.screenshot({ path: pre + '-c4-arch-grid.png' });
   await tapAt(cx + vp.width * 0.2, cy - vp.height * 0.08); await p.waitForTimeout(1500);   // top-right = Pointed
   R.focused1 = await p.textContent('#element-title');

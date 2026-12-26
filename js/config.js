@@ -21,6 +21,7 @@ const CARDS = {
     image: "assets/card/card.png",
     target: "assets/card/card.mind",             // made from a small copy of the card (tools/new-card.js)
     zipped: "assets/card/card.mind.gz",          // the same file, zipped: half the download
+    faint: "assets/card/card-faint.webp",        // small copy (under 40 KB), shown faintly inside the scan frame: "scan THIS"
     aspect: 1794 / 1203,
   },
 };
@@ -63,6 +64,9 @@ const INTRO = {
   hold: 2.0,                        // before that: seconds the scene stays when the card is lost, before it fades out
   easeBack: 3.0,                    // scanner off: how slowly the turned box comes back to its rest angle (seconds)
   sound: "assets/sounds/intro.mp3", // plays when "Explore the Facade" is tapped
+  tipAfter: 8.0,                    // seconds without finding the card before the tip "scan the whole card, not just the QR"
+  foundFor: 1.5,                    // seconds the message "Card found!" stays
+  moveFor: 6.0,                     // seconds the message "You can move away from the card now" stays
   buttonDelay: 3.0,                 // seconds after the card is found before the button appears
 };
 
@@ -77,6 +81,10 @@ const EXPLORE = {
   minTapAngle: 4,       // degrees: taps this close to a dot always count, even from far away
   gyroFov: 60,          // gyro mode only: the phone camera's view angle (adjust if things look too big/small)
 };
+
+/* ---------- TIPS in Explore and the element view ----------
+   One at a time, each once per visit; gone when the visitor does it, or after this time. */
+const TIPS = { stay: 6.0, gap: 0.5 };                        // seconds on the screen · pause before the next one
 
 /* ---------- 3b. THE MODEL FOLLOWS THE PHONE (js/follow-rig.js) ---------- */
 const FOLLOW = {

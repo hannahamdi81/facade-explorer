@@ -1,7 +1,7 @@
 /* =========================================================
    TEST BOOT: loading screen, saved copy (offline), updates, in-app browser card.
    Usage (site served on :8080):  S=<folder with card.y4m> node tools/test-boot.js "Pixel 7" pixel
-   A. loading: slow network → the steps are on the screen at once, "Loading NN %" in the Start button goes up, then "Start AR"
+   A. loading: slow network → the steps are on the screen at once, "Memuatkan NN % / Loading" in the Start button goes up, then "Mula / Start"
    B. saved copy: first visit (?sw) saves the app once Explore has opened; second visit with the network OFF still starts the camera
    C. update: a new version.json + a changed file → the phone throws away its copy, reloads once,
       and shows the new text (not the old saved one)
@@ -32,7 +32,7 @@ const UA = {
 };
 
 async function browser() { return chromium.launch({ args: ARGS }); }
-// E2: the app waits for the "Start AR" tap first: press it whenever it shows, then wait for the camera
+// E2: the app waits for the Start tap first: press it whenever it shows, then wait for the camera
 const waitCamera = (p, t = 240000) => p.waitForFunction(() => {
   const s = document.getElementById("btn-start");
   if (s && s.offsetParent !== null && !s.disabled && !s.dataset.tested) { s.dataset.tested = "1"; s.click(); }
