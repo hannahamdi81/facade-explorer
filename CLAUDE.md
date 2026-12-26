@@ -1,3 +1,5 @@
+FINISHED 2026-12-26. Change nothing unless Hanna asks.
+
 ALWAYS PLAN FIRST: for every new part or feature, show Hanna a plan in simple words and wait for 'OK, build' before changing any file. Publish only after 'OK to publish'.
 
 No stand sign. Visitors scan the QR on AR card v6, then the whole card. Don't redesign the card or make a sign unless Hanna asks.
@@ -9,12 +11,12 @@ No stand sign. Visitors scan the QR on AR card v6, then the whole card. Don't re
 - The user is an architecture student and a **beginner at coding and GitHub**. Explain simply, work phase by phase, **ask before big decisions**, wait for their OK on plans.
 - Live: https://hannahamdi81.github.io/facade-explorer/ · Repo: hannahamdi81/facade-explorer (push to `main` = publish).
 
-## HANDOFF (2026-12-25): start of a new session
-- **ROUND 4 is running** (friends' feedback: slow start, iPhone crash, model gets lost, unclear steps). Three parts, one commit each, STOP after each for the user's test: **Part 2 (the model follows the phone) PUBLISHED 2026-12-25 and CONFIRMED on the Oppo + an iPhone (2026-12-26, all OK)**; Part 1 published 2026-12-25 and **CONFIRMED on the Oppo + a friend's iPhone (Safari, 3 Restarts, no crash); E3 confirmed too** (each later part needs its own "OK to publish" before `main`); **Part 3 (clear steps) PUBLISHED 2026-12-26; then the Malay was removed (English only): PUBLISHED and CONFIRMED by the user 2026-12-26. Round 4 is finished. **G2 (sound in Snap videos) PUBLISHED 2026-12-26, wait for the user's test on real phones** (see G2 status). The user chose NO separate test page. Read "Round 4 status" below.
-- State: everything up to **E3** (the card opens into a real 3D portrait pop-up box) is built and tested on emulators; E2 is confirmed on the user's Oppo. `cards/` and `assets/card/test/` stay local.
-- Next (user's order): card **v6** is published (2026-12-23) and E3 confirmed on the Oppo → **G2** (published, see G2 status) → real content.
+## HANDOFF (2026-12-26): start of a new session
+- **The app is FINISHED.** Everything is published: E3, card v6, round 4 (parts 1–3, English only) and G2. Hanna confirmed E3 and round 4 on real phones and tested G2.
+- **The label texts are final as they are** (Hanna's decision, 2026-12-26). The check against the Measured Drawing Report is cancelled: don't ask for it. `draft: true` and `FINAL_CONTENT = false` stay in `js/content.js`; they change nothing visitors see.
+- No open tasks and no open questions. Hanna chose NO separate test page. `cards/` and `assets/card/test/` stay local.
 - IMPORTANT in a NEW session: `cards/` (and `assets/card/test/`) only exist on the machine where they were made (git-ignored). If they are missing, ask the user to send the card PNG again (as a .zip, the chat turns pictures into WebP) and run `node tools/new-card.js`.
-- First steps in a new session: read PROGRESS.md (Current status, Next steps, Not working yet), run `python3 -m http.server 8080` before any test, and ask the user what they want to do next. Plan first for big changes, and wait for their OK.
+- First steps in a new session: read PROGRESS.md (Current status, known issues) and wait for what Hanna asks; don't suggest new work. Plan first, wait for "OK, build". Run `python3 -m http.server 8080` before any test.
 
 ## NEW DIRECTION (lecturer feedback, 2026-12-03)
 Everything happens **inside the AR camera view**: no normal web pages, only flat buttons over the camera. Style = Option A "Cream poster" (see below).
@@ -22,14 +24,14 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - **B. Explore** (world AR, no card): Android = WebXR immersive-ar + DOM overlay + hit-test; iPhone/no-ARCore = "gyro AR" (camera video background + DeviceOrientation 3DoF). Detect automatically, with no error messages. The 3D facade (`js/models/facade.js`, see Facade v1 below) floats in the room with the 5 dots from `elements.js`; It appears in the middle of the screen at once and FOLLOWS THE PHONE in both modes (round 4 part 2, `js/follow-rig.js`; no Recenter). Progress chip x / 5. The intro sound plays on the Explore tap.
 - **C. Element view:** the model floats in AR, sized to the screen. Arches = 3 arch types in a frame (2 top, 1 bottom centre), tap to select. Fixed 3D label cards with leader lines + dots, children of the model (title + short line, data in `elements.js`), see Calm & still. Gestures: 1-finger turn, pinch zoom (only). BACK → dot turns green, x / 5.
 - **D. ANIMATE + SNAP (done, D1 + D2):** playful colours and movement in code (bounce, spin, parts separating) (no real size / human scale any more: removed 2026-12-20). SNAP = photo + decorative frame → share/save. Android WebXR camera image needs the 'camera-access' feature; fallback = frame + screenshot tip.
-- **E.** Real content, real-phone testing, exhibition readiness (E1 done). No stand sign (user's decision, 2026-12-26). The user's final card HAS a QR on the front, top left (final; it does not hurt tracking, see the scan report).
+- **E.** Exhibition readiness (done). No stand sign (user's decision, 2026-12-26). The user's final card HAS a QR on the front, top left (final; it does not hurt tracking, see the scan report).
 - **Phase B status (done):** `explore-scene.js` (facade + dots + labels; tap = angular pick with big invisible tap area; auto-fits the facade width to the screen), `world-room.js` (WebXR, optional dom-overlay + camera-access, no hit-test: `rig.snap` after 2 frames, then `rig.update` every frame), `world-gyro.js` (camera video + deviceorientation; ALWAYS listen, because Chrome may also have `requestPermission`), `device.js` (`?mode=room|gyro`). Room AR failure on Android → gyro + "Install Google Play Services for AR" card. `window.markExplored(id)` is ready for Phase C. `?debug` exposes `window.FE` for tests; `?skip` jumps to explore; `?edit` reads dot %.
 - **Phase C status (done):** `element-view.js` (models built once by `js/models/index.js` then cloned + cloned materials for fading; 3-arch songket frame (top-left, top-right, bottom-centre), focus = forward + bigger, others opacity 0.35 + darkened; single model otherwise; root at 0 in the follow rig), labels (now `labels3d.js`, see Calm & still), `gestures.js` (pointer events on `#gesture-layer`, which is in the beforexrselect block list). Dots → `openElement`, Back → `markExplored`. `?edit` disables opening elements. ANIMATE: see Phase D1 below.
 - User's phone: **Oppo A78 5G** (room AR WORKS on it: floor found, facade stays, dots tappable; size/distance OK).
 - The same buttons and look on both platforms. The user tests on Android 15 only; Claude tests on emulated Pixel 7 + emulated iPhone and must say what couldn't be tested.
 
-## REMEMBER FOR LATER
-- `towerForward` (1.3 m) in `facade.js` PARAMS is an ESTIMATE; the user may send a floor plan to correct it (also the corridor depth ≈ 2.65).
+## GOOD TO KNOW
+- `towerForward` (1.3 m) in `facade.js` PARAMS and the corridor depth (≈ 2.65 m) are ESTIMATES. They stay as they are.
 
 ## Tech
 - three.js 0.160 + MindAR 1.2.5 are **stored in `/vendor`** (CDNs are blocked in the cloud workspace; this also means no CDN dependency at the exhibition). Loaded with an import map in `index.html`.
@@ -172,7 +174,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - **Sign (not used any more):** `make-sign.js` still expects the removed Malay texts, so it does NOT work now. Leave it.
 - **Tests:** `S=<folder> node tools/test-words.js "iPhone SE" [A,B,C,D]` (`VIDEO=up15`; sharp pictures: `SLOW=1 DPR=2`); all tests now exit 1 on a wrong answer; upright card videos: `make-fake-camera.py --stand --lean 15 --side 28 --above 12`, `--empty` = no card.
 
-## G2 status (2026-12-26): sound in Snap videos, music, mic
+## G2 status (published and tested by Hanna, 2026-12-26): sound in Snap videos, music, mic
 - **Paths (`js/sound.js`):** `master` (app sounds) and `musicGain` → `speaker` → phone; both also → `record` (music through `musicInVideo`); mic → `record` only, NEVER the speaker. `sound.recording(on, withMic)`: mic ON = speaker 0 (user's choice: app sounds AND music silent, still in the video) + music × `MUSIC.withVoice`. `startMusic()` (called in `enterExploreUI`), `holdMusic()` (video preview), `mixInfo()` for tests.
 - **Music:** `MUSIC` in config.js, `tools/make-music.py` → `assets/sounds/music.mp3` (36 s loop + 0.5 s extra at both ends, `loopStart` / `loopEnd`, so MP3 padding never makes a gap). Not in `SOUNDS`, so `preloadAll` never loads it. `python3 tools/make-music.py <folder>` also writes a listening copy.
 - **`js/audio-mix.js`** `startMix()` → AudioWorklet (`js/tap-worklet.js`) keeps the samples; `stop(from, to)` cuts / pads them to the exact picture time (performance.now ↔ sound clock). `startMixTrack()` for MediaRecorder. **`js/audio-encoder.js`** `encodeAac()`: "phone" (AudioEncoder mp4a.40.2, our own 2-byte description because some Safari versions report a wrong one); `phoneDelay()` measures once how late the phone's AAC maker is and removes it → "app" (`vendor/aac-encoder`, npm @mediabunny/aac-encoder 1.66.8 worker, MPL-2.0 + FFmpeg LGPL; loaded only when needed, when Snap opens; not in version.json) → none. No Opus in the main way (silent on iPhones).

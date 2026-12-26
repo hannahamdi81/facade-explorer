@@ -97,6 +97,7 @@ facade-explorer/
 Card design tips (for MindAR scanning): lots of small details and sharp edges · high contrast · few repeating patterns · few empty areas · matte paper · keep it flat and well lit.
 
 ## Editing the words
+- **The label texts are final as they are (2026-12-26).** The word DRAFT in the files below has no effect on the app.
 - Every word visitors see is in `js/content.js` (a note at the top explains how to edit safely). Everything is in English; `{ en: "…" }` = an instruction, shown big.
 - `CONTENT-TEMPLATE.md` lists every label with its DRAFT text and how much room is left on the card.
 - `node tools/test-content.js` checks with the real card font that every title fits on one line, every text on two lines, every name in its dot tag. When all texts are checked, set `FINAL_CONTENT = true`: then the test also fails if anything is still marked `draft: true`.

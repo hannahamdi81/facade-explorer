@@ -1,5 +1,7 @@
 # Content template: every label in the app
 
+**The label texts are final as they are (Hanna's decision, 2026-12-26). Nothing to fill in or check. The rest of this sheet is only kept as a reference.**
+
 Fill in **Your text**, then give it to Claude (or edit `js/content.js` yourself; the rules are at the top of that file).
 
 **Limits** (the label cards are small: about 1/5 of the phone screen wide. The test `node tools/test-content.js` measures with the real card font and is the final judge):

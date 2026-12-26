@@ -1,3 +1,5 @@
+**FINISHED 2026-12-26. Change nothing unless Hanna asks.**
+
 # Facade AR – Progress Log
 
 ## Current status
@@ -10,10 +12,10 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ✅ **G2** (sound in Snap videos, gamelan music, mic button): published 2026-12-26, waiting for your test on real phones · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
-  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ✅ **G2** (sound in Snap videos, gamelan music, mic button): published and tested by you 2026-12-26 · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
+  - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). The label texts stay as they are (your decision, 2026-12-26).
   - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). ✅ **Part 3** (clear steps, now English only) published 2026-12-26 and **confirmed by you** (all OK). Round 4 is finished.
-- **Overall: about 98% done** (real texts are still missing).
+- **Overall: 100% done. The app is finished (2026-12-26).**
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
   - Octagonal Corner Tower **v3** · Dome **v1** · Pilaster **v2** · Red & White Brick **v1**
@@ -60,9 +62,13 @@
 - ✅ **Hands-free video (F1):** a video-camera button in Snap: tap the shutter = start, tap again = stop (up to 30 s). Works with the 3 s timer. Animate can be switched while recording.
 - ✅ **The model follows the phone (round 4, part 2):** the facade and the element model glide with the phone and are always in the middle of the screen, in both modes. No bounce, no flip at the floor or ceiling, completely still when the phone is still. It stays upright; if you tilt the phone a lot it leans to face you. A finger on the picture = it waits, then glides back. No floor, no Move, no Recenter.
 - ✅ **Fingers in Explore (round 4, part 2):** 1 finger = turn the facade; 2 fingers = zoom up to 4 ×, to the place where your fingers are; moving both fingers slides the zoomed facade. At 1 × it is always back in the middle. A drag or pinch never opens a dot. The element models zoom the same way (0.5 × to 3 ×).
-- 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
+### 2026-12-26 – The app is FINISHED (notes only)
+- G2 is published and you tested it.
+- The label texts stay as they are. The check against the Measured Drawing Report is no longer needed.
+- Open tasks and questions removed. The app itself was not changed.
+
 ### 2026-12-26 – G2: sound in Snap videos, music, mic button (published)
 - **App sounds in the video:** every sound that plays while recording is also in the video, at the right moment.
 - **Music:** a new soft gamelan loop (36 s, 217 KB, made in code). It loads only after Explore opens, repeats without a gap and stops when the page is hidden.
@@ -395,43 +401,27 @@
 - Facade page with hotspots, 3D viewer + info card, progress x / 5. Replaced by the new AR-only direction.
 
 ## Not working yet / known issues
-- **G2 not tested on real phones:** a real voice, echo, how loud it is, WhatsApp, the gallery, real iPhones, and the mic question in room AR (the phone may close AR to ask; then "Back to room AR" helps). **Snap.** Fix: test on your Oppo and an iPhone.
+Nothing to do here. These are only the known limits of the finished app.
 - **Small, rare (also in the live version since round 4 part 2, not fixed):** in Explore, after sliding the building with two fingers at normal size, it can stay about 5 % bigger and a little to the side (2 to 4 of about 90 slides on the test computer). A pinch smaller puts it back. Fix it only if Hanna asks.
 - Camera mode follows turning and tilting, not walking (it can't feel steps). The model is still always in the middle. **Explore.** By design.
-- The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Fix: pinch to zoom or step closer; tell me if the cards should be bigger.
+- The label cards are small (about 1/5 of the screen) so the text is small; turned sideways a card is seen edge-on, and from some angles a card can be behind the model (like a real sign). **Element view.** Tip: pinch to zoom or step closer.
 - In the pop-up, how far the entrance and tower stand forward is made bigger on purpose, to look 3D. It is not a real measurement. **Intro.** By design.
-- Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.** Fix: tell me if a size looks wrong.
-- Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.** Fix: your feedback ("Tower v2: …").
-- iPhone: Save opens the photo/video, then "Save to Photos"; real Safari recording is untested. **Snap.** Fix: borrow an iPhone.
-- The test computer can't test real Safari, real iPhone permissions or real speed. **All.** Fix: borrow an iPhone before the exhibition.
-- The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.** Fix: check once on the venue Wi-Fi.
+- Tower v3: the door, gate and stair-opening sizes are estimated from your photos (the drawing shows the stair openings blind). **Models.**
+- Models are simplified: jali patterns, brackets and grilles are simple; depths (how far things stick out) are estimated from photos. **Models.**
+- iPhone: Save opens the photo/video, then "Save to Photos". **Snap.** By design.
+- The test computer can't test real Safari, real iPhone permissions or real speed. **All.**
+- The first visit downloads about 1.2 MB before Start works (a % shows in the button); later visits load from the phone. **Intro.**
 - Restart loads the page again, so an iPhone will probably ask for the camera again. **Explore.** By design.
 - Android room AR opens the camera a second time (AR needs the camera for itself). **Explore.** By design.
-- WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Fix: scan the QR with the phone's own camera; it normally opens the browser.
-- The "camera blocked" steps use the menu names from Apple's and Google's help pages; they were not checked on a real phone, and another version can look a little different. **Camera help.** Fix: check once on your Oppo and an iPhone.
-- Info text is still a DRAFT. **Element view.** Fix: you send corrections.
-- Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.** Fix: send a floor plan.
+- WhatsApp's own browser is not always recognisable, so the "Open in Chrome or Safari" card may not appear at once there; if the camera is then blocked, the camera help offers it. **Intro.** Tip: scan the QR with the phone's own camera; it normally opens the browser.
+- The "camera blocked" steps use the menu names from Apple's and Google's help pages; they were not checked on a real phone, and another version can look a little different. **Camera help.**
+- Facade v1: how far the towers stand in front of the wings (1.3 m) and the verandah depth (≈ 2.65 m) are estimates; sides and back are simplified. **Explore.**
 
 ## Files I still need to provide
-- **Feedback on the 7 models** (use the `?models` page and the version numbers)
-- Answers to the "unclear" list in chat (heights, tower back, depths), if you know them
-- Optional: a **floor plan** (to correct how far the towers stand forward and the verandah depth)
-- Corrected **label texts** (from your Measured Drawing Report) + which parts the arrows should point to: fill in `CONTENT-TEMPLATE.md`
-- Optional: your own motif images and sounds
+- None.
 
 ## Next steps
-1. **G2** is live (2026-12-26): test on your Oppo and an iPhone (music, sound in the video, mic, room AR + mic question, WhatsApp, gallery).
-2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
-3. I refine the models (v2, v3…) whenever you send feedback.
+- None. The app is finished.
 
 ## Questions for me
-- New 3D pop-up: does it look 3D enough straight from the front? Does it play smoothly? Is the title easy to read?
-- Ask a friend who has never seen the app to try it: do they understand the 2 scans without help?
-- Animate: is the bounce and spin playful enough? Should any element separate differently?
-- Does the 3D facade look right to you? Do the towers stand about 1.3 m in front of the wings?
-- Tower v3: do the stair openings, band and the 2 doors match the real tower?
-- Does the facade start at a good distance and height in room AR?
-- Pilaster v2: is anything missing on the entrance bay?
-- Do the gestures feel natural (turn, zoom)?
-- Is the plinth about 0.40 m (street → ground floor level)? That makes your heights add up to 29.43 m.
-- Do the models look like the real building? What should change first?
+- None.
