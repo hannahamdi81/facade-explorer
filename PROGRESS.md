@@ -64,6 +64,10 @@
 - ✅ **Fingers in Explore (round 4, part 2):** 1 finger = turn the facade; 2 fingers = zoom up to 4 ×, to the place where your fingers are; moving both fingers slides the zoomed facade. At 1 × it is always back in the middle. A drag or pinch never opens a dot. The element models zoom the same way (0.5 × to 3 ×).
 
 ## Session log (newest first)
+### 2026-12-26 – Copyright notice (the app itself was not changed)
+- New `LICENSE` (Copyright (c) 2026 Hanna Hamdi, all rights reserved), `THIRD-PARTY.md` (other people's work and its licences), `licenses/` (missing licence texts) and a short note in `README.md`.
+- **Before selling the app:** get a font licence for the title letters (Berlin Sans FB Demi) or change the font, and ask the museum about its name.
+
 ### 2026-12-26 – The app is FINISHED (notes only)
 - G2 is published and you tested it.
 - The label texts stay as they are. The check against the Measured Drawing Report is no longer needed.

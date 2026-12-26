@@ -136,3 +136,7 @@ Each model is one file in `js/models/` (`arch-horseshoe.js`, `arch-pointed.js`, 
 - The camera button (bottom right) opens **Snap mode**: the A+ frame shows, everything else hides. **Tap** the shutter = photo, **hold** = video (max 15 s, silent, MP4 or WebM), **3s** = timer, the sparkle button = Animate / Assemble. Preview: Save · Share · Retake.
 - The photo contains only the camera picture + the 3D model + the frame (no dots, labels or buttons).
 - Room AR (Android): uses Chrome's "camera-access" if the phone allows it. If not: use the phone's screenshot, or "Switch to camera mode for the photo" → "Back to room AR".
+
+## Copyright
+Copyright (c) 2026 Hanna Hamdi. All rights reserved. No copying, changing, selling or public use without written permission: see [`LICENSE`](LICENSE).
+This does not cover other people's work (libraries, fonts, the title letters, the museum's name and building): see [`THIRD-PARTY.md`](THIRD-PARTY.md).

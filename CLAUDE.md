@@ -31,6 +31,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - The same buttons and look on both platforms. The user tests on Android 15 only; Claude tests on emulated Pixel 7 + emulated iPhone and must say what couldn't be tested.
 
 ## GOOD TO KNOW
+- Copyright: `LICENSE` (Hanna, all rights reserved), `THIRD-PARTY.md` + `licenses/` (other people's work). New library, font or picture from outside = add it to THIRD-PARTY.md.
 - `towerForward` (1.3 m) in `facade.js` PARAMS and the corridor depth (≈ 2.65 m) are ESTIMATES. They stay as they are.
 
 ## Tech

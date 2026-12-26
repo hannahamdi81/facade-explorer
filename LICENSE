@@ -1,0 +1,39 @@
+Copyright (c) 2026 Hanna Hamdi. All rights reserved.
+
+This applies to Facade Explorer: its own code, texts, design, AR card design,
+3D models, motifs, sounds and music ("the Work").
+
+Without written permission from Hanna Hamdi, you may not:
+
+- copy the Work or any part of it,
+- change it or make something new from it,
+- sell it, rent it or use it to earn money,
+- publish it, show it in public or share it as your own.
+
+WHAT IS ALLOWED WITHOUT ASKING
+
+- Visitors may open and use the live app:
+  https://hannahamdi81.github.io/facade-explorer/
+- Visitors may keep and share the photos and videos they make with Snap.
+- What the law or GitHub's Terms of Service allow in any case.
+
+WHAT THIS LICENCE DOES NOT COVER
+
+This licence does NOT cover other people's work, and Hanna Hamdi claims no
+rights in it. Examples: three.js, MindAR and the libraries inside it,
+mp4-muxer, the AAC encoder with FFmpeg, the fonts, the shapes of the title
+letters, the reference photos, and the name, sign and building of
+Muzium Tekstil Negara.
+
+Each of these keeps its own licence or owner: see THIRD-PARTY.md. Nothing in
+this licence takes away a right that those licences give you. This includes the
+right to change and replace the FFmpeg part for your own use, and to study the
+app (reverse engineering) to fix problems with that change.
+
+NO WARRANTY
+
+The Work is provided "as is", without any promise that it is free of errors.
+
+PERMISSION
+
+Ask Hanna Hamdi through GitHub: https://github.com/hannahamdi81
