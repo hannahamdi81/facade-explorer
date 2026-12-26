@@ -41,15 +41,16 @@ facade-explorer/
 ├── js/snap.js          ← D: Snap mode (photo / video, timer, preview, Save / Share, room-AR fallbacks)
 ├── js/snap-frame.js    ← D: draws the A+ photo frame (caption: element name, museum, date)
 ├── js/offscreen-capture.js ← D: room AR photo/video copy (hidden picture inside each AR frame + read pixels)
-├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback; ready for audio)
+├── js/video-writer.js  ← D: makes the Snap video file (WebCodecs H.264 + mp4-muxer; built-in recorder as fallback)
+├── js/audio-mix.js, tap-worklet.js, audio-encoder.js, mic.js  ← G2: the sound of Snap videos (app sounds + music + voices)
 ├── assets/
 │   ├── card/           ← YOUR card: card.png, card.mind (the scanner's memory) + card.mind.gz (the same, zipped: the only file phones download), facade cut-out for the sign
 │   ├── images/         ← card-placeholder.png (the old test card)
 │   ├── targets/        ← card.mind (the scanner's memory of the placeholder card)
 │   ├── intro/          ← motif-1 … motif-6 (textile-style graphics, transparent PNG) + title-shapes.json (outlines of the title words, not a font)
-│   └── sounds/         ← intro.mp3 + the gamelan set (burst, sparkle, title, dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py
+│   └── sounds/         ← intro.mp3 + the gamelan set (burst, sparkle, title, dot, lift, pop, land, click, shutter, rec-start, rec-stop, done), made by tools/make-sounds.py + music.mp3 made by tools/make-music.py
 ├── reference/          ← your reference photos + measurements.txt (numbers from the measured drawing)
-├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer). Don't edit.
+├── vendor/             ← libraries made by others (three.js, MindAR, mp4-muxer, aac-encoder). Don't edit.
 ├── cards/inbox/        ← put a new card picture here, then run node tools/new-card.js (never published)
 ├── cards/report/       ← scan report + cut-out check + test video (never published)
 ├── print/              ← the 4R stand sign (PDF + PNG), made by tools/make-sign.js (not published: it has your drawing)
@@ -64,6 +65,7 @@ facade-explorer/
 | **Intro motifs** | Replace `assets/intro/motif-*.png` (square, transparent PNG, 256 px, under about 10 KB each: they load before the scan) with the same names |
 | **Intro sound** | Replace `assets/sounds/intro.mp3` (same name, under 100 KB) |
 | **App sounds** | Replace any file in `assets/sounds/` (same name), change `SOUNDS` in `js/config.js`, or edit + run `python3 tools/make-sounds.py` (gamelan set, one pelog-like scale) |
+| **Music** | Loudness: `MUSIC.volume` in `js/config.js`. Tune: edit + run `python3 tools/make-music.py` |
 | **How parts separate (Animate)** | `RECIPES` in `js/animate.js` (one per model: which part moves where, in metres). Exact cuts + lids: `js/solid-cut.js` |
 | **Animate colours** | `PAL` + `RULES` at the top of `js/animate.js` (Teal pastel palette: part name → colour; shading + edge lines in `shadePoster` / `addEdges`) |
 | **The 3D facade** | `js/models/facade.js`: `PARAMS` at the top (bay positions, heights, roof, colours). `towerForward` (how far the towers stand in front of the wings) is an ESTIMATE: one number to change |

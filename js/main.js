@@ -225,6 +225,7 @@ function enterExploreUI(mode) {
   showExploreBar();
   updateProgress();
   show("btn-mute"); show("btn-snap");
+  sound.startMusic();                                  // the music is only loaded now, never before Start or during the scan
   if (window.FE_BOOT && window.FE_BOOT.saveOnPhone) window.FE_BOOT.saveOnPhone();     // only now: never during the scan
   tips.next(1);
 }

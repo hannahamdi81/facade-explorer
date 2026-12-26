@@ -2,17 +2,25 @@
    SOUNDS (F2 follow-up): the gamelan / bonang set (js/config.js → SOUNDS) + a mute switch
    that is remembered on the phone (localStorage).
    Web Audio: every sound is decoded once and played through ONE volume control ("master"),
-   so later the same mix can also go into Snap videos.
+   so the same mix can also go into Snap videos.
    Rules: a sound never plays twice on top of itself (the old copy fades out quickly);
    muted = nothing plays (and anything playing stops).
    Phones only allow sound after a tap: the "Explore the Facade" tap unlocks it.
+
+   G2: the paths of the sound
+     app sounds (master) ─┬────────────────→ speaker → the phone's speaker
+     music (musicGain) ───┼─┬──────────────→ speaker
+                          │ └→ musicInVideo ┐
+                          └────────────────→ record → Snap video (js/audio-mix.js)
+     microphone (js/mic.js) ───────────────→ record     (NEVER to the speaker)
+   While a video is recorded with the mic ON, "speaker" is silent, so the mic can't hear the app (no echo).
    ========================================================= */
 const KEY = "fe-muted";
 let muted = false;
 try { muted = localStorage.getItem(KEY) === "1"; } catch (e) { /* private mode: not remembered */ }
 const listeners = new Set();
 
-let ctx = null, master = null;
+let ctx = null, master = null, speaker = null, record = null, musicGain = null, musicInVideo = null;
 const buffers = new Map();     // name → AudioBuffer (decoded)
 const loading = new Map();     // name → Promise<AudioBuffer|null>
 const playing = new Map();     // name → { src, gain } (the copy that is playing now)
@@ -27,7 +35,12 @@ function context() {
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* not supported */ }
   ctx = new AC({ latencyHint: "interactive" });
   master = ctx.createGain(); master.gain.value = SOUNDS.volume ?? 1;
-  master.connect(ctx.destination);
+  speaker = ctx.createGain(); speaker.connect(ctx.destination);
+  record = ctx.createGain();                              // goes nowhere until a video is recorded
+  musicGain = ctx.createGain(); musicGain.gain.value = 0;
+  musicInVideo = ctx.createGain();
+  master.connect(speaker); master.connect(record);
+  musicGain.connect(speaker); musicGain.connect(musicInVideo); musicInVideo.connect(record);
   return ctx;
 }
 
@@ -73,6 +86,42 @@ function start(name, buf, rate = 1, vol = 1) {
    Throttled: at least SOUNDS.landGap s apart, at most SOUNDS.landMax per Assemble (a new series starts after a quiet gap). */
 const land = { last: -1e9, count: 0 };
 
+/* MUSIC (G2): the loop. It plays when Explore is open, sound is on, the page is visible and nobody holds it (video preview). */
+const music = { wanted: false, held: false, buf: null, src: null, loading: null };
+function ramp(param, to, sec) {
+  const t = ctx.currentTime;
+  param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + sec);
+}
+function updateMusic() {
+  if (!music.wanted || !context()) return;
+  const on = !muted && !music.held && !document.hidden;
+  if (!on) {
+    if (!music.src) return;
+    const src = music.src; music.src = null;
+    ramp(musicGain.gain, 0, MUSIC.fadeOut); src.stop(ctx.currentTime + MUSIC.fadeOut + 0.02);
+    return;
+  }
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
+  if (music.src) return;
+  if (!music.buf) {
+    if (!music.loading) music.loading = fetch(MUSIC.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((d) => new Promise((res, rej) => ctx.decodeAudioData(d, res, rej)))
+      .then((b) => { music.buf = b; updateMusic(); })
+      .catch((e) => { console.warn("Music did not load", e); music.loading = null; });
+    return;
+  }
+  const src = (music.src = ctx.createBufferSource());
+  src.buffer = music.buf; src.loop = true; src.loopStart = MUSIC.start; src.loopEnd = MUSIC.start + MUSIC.length;
+  src.connect(musicGain); src.start(ctx.currentTime, MUSIC.start);
+  src.onended = () => src.disconnect();
+  ramp(musicGain.gain, MUSIC.volume, MUSIC.fadeIn);
+}
+document.addEventListener("visibilitychange", updateMusic);
+window.addEventListener("pagehide", () => { if (music.src) { music.src.stop(); music.src = null; musicGain.gain.value = 0; } });
+window.addEventListener("pageshow", updateMusic);
+// a phone call or another app can pause all sound: the next tap brings it back
+window.addEventListener("pointerdown", () => { if (music.src && ctx.state !== "running") ctx.resume().catch(() => {}); });
+
 export const sound = {
   /* E2: call inside the first tap (Start AR): phones only allow sound after a tap */
   unlock() {
@@ -109,13 +158,25 @@ export const sound = {
     muted = !!on;
     try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch (e) { /* ignore */ }
     if (muted && ctx) [...playing.keys()].forEach((n) => stopCopy(n, ctx.currentTime));
+    updateMusic();
     listeners.forEach((f) => f(muted));
   },
   toggle() { sound.setMuted(!muted); return muted; },
   onChange(f) { listeners.add(f); f(muted); },
-  /* the Web Audio pieces (Snap videos will mix from `master`) */
+  /* MUSIC: call when Explore has opened (only then the file is loaded) */
+  startMusic() { music.wanted = true; updateMusic(); },
+  holdMusic(on) { music.held = !!on; updateMusic(); },         // the video preview plays its own sound
+  /* a video starts / stops. With the mic ON: speaker silent, music in the video quieter */
+  recording(on, withMic) {
+    if (!context()) return;
+    ramp(speaker.gain, on && withMic ? 0 : 1, 0.03);
+    ramp(musicInVideo.gain, on && withMic ? MUSIC.withVoice : 1, 0.03);
+  },
+  /* the Web Audio pieces: Snap videos are recorded from `record`; the microphone goes in there too */
+  get record() { context(); return record; },
   get context() { return context(); },
   get master() { context(); return master; },
   /* tests: how many copies of each sound are sounding right now */
   active() { return { ...live }; },
+  mixInfo() { return { music: !!music.src, loaded: !!music.buf, musicGain: musicGain && musicGain.gain.value, speaker: speaker && speaker.gain.value, inVideo: musicInVideo && musicInVideo.gain.value, state: ctx && ctx.state }; },
 };

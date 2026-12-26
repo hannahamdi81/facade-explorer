@@ -3,7 +3,8 @@
    Snap mode = the A+ frame on the screen, every other UI piece hidden.
    - tap the shutter = photo · press and hold = video (max SNAP.maxVideo s, ring fills)
    - Hands-free: tap = start, tap = stop (max SNAP.maxHandsFree s)
-   - 3 s timer toggle · Animate / Assemble toggle (element view)
+   - 3 s timer toggle · Animate / Assemble toggle (element view) · microphone toggle (OFF each time Snap opens)
+   - G2: a video has the app sounds, the music and (mic ON) the voices. Mute = no app sounds, no music.
    - capture = ONLY the camera picture + the 3D model + the frame (made by the world's capture())
    - preview: Save (download) · Share (Web Share with the file) · Retake
    Room AR without camera-access: (a) screenshot hint, (b) "Switch to camera mode for the photo".
@@ -11,6 +12,9 @@
 import { drawFrame, loadFrameFonts } from "./snap-frame.js";
 import { createVideoWriter, pickEncoderConfig, hasWebCodecs } from "./video-writer.js";
 import { sound } from "./sound.js";
+import { startMix, startMixTrack, prepareMix } from "./audio-mix.js";
+import { pickAac } from "./audio-encoder.js";
+import { openMic, closeMic, micOn } from "./mic.js";
 
 const HOLD_MS = 350;
 
@@ -25,7 +29,7 @@ export function createSnap(hooks) {
   let frameKey = "";
   let open = false, timerOn = false, busy = false, countdown = false;
   let photoPending = null, rec = null, starting = false, stopAsked = false, recStart = 0, lastComp = 0, held = false, holdT = null, recTapStop = false, recMax = 15;
-  let handsFree = false;
+  let handsFree = false, micAsking = false, mixTrack = null;
   const FORCE = new URLSearchParams(location.search).get("rec");   // ?rec=mr → MediaRecorder (tests)
   let preview = null, sessionLost = false;
   let failedWorld = null, compMs = 0;   // room AR capture failed in THIS world → fallback panel
@@ -91,6 +95,9 @@ export function createSnap(hooks) {
     show("btn-snap-handsfree", !fb && !sessionLost);
     const recBusy = !!rec || starting || countdown;          // while recording: only Animate can change
     $("btn-snap-timer").disabled = recBusy; $("btn-snap-handsfree").disabled = recBusy;
+    show("btn-snap-mic", !fb && !sessionLost);
+    $("btn-snap-mic").disabled = recBusy || micAsking;
+    $("btn-snap-mic").classList.toggle("active", micOn()); $("btn-snap-mic").setAttribute("aria-pressed", String(micOn()));
     show("snap-hint", !fb && !rec && !countdown && !sessionLost);
     setText($("snap-hint"), handsFree ? "snapHintHandsFree" : "snapHint");
     const c = hooks.getContext();
@@ -102,7 +109,7 @@ export function createSnap(hooks) {
   }
 
   function flash() { const f = $("snap-flash"); f.hidden = false; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(() => (f.hidden = true), 450); }
-  function toastMsg(key) { const x = $("snap-msg"); setText(x, key); x.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => (x.hidden = true), 3000); }
+  function toastMsg(key, sec = 3) { const x = $("snap-msg"); setText(x, key); x.hidden = false; clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => (x.hidden = true), sec * 1000); }
 
   /* ---------- photo ---------- */
   function takePhoto() {
@@ -118,25 +125,51 @@ export function createSnap(hooks) {
     showPreview(blob, "photo");
   }
 
+  /* ---------- the sound of a video (G2) ---------- */
+  const wantSound = () => !sound.muted || micOn();
+  /* → { mix } for the main way, { track } for MediaRecorder, null = a video without sound */
+  async function soundForVideo(W, H) {
+    if (!wantSound()) return null;
+    try {
+      if (FORCE !== "mr" && (await pickEncoderConfig(W, H, SNAP.fps))) { const mix = await startMix(); return mix && { mix }; }
+      mixTrack = await startMixTrack(); return mixTrack && { track: mixTrack.track };
+    } catch (e) { hooks.log && hooks.log(`no sound · ${e.name}: ${e.message}`); return null; }
+  }
+  function endSound(audio) { if (audio && audio.mix) audio.mix.cancel(); if (mixTrack) { mixTrack.stop(); mixTrack = null; } }
+
+  /* ---------- microphone ---------- */
+  async function toggleMic() {
+    if (rec || starting || countdown || micAsking) return;
+    if (micOn()) { closeMic(); updateUI(); return; }
+    micAsking = true; updateUI();
+    const ok = await openMic(() => updateUI());
+    micAsking = false; updateUI();
+    hooks.log && hooks.log(`microphone: ${ok ? "on" : "no"}`);
+    if (!ok && open) toastMsg("micRefused", 5);
+  }
+
   /* ---------- video ---------- */
   async function startRecording(tapStop) {
     const w = hooks.getWorld();
     const [W, H] = sizeFor(SNAP.videoWidth);
     starting = true; stopAsked = false; compMs = 0; updateUI();
-    let writer = null;
+    let writer = null, audio = null;
     try {
       if (!compose(W, H, "video")) { starting = false; updateUI(); if (!roomNeedsFallback()) toastMsg("videoFailed"); return; }
-      writer = await createVideoWriter({ canvas: cap, width: W, height: H, fps: SNAP.fps, force: FORCE });
+      audio = await soundForVideo(W, H);
+      writer = await createVideoWriter({ canvas: cap, width: W, height: H, fps: SNAP.fps, force: FORCE, audio });
     } catch (e) {
+      endSound(audio);
       starting = false;
       hooks.log && hooks.log(`video could not start · ${pathOf(w)} · ${e.name}: ${e.message}`);
       if (w && w.mode === "room") { failedWorld = w; updateUI(); } else { updateUI(); toastMsg("videoFailed"); }
       return;
     }
     starting = false;
-    if (!open || hooks.getWorld() !== w) { writer.cancel(); updateUI(); return; }
-    rec = writer; recTapStop = tapStop; recMax = handsFree ? SNAP.maxHandsFree : SNAP.maxVideo;
-    recStart = performance.now(); lastComp = recStart;
+    if (!open || hooks.getWorld() !== w) { writer.cancel(); endSound(); updateUI(); return; }
+    rec = writer; rec.wantSound = wantSound(); rec.mic = micOn(); recTapStop = tapStop; recMax = handsFree ? SNAP.maxHandsFree : SNAP.maxVideo;
+    sound.recording(true, rec.mic);                           // mic ON: from now on the speaker is silent (no echo)
+    recStart = rec.t0 = performance.now(); lastComp = recStart;
     rec.addFrame(recStart);                                   // the first frame (already composed)
     $("btn-shutter").classList.add("recording");
     sound.play("recStart");
@@ -148,14 +181,16 @@ export function createSnap(hooks) {
     if (starting) { stopAsked = true; return; }
     if (!rec) return;
     const r = rec, end = performance.now(); rec = null;
+    const saving = r.finish(end);                              // first: the last frame and the end of the sound are "now"
+    sound.recording(false);
     $("btn-shutter").classList.remove("recording");
     sound.play("recStop");
     ring.style.strokeDashoffset = RING;
     updateUI();
-    r.finish(end).then(({ blob, frames, dropped, ms }) => {
+    saving.finally(() => endSound()).then(({ blob, frames, dropped, ms, sound: how }) => {
       const fps = Math.round(frames / Math.max(0.001, ms / 1000) * 10) / 10;
-      const info = { video: true, method: r.method, config: r.config, ms, frames, dropped, fps, type: blob.type, size: blob.size, W: cap.width, H: cap.height };
-      hooks.log && hooks.log(`video: ${r.method} · ${(ms / 1000).toFixed(1)} s · ${frames} frames (${dropped} skipped) · ${fps} fps · ${Math.round(blob.size / 1024)} KB · ${Math.round(compMs)} ms per copy`);
+      const info = { video: true, method: r.method, config: r.config, ms, frames, dropped, fps, type: blob.type, size: blob.size, W: cap.width, H: cap.height, sound: how, mic: r.mic, wantSound: r.wantSound, t0: r.t0 };
+      hooks.log && hooks.log(`video: ${r.method} · ${(ms / 1000).toFixed(1)} s · ${frames} frames (${dropped} skipped) · ${fps} fps · ${Math.round(blob.size / 1024)} KB · ${Math.round(compMs)} ms per copy · sound: ${r.wantSound ? how : "muted"}${r.mic ? " + mic" : ""}`);
       if (window.FE_SNAP_LOG) window.FE_SNAP_LOG.push(info);
       showPreview(blob, "video", info);
     }).catch((e) => {
@@ -211,6 +246,13 @@ export function createSnap(hooks) {
     const c = hooks.getContext(); if (!c.view || !c.view.canAnimate) return;
     c.view.toggleAnimate(); hooks.onAnimate && hooks.onAnimate(); updateUI();
   });
+  $("btn-snap-mic").addEventListener("click", toggleMic);
+  /* the page is hidden (another app, screen off): no more frames come, so the video ends here and is kept */
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    if (rec || starting) stopRecording();
+    const v = document.querySelector("#snap-media video"); if (v) v.pause();
+  });
   $("btn-snap-close").addEventListener("click", () => api.close());
   $("btn-snap-switch").addEventListener("click", async () => { show("snap-room", false); await hooks.switchToCamera(); updateUI(); });
   $("btn-back-room").addEventListener("click", async () => { hidePreview(); sessionLost = false; await hooks.backToRoom(); updateUI(); });
@@ -223,6 +265,10 @@ export function createSnap(hooks) {
     if (kind === "photo") { m = document.createElement("img"); m.alt = T("yourPhoto"); }
     else { m = document.createElement("video"); m.muted = true; m.loop = true; m.autoplay = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.controls = true; }
     m.src = preview.url; box.append(m);
+    const hasSound = kind === "video" && !!info && info.sound !== "none";
+    if (kind === "video") sound.holdMusic(true);             // only the video plays now
+    if (hasSound && !sound.muted) { m.muted = false; const p = m.play(); if (p) p.catch(() => { m.muted = true; m.play().catch(() => {}); }); }   // some phones only start a video silently: the player's own sound button still works
+    show("snap-note", kind === "video" && !!info && info.wantSound && !hasSound);
     if (kind === "video") {                                // ?debug: the file's real length, as a player reads it
       m.addEventListener("loadedmetadata", () => {
         const d = m.duration;
@@ -237,7 +283,8 @@ export function createSnap(hooks) {
   }
   function hidePreview() {
     if (preview) URL.revokeObjectURL(preview.url);
-    preview = null; $("snap-media").innerHTML = "";
+    const v = document.querySelector("#snap-media video"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    preview = null; $("snap-media").innerHTML = ""; sound.holdMusic(false);
     show("snap-preview", false); show("snap-bar", open);
     updateUI();
   }
@@ -272,6 +319,7 @@ export function createSnap(hooks) {
       await loadFrameFonts();
       open = true; sessionLost = false; frameKey = "";
       if (hasWebCodecs() && FORCE !== "mr") { const [W, H] = sizeFor(SNAP.videoWidth); pickEncoderConfig(W, H, SNAP.fps).then((c) => hooks.log && hooks.log(`video encoder: ${c ? `${c.codec} ${W}×${H} ${c.hardwareAcceleration === "prefer-hardware" ? "hardware" : "any"}` : "none → MediaRecorder"}`)); }
+      prepareMix().then(async () => { const c = sound.context; if (c && FORCE !== "mr") { const way = await pickAac(c.sampleRate); hooks.log && hooks.log(`sound encoder: ${{ phone: "AAC by the phone", app: "AAC by the app", none: "none" }[way]} · ${c.sampleRate} Hz`); } });
       document.body.classList.add("snapping");
       hooks.onOpen && hooks.onOpen();
       show("snap-ui"); show("snap-bar");
@@ -281,6 +329,7 @@ export function createSnap(hooks) {
     close() {
       if (!open) return;
       stopRecording(); hidePreview();
+      closeMic(); micAsking = false;
       open = false; countdown = false;
       document.body.classList.remove("snapping");
       show("snap-ui", false); show("snap-count", false);
@@ -289,7 +338,7 @@ export function createSnap(hooks) {
       hooks.onClose && hooks.onClose();
     },
     /* room AR ended while the preview was open (e.g. by the share sheet) */
-    sessionLost() { sessionLost = true; updateUI(); },
+    sessionLost() { if (rec || starting) stopRecording(); sessionLost = true; updateUI(); },
     refresh() { if (open) { frameKey = ""; drawScreenFrame(); updateUI(); } },
     /* call right AFTER each frame is drawn */
     afterFrame() {
@@ -317,7 +366,7 @@ export function createSnap(hooks) {
       }
     },
     /* for tests */
-    state() { return { open, timerOn, handsFree, recording: !!rec, starting, countdown, preview: preview && preview.kind, sessionLost, method: rec && rec.method }; },
+    state() { return { open, timerOn, handsFree, recording: !!rec, starting, countdown, preview: preview && preview.kind, sessionLost, method: rec && rec.method, mic: micOn() }; },
   };
   ring.style.strokeDasharray = RING; ring.style.strokeDashoffset = RING;
   window.addEventListener("resize", () => api.refresh());

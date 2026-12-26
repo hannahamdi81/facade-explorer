@@ -179,6 +179,9 @@
         <button id="btn-snap-animate" class="icon-btn snap-side" aria-label="Animate or assemble the model" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13.2 10.8 22 12Q13.2 13.2 12 22Q10.8 13.2 2 12Q10.8 10.8 12 2Z"/></svg>
         </button>
+        <button id="btn-snap-mic" class="icon-btn snap-side" aria-label="Microphone: record voices in the video" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path class="line" d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/><path class="off" d="M4 3l16 18"/></svg>
+        </button>
       </div>
       <div id="snap-room" class="panel panel-small snap-room" hidden>
         <p id="snap-room-text" data-text="snapRoom"></p>
@@ -189,6 +192,7 @@
     <div id="snap-flash" class="snap-flash" hidden></div>
     <div id="snap-preview" class="panel snap-preview" hidden>
       <div id="snap-media" class="snap-media"></div>
+      <p id="snap-note" class="snap-note" data-text="noSound" hidden></p>
       <div class="row">
         <button id="btn-snap-save" class="ar-btn ar-btn-small ar-btn-primary-flat" data-text="save">Save</button>
         <button id="btn-snap-share" class="ar-btn ar-btn-small" data-text="share">Share</button>

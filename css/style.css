@@ -403,3 +403,10 @@ body.snapping .debug-log { bottom: auto; top: calc(env(safe-area-inset-top, 0px)
   .chip-title span { display: none; }            /* very narrow phones: only the app name, not a cut-off "MUZIU..." */
   .element-title { font-size: 15px; }
 }
+
+/* ===== G2: microphone button (crossed out = OFF) + the "no sound" line under a video ===== */
+.snap-side .line { fill: none; } .snap-side .off { fill: none; stroke-width: 2.4; }
+.snap-side.active .off { display: none; }
+.snap-note { margin: 0 !important; text-align: center; }
+.snap-note:not([hidden]) { display: block; }
+.snap-media:has(+ .snap-note:not([hidden])) video { max-height: calc(100vh - 240px); }

@@ -1,6 +1,6 @@
 {
- "version": "decf4323d8ea",
- "stamped": "2026-12-26T12:12:26.440Z",
+ "version": "260e19e01ab7",
+ "stamped": "2026-12-26T13:42:39.538Z",
  "boot": [
   {
    "path": "assets/card/card.mind.gz",
@@ -145,6 +145,10 @@
    "size": 5229
   },
   {
+   "path": "assets/sounds/music.mp3",
+   "size": 222429
+  },
+  {
    "path": "assets/sounds/pop.mp3",
    "size": 3693
   },
@@ -174,7 +178,7 @@
   },
   {
    "path": "css/style.css",
-   "size": 31398
+   "size": 31810
   },
   {
    "path": "css/ui-themes.css",
@@ -182,11 +186,19 @@
   },
   {
    "path": "index.html",
-   "size": 13290
+   "size": 13742
   },
   {
    "path": "js/animate.js",
    "size": 26886
+  },
+  {
+   "path": "js/audio-encoder.js",
+   "size": 5214
+  },
+  {
+   "path": "js/audio-mix.js",
+   "size": 4183
   },
   {
    "path": "js/boot.js",
@@ -198,11 +210,11 @@
   },
   {
    "path": "js/config.js",
-   "size": 8794
+   "size": 9368
   },
   {
    "path": "js/content.js",
-   "size": 9520
+   "size": 9689
   },
   {
    "path": "js/device.js",
@@ -246,7 +258,11 @@
   },
   {
    "path": "js/main.js",
-   "size": 29172
+   "size": 29298
+  },
+  {
+   "path": "js/mic.js",
+   "size": 2185
   },
   {
    "path": "js/model-preview.js",
@@ -322,7 +338,7 @@
   },
   {
    "path": "js/snap.js",
-   "size": 17322
+   "size": 21008
   },
   {
    "path": "js/solid-cut.js",
@@ -330,11 +346,15 @@
   },
   {
    "path": "js/sound.js",
-   "size": 6151
+   "size": 10023
   },
   {
    "path": "js/style-preview.js",
    "size": 11754
+  },
+  {
+   "path": "js/tap-worklet.js",
+   "size": 824
   },
   {
    "path": "js/ui-paint.js",
@@ -342,7 +362,7 @@
   },
   {
    "path": "js/video-writer.js",
-   "size": 9121
+   "size": 10359
   },
   {
    "path": "js/world-gyro.js",

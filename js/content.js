@@ -171,6 +171,8 @@ const CONTENT = {
     yourPhoto: "Your photo",
     photoFailed: { en: "Sorry, the photo did not work" },
     videoFailed: { en: "Sorry, the video did not work" },
+    micRefused:  { en: "The mic is off. Your video still records, without your voice" },
+    noSound:     { en: "This video has no sound. Your phone can't record it" },
     // 7. the phone took the graphics away (too little memory)
     glLostText:  { en: "The picture stopped" },
     glLostButton: { en: "Tap to continue" },

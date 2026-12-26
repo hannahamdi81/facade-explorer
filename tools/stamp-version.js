@@ -15,8 +15,8 @@ const { execSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const APP = /^(index\.html|css\/|js\/|vendor\/|assets\/)/;
-// never on a visitor's phone: card pictures (only for the sign and the tests; the app needs just the scan file and the faint small card), the OLD test card, tool files
-const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$|^assets\/card\/(?!.*\.mind(\.gz)?$|card-faint\.webp$)|^assets\/targets\/|^assets\/images\/card-placeholder|^vendor\/mindar\/(mindar-image|ui-)/i;
+// never on a visitor's phone: card pictures (only for the sign and the tests; the app needs just the scan file and the faint small card), the OLD test card, tool files, the AAC maker (0.9 MB: only phones that need it load it, when Snap opens)
+const SKIP = /(^|\/)(LICENSE|README[^/]*|\.DS_Store)$|\.(md|txt|py)$|^assets\/card\/(?!.*\.mind(\.gz)?$|card-faint\.webp$)|^assets\/targets\/|^assets\/images\/card-placeholder|^vendor\/mindar\/(mindar-image|ui-)|^vendor\/aac-encoder\//i;
 const BOOT = [/^vendor\/three\/build\/three\.module\.min\.js$/, /^vendor\/mindar\/controller-[^/]+\.js$/, /^assets\/card\/[^/]+\.mind\.gz$/];
 
 function compute() {

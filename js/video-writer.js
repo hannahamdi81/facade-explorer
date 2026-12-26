@@ -5,9 +5,12 @@
    the header), so WhatsApp / the gallery see the whole video.
    Fallback (no WebCodecs or no H.264 encoder): MediaRecorder on the canvas, one frame
    pushed per copy (requestFrame), no small pieces.
-   Ready for audio later: pass `audio` ({ sampleRate, numberOfChannels }) and call addAudio().
+   Sound (G2): pass `audio` = { mix } (js/audio-mix.js) for the main way or { track } for the fallback.
+   The sound is made into AAC after the last frame, cut to exactly the length of the picture. If anything
+   goes wrong with the sound, the video is still saved, without it (result.sound = "none").
    ========================================================= */
 import { Muxer, ArrayBufferTarget } from "mp4-muxer";
+import { encodeAac } from "./audio-encoder.js";
 
 /* ---------- WebM from MediaRecorder has no length: add it, so galleries can play and seek ---------- */
 function readId(d, p) { let len = 1, m = 0x80; while (len <= 4 && !(d[p] & m)) { len++; m >>= 1; } let v = 0; for (let i = 0; i < len; i++) v = v * 256 + d[p + i]; return { len, id: v }; }
@@ -45,9 +48,9 @@ export async function fixWebmDuration(blob, ms) {
 }
 
 /* best MediaRecorder type: MP4 first, else WebM */
-export function pickVideoType() {
+export function pickVideoType(withSound = false) {
   if (typeof MediaRecorder === "undefined") return null;
-  for (const t of ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"])
+  for (const t of [...(withSound ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus"] : []), "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"])
     if (MediaRecorder.isTypeSupported(t)) return t;
   return null;
 }
@@ -78,25 +81,29 @@ export function pickEncoderConfig(width, height, fps, bitrate = 4_000_000) {
 /* force = "mr" → always MediaRecorder (tests / ?rec=mr) */
 export async function createVideoWriter({ canvas, width, height, fps = 30, bitrate = 4_000_000, audio = null, force = null }) {
   const config = force === "mr" ? null : await pickEncoderConfig(width, height, fps, bitrate);
-  return config ? webCodecsWriter({ canvas, width, height, fps, config, audio }) : mediaRecorderWriter({ canvas, fps });
+  return config ? webCodecsWriter({ canvas, width, height, fps, config, audio }) : mediaRecorderWriter({ canvas, fps, audio });
 }
 
 function webCodecsWriter({ canvas, width, height, fps, config, audio }) {
-  const target = new ArrayBufferTarget();
-  const muxer = new Muxer({
-    target,
-    video: { codec: "avc", width, height, frameRate: fps },
-    // audio track (later): { codec: "aac", sampleRate, numberOfChannels }
-    ...(audio ? { audio: { codec: "aac", sampleRate: audio.sampleRate, numberOfChannels: audio.numberOfChannels } } : {}),
-    fastStart: "in-memory",               // the full length + index go at the start of the file
-    firstTimestampBehavior: "offset",
-  });
+  const mix = audio && audio.mix;
+  const pictures = [];                    // the encoded frames; the file is packed at the end, when it is sure whether there is sound
+  function pack(aac) {
+    const target = new ArrayBufferTarget();
+    const muxer = new Muxer({
+      target,
+      video: { codec: "avc", width, height, frameRate: fps },
+      ...(aac ? { audio: { codec: "aac", sampleRate: aac.config.sampleRate, numberOfChannels: 1 } } : {}),
+      fastStart: "in-memory",               // the full length + index go at the start of the file
+      firstTimestampBehavior: "offset",
+    });
+    pictures.forEach(([chunk, meta]) => muxer.addVideoChunk(chunk, meta));   // the muxer works out each frame's length from the next timestamp
+    if (aac) aac.chunks.forEach((c, i) => muxer.addAudioChunkRaw(c.data, "key", c.timestamp, c.duration, i ? undefined : { decoderConfig: aac.config }));
+    muxer.finalize();
+    return new Blob([target.buffer], { type: "video/mp4" });
+  }
   let error = null, frames = 0, dropped = 0, t0 = null, lastKey = -1e12, lastTs = -1;
   const encoder = new VideoEncoder({
-    output: (chunk, meta) => {
-      try { muxer.addVideoChunk(chunk, meta); }                            // the muxer works out each frame's length from the next timestamp
-      catch (e) { error = error || e; }
-    },
+    output: (chunk, meta) => { pictures.push([chunk, meta]); },
     error: (e) => { error = e; },
   });
   encoder.configure(config);
@@ -119,25 +126,29 @@ function webCodecsWriter({ canvas, width, height, fps, config, audio }) {
       if (encoder.encodeQueueSize > 6) { dropped++; return; }               // the encoder is behind: skip this one
       encode(ms);
     },
-    /* audio (later): an AudioEncoder's chunks go here */
-    addAudioChunk(chunk, meta) { if (audio) muxer.addAudioChunk(chunk, meta); },
     async finish(endMs) {
-      if (error) throw error;
+      if (error) { if (mix) mix.cancel(); throw error; }
       if (t0 !== null && endMs - t0 > 1 && ts(endMs) > lastTs) encode(endMs);  // last frame at the stop time → file length = recording time
+      const sound = mix ? mix.stop(t0, endMs).then((pcm) => encodeAac(pcm, mix.sampleRate)).catch((e) => { console.warn("Video without sound", e); return null; }) : null;
       await encoder.flush(); encoder.close();
-      muxer.finalize();
-      return { blob: new Blob([target.buffer], { type: "video/mp4" }), frames, dropped, ms: t0 === null ? 0 : endMs - t0 };
+      if (error) throw error;
+      let aac = await sound, blob;
+      try { blob = pack(aac); }
+      catch (e) { if (!aac) throw e; console.warn("The sound did not fit into the file", e); aac = null; blob = pack(null); }
+      return { blob, frames, dropped, ms: t0 === null ? 0 : endMs - t0, sound: aac ? `AAC (${aac.way})` : "none" };
     },
-    cancel() { try { encoder.close(); } catch (e) { /* already closed */ } },
+    cancel() { if (mix) mix.cancel(); try { encoder.close(); } catch (e) { /* already closed */ } },
   };
 }
 
-function mediaRecorderWriter({ canvas, fps }) {
-  const type = pickVideoType();
+function mediaRecorderWriter({ canvas, fps, audio }) {
+  const mixTrack = audio && audio.track;
+  const type = pickVideoType(!!mixTrack);
   if (!type || !canvas.captureStream) throw new Error(`no video recorder (MediaRecorder ${typeof MediaRecorder !== "undefined" ? "yes" : "no"}, type ${type || "none"})`);
   const stream = canvas.captureStream(0);                 // 0 = only the frames we push with requestFrame()
   const track = stream.getVideoTracks()[0];
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 });
+  if (mixTrack) stream.addTrack(mixTrack);
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000, ...(mixTrack ? { audioBitsPerSecond: 96000 } : {}) });
   const chunks = []; let frames = 0, t0 = null;
   rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.start();                                            // no timeslice: one piece at the end (no fragmented file)
@@ -145,7 +156,6 @@ function mediaRecorderWriter({ canvas, fps }) {
     method: "MediaRecorder",
     config: type,
     addFrame(ms) { if (t0 === null) t0 = ms; if (track.requestFrame) track.requestFrame(); frames++; },
-    addAudioChunk() {},
     finish(endMs) {
       return new Promise((res) => {
         rec.onstop = async () => {
@@ -153,7 +163,7 @@ function mediaRecorderWriter({ canvas, fps }) {
           let blob = new Blob(chunks, { type: type.split(";")[0] });
           if (blob.type === "video/webm") blob = await fixWebmDuration(blob, ms);
           stream.getTracks().forEach((t) => t.stop());
-          res({ blob, frames, dropped: 0, ms });
+          res({ blob, frames, dropped: 0, ms, sound: mixTrack ? "recorder" : "none" });
         };
         if (track.requestFrame) track.requestFrame();
         rec.stop();

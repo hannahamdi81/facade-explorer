@@ -153,6 +153,8 @@ All the other words are in `js/content.js` under `ui:`, in English. `{ en: "…"
 | `yourPhoto` | Your photo |
 | `photoFailed` | Sorry, the photo did not work |
 | `videoFailed` | Sorry, the video did not work |
+| `micRefused` | The mic is off. Your video still records, without your voice |
+| `noSound` | This video has no sound. Your phone can't record it |
 | `glLostText` | The picture stopped |
 | `glLostButton` | Tap to continue |
 | `editMode` | Edit mode: tap the facade |

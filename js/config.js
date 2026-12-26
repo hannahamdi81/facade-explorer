@@ -121,6 +121,16 @@ const SOUNDS = {
   volume: 0.8,
 };
 
+/* ---------- 4b. MUSIC (G2): a soft, slow gamelan loop ----------
+   Made in code by tools/make-music.py. Loaded only after Explore has opened. The mute button also stops it. */
+const MUSIC = {
+  file: "assets/sounds/music.mp3",
+  start: 0.5, length: 36,   // s: the part that repeats (the file has 0.5 s more at both ends, so there is never a gap)
+  volume: 0.25,             // the app sounds are 0.8: the music stays far behind them
+  withVoice: 0.35,          // in a video with the mic ON: the music × this, so the voice is clear
+  fadeIn: 3, fadeOut: 0.4,  // s
+};
+
 /* ---------- 5. SNAP: photo + video (Phase D2) ---------- */
 const SNAP = {
   maxVideo: 15, maxHandsFree: 30,      // seconds: the longest video
