@@ -79,5 +79,6 @@ const VIEWS = ['tower', 'dome', 'pilaster', 'brick', 'arch:0', 'arch:1', 'arch:2
   R.errors = errs;
   R.allOK = Object.values(R.views).every((v) => v.ok) && R.archGridHidesAnimate && R.backWhileAnimated && R.mutedClass && R.mutedSoundsSilent && R.muteRemembered && !errs.length;
   console.log(JSON.stringify(R, null, 1));
+  if (!R.allOK) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

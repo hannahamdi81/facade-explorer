@@ -109,5 +109,6 @@ const { chromium, devices } = require('playwright');
   R.errors = errs;
   R.allOK = ok && !errs.length;
   console.log(JSON.stringify(R, null, 1));
+  if (!R.allOK) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })();

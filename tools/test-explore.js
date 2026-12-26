@@ -81,5 +81,6 @@ const S = process.env.S || '/tmp', variant = process.argv[4] || '';
   result.ok = result.noMoveBtn && result.noRecenter && result.follows && result.restartShowsIntro && !result.errors.length &&
     (variant === 'room' ? result.mode === 'room' && result.facadeShownAtOnce : true) && (variant === 'edit' || result.dotOpensElementView);
   console.log(JSON.stringify(result, null, 1));
+  if (!result.ok) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

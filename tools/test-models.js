@@ -74,5 +74,6 @@ const BUDGET = { triangles: 60000, meshes: 60 };
   }
   out.errors = errs.filter((e) => !/fonts\.g/.test(e));
   console.log(JSON.stringify(out, null, 1));
+  if (/"(ok|heightOK|budgetOK)":false/.test(JSON.stringify(out))) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

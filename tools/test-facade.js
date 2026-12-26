@@ -79,5 +79,6 @@ const DOT_ON = { arch: /^wingLeft\/rounded2$/, tower: /^towerLeft$/, dome: /^dom
   R.errors = errs;
   R.allOK = R.budgetOK && !R.missingPieces.length && R.bayCountsOK && R.sizeOK && R.doorsAtCorridorEnd && R.dotsOK && R.dotMinSizeOK && !errs.length;
   console.log(JSON.stringify(R, null, 1));
+  if (!R.allOK) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

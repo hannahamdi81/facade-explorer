@@ -144,5 +144,6 @@ const IDS = process.argv.slice(2).length ? process.argv.slice(2) : ['horseshoe',
   }
   console.log('total open edges', worst, 'errors', JSON.stringify(errs));
   console.log('allOK', Object.values(R).every((r) => r.ok) && !errs.length);
+  if (!Object.values(R).every((r) => r.ok) || errs.length) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })();

@@ -162,5 +162,6 @@ const step = (m) => process.stderr.write(`· ${m}\n`);   // progress (stderr)
   R.errors = errs;
   R.allOK = R.facadePinch.ok && R.upright.ok && R.videoCamera.ok && R.videoFallback.ok && R.videoRoom.ok && !errs.length;
   console.log(JSON.stringify(R, null, 1));
+  if (!R.allOK) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

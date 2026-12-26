@@ -142,5 +142,6 @@ const S = process.env.S || '/tmp';
   R.ok = R.stillMaxChangeMm < 1 && R.noRemovedButtons && R.gesturesOk && R.backToFacade && R.zoomMax <= 3.0001 && R.zoomMin >= 0.4999 &&
     R.backEndsInSlotMm < 1 && R.progressFinal.startsWith('5') && !R.errors.length;
   console.log(JSON.stringify(R, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v, 1));
+  if (!R.ok) process.exitCode = 1;   // a wrong answer = the test fails
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
