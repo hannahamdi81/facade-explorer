@@ -12,7 +12,7 @@
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
   - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ⏸ G2 (sound in Snap videos + mic button) saved for another day (plan approved, not started) · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
   - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card, 4R stand sign). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
-  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). 🟡 **Part 3** (clear steps in Bahasa Melayu + English + new sign) **built and tested on emulators, NOT published yet**: waiting for your "OK to publish".
+  - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). ✅ **Part 3** (clear steps in Bahasa Melayu + English) **published 2026-12-26**, waiting for your test on real phones. The new sign is sent in chat, not published.
 - **Overall: about 98% done** (real texts are still missing).
 - **Model versions** (say e.g. "Dome v2: make the drum taller"):
   - Horseshoe Arch **v3** · Pointed Arch **v3** · Rounded Arch **v3** (v3: the white arch ring is one solid block through the whole wall; looks the same)
@@ -26,7 +26,7 @@
 - **Stand sign:** 4R PDF + PNG (sent in chat; not published, it has your drawing).
 
 ## Done so far
-- 🟡 **Instructions anyone can understand (round 4, part 3, not published yet):** Malay big, English smaller. Start panel with 2 steps and drawings, your faint card in the scan frame, a tip after 8 s ("Imbas seluruh kad, bukan QR sahaja"), "Kad dijumpai!" with a tick and a short vibration (Android), "Anda boleh bergerak sekarang" when the card is no longer needed. Tips come one at a time, once per visit, and go away when done or after 6 s. Camera help has its own steps for iPhone (Safari) and Android (Chrome). Small buttons stay English.
+- ✅ **Instructions anyone can understand (round 4, part 3):** Malay big, English smaller. Start panel with 2 steps and drawings, your faint card in the scan frame, a tip after 8 s ("Imbas seluruh kad, bukan QR sahaja"), "Kad dijumpai!" with a tick and a short vibration (Android), "Anda boleh bergerak sekarang" when the card is no longer needed. Tips come one at a time, once per visit, and go away when done or after 6 s. Camera help has its own steps for iPhone (Safari) and Android (Chrome). Small buttons stay English.
 - ✅ **Intro, step 1 (E3, faster in round 4):** the steps show at once, the button counts the % → **Mula / Start** (your tap turns the sound on) → the camera opens → scan the card → your card opens into a **deep, portrait 3D box** (same shape as the card) and floats up to fill the phone screen, near or far from the card. Inside: songket wall, sun with rays, 4 clouds, the **real 3D building** from the entrance bay to the right tower and dome, a songket step, and the thick 3D title in the museum's sign font. One slow turn into place, then the building stays still. Move the phone and the box turns, so you see its sides. Motifs, ribbons, glitter and the gamelan sounds are kept. About 3 seconds after the card is found the scanner switches off: you can walk away from the card, and the box turns with the phone's motion sensors. "Explore the Facade" frees the pop-up's memory.
 - ✅ **Your card as the scan target** (E1): compiled, QR checked (opens the live link), scan report GOOD. `node tools/new-card.js` swaps in a new card with one command.
 - ✅ **All words in one file** (E1): `js/content.js` (names, labels, buttons, messages) + `CONTENT-TEMPLATE.md` (fill-in sheet with limits) + a test that fails if a text is too long (and, after "final content", if anything is still a draft).
@@ -64,7 +64,7 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
-### 2026-12-26 – Feedback round 4, Part 3: instructions in Bahasa Melayu + English (not published yet)
+### 2026-12-26 – Feedback round 4, Part 3: instructions in Bahasa Melayu + English (published)
 - **Why:** visitors didn't know there are 2 scans: the QR opens the app, then the CARD opens the 3D box.
 - **Now:** new start panel (2 steps with drawings), faint card in the scan frame, clear messages at the right moment, one tip at a time, camera help for iPhone and for Android, Snap and WhatsApp / Instagram messages in both languages. Your 7 text changes are in.
 - **Removed (you agreed):** "Turn your sound on" and the iPhone "hold your phone steady" tip.
@@ -397,7 +397,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **Round 4, Part 3:** look at the screenshots and the new sign → say **"OK to publish"** → test on your Oppo and an iPhone → print the new sign.
+1. **Round 4, Part 3:** it is live: test on your Oppo and an iPhone → print the new sign.
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. **G2:** app sounds (and an optional mic) inside Snap videos. The plan is approved; just say "start G2".
 4. I refine the models (v2, v3…) whenever you send feedback.
