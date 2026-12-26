@@ -70,7 +70,7 @@ const layout = () => {
     await ready(p); await says(p, "#btn-start", "startButton"); await says(p, ".allow-hint", "allowHint");
     ok(await p.evaluate(() => document.querySelectorAll(".steps li").length) === 2, "2 steps"); await fits(p, `${VIDEO}-1-start`);
     await p.evaluate(() => { const show = () => { if (!document.getElementById("scan-hint").hidden) { window.SCAN_SEEN = document.getElementById("scan-card").naturalWidth; } requestAnimationFrame(show); }; show(); });
-    if (process.env.SLOW) await p.evaluate(() => { INTRO.foundFor = 2.6; });
+    if (process.env.SLOW) await p.evaluate(() => { INTRO.foundFor = 6; });
     await p.click("#btn-start");
     await p.waitForFunction(() => window.FE_INTRO && window.FE_INTRO.found !== null, null, { timeout: 30000 });
     ok(await p.evaluate(() => window.SCAN_SEEN > 100), "your card shows faintly in the scan frame");
