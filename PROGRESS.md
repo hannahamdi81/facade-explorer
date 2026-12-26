@@ -10,7 +10,7 @@
   - **Feedback part 2** (graphic style, Arches v2, Tower v2, markers): ✅ done (style = **A+ Sunburst**)
   - **Prompt 2: full 3D facade** (replaces the photo): ✅ Facade v1 done (works on your Oppo, used in the F1 test)
   - **D. ANIMATE + SNAP photo** (20%): ✅ done (D1 Animate, D2 Snap photo/video), confirmed on your Oppo in F1 / F2
-  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · 🟡 **G2** (sound in Snap videos, gamelan music, mic button): built 2026-12-26, waiting for your "OK to publish" · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
+  - **Feedback round 3:** ✅ F1 done and confirmed on your Oppo (video fix, hands-free, no tilt, facade pinch) · ✅ F2 done and confirmed (solid pieces) · ✅ G1 done and confirmed on your Oppo (Teal pastel Animate colours + gamelan sounds, no changes) · ✅ **G2** (sound in Snap videos, gamelan music, mic button): published 2026-12-26, waiting for your test on real phones · ✅ **Calm & still** done and confirmed on your Oppo (all OK)
   - **E. Real content + exhibition ready** (10%): ✅ **E1** done (your card + pop-up intro, all words in one file, loading screen, saved copy + updates, in-app browser card). Your card is **published** (2026-12-20). ✅ **E2** done and **confirmed on your Oppo** (smaller labels, Start AR tap, sound, card colours; the flat pop-up is replaced in E3). ✅ **E3** done and **confirmed on your Oppo** (real 3D, portrait pop-up box). Real label texts still to come.
   - **Feedback round 4** (your friends' test): ✅ **Part 1** done and **confirmed on your Oppo + your friend's iPhone** (fast start, no memory leak, no crash). ✅ **Part 2** done (the model follows the phone), published 2026-12-25 and **confirmed on your Oppo + an iPhone** (all OK). ✅ **Part 3** (clear steps, now English only) published 2026-12-26 and **confirmed by you** (all OK). Round 4 is finished.
 - **Overall: about 98% done** (real texts are still missing).
@@ -63,7 +63,7 @@
 - 📦 Kept from the old Phase 1 for later phases: info text (DRAFT), progress logic.
 
 ## Session log (newest first)
-### 2026-12-26 – G2: sound in Snap videos, music, mic button (built, not published yet)
+### 2026-12-26 – G2: sound in Snap videos, music, mic button (published)
 - **App sounds in the video:** every sound that plays while recording is also in the video, at the right moment.
 - **Music:** a new soft gamelan loop (36 s, 217 KB, made in code). It loads only after Explore opens, repeats without a gap and stops when the page is hidden.
 - **Mic button in Snap:** OFF each time Snap opens. ON: the voice is in the video, the music in the video is quieter, and the phone's speaker is silent while recording (your choice), so there is no echo.
@@ -420,7 +420,7 @@
 - Optional: your own motif images and sounds
 
 ## Next steps
-1. **G2:** listen to the music and the sample video → say "OK to publish" → test on your Oppo and an iPhone.
+1. **G2** is live (2026-12-26): test on your Oppo and an iPhone (music, sound in the video, mic, room AR + mic question, WhatsApp, gallery).
 2. **Real content:** fill in `CONTENT-TEMPLATE.md` → I put it in `js/content.js` → when all is checked, say "final content".
 3. I refine the models (v2, v3…) whenever you send feedback.
 
