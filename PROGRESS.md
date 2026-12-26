@@ -71,7 +71,8 @@
 - **New sign:** the words come from the same file as the app, so they always match. The small heading above the QR is gone, to make room for the red "2 imbasan" banner. QR still 50 mm.
 - **New rule in CLAUDE.md:** plan first, build only after "OK, build", publish only after "OK to publish".
 - **Tested (emulated Pixel 7, iPhone 14, iPhone SE):** a pretend camera with the card standing upright, leaning back 15° and seen from the side; every message and panel fits, nothing overlaps, Malay at least 16 px and English at least 13 px.
-- **Found and fixed:** the loading screen still pointed to a text that no longer exists.
+- **All old tests pass** (68 runs), and the basic flow also ran in WebKit (the engine Safari uses).
+- **Found and fixed:** the loading screen still pointed to a text that no longer exists. Nine old tests could say "OK" with a wrong answer inside; now they fail properly.
 - **New files:** `tools/test-words.js`, `assets/card/card-faint.webp` (35 KB).
 - **Not testable here:** your printed card on its stand, a real iPhone / Oppo, the vibration, the exact menu names on your phones, and if real visitors understand it.
 

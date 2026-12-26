@@ -8,7 +8,8 @@
    C. tips: one at a time, once per visit, gone when done or after 6 s · Explore → element → Animate → arches → Snap
    D. all the other panels (camera help, inside an app, Snap messages, graphics lost …), shown one by one
    On every screen: nothing is cut off, nothing overlaps, Malay ≥ 16 px, English ≥ 13 px. Pictures: $S/words-<device>-*.png
-   VIDEO=up15 = another pretend camera for part A.   DPR=2 = sharper pictures.   SLOW=1 = "Card found!" stays longer, so that it is on the picture.
+   VIDEO=up15 = another pretend camera for part A.   DPR=2 = sharper pictures.   SLOW=1 = "Card found!" stays longer, so that it is on the picture
+   (always use it together with DPR=2: this computer draws sharp pictures so slowly that the test looks too late).
    ========================================================= */
 const { chromium, devices } = require("playwright");
 const S = process.env.S || "/tmp", DEV = process.argv[2] || "Pixel 7", parts = (process.argv[3] || "A,B,C,D").split(","), VIDEO = process.env.VIDEO || "up0";

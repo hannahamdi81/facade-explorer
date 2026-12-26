@@ -167,7 +167,7 @@ Everything happens **inside the AR camera view**: no normal web pages, only flat
 - **Tips:** `tips` in main.js (`FE.tips`), `TIPS` in config.js: tipDot → tipDrag in Explore, tipArch in the arches frame, tipAnimate in the element view; one at a time, once per visit, gone when done or after 6 s, hidden in Snap; `#tip` never catches taps.
 - **Camera help:** cameraBlockedIphone / cameraBlockedAndroid (menu names from Apple / Google help; not checked on real phones).
 - **Sign:** `make-sign.js` reads signHeading, signScan, step1, step2, signSmall from content.js.
-- **Tests:** `S=<folder> node tools/test-words.js "iPhone SE" [A,B,C,D]` (`VIDEO=up15`); upright card videos: `make-fake-camera.py --stand --lean 15 --side 28 --above 12`, `--empty` = no card.
+- **Tests:** `S=<folder> node tools/test-words.js "iPhone SE" [A,B,C,D]` (`VIDEO=up15`; sharp pictures: `SLOW=1 DPR=2`); all tests now exit 1 on a wrong answer; upright card videos: `make-fake-camera.py --stand --lean 15 --side 28 --above 12`, `--empty` = no card.
 
 ## RULE: progress log
 - At the **END of every session** (and after every phase), update `PROGRESS.md`. Keep its exact headings, use simple English and keep it short. Newest session goes first in the Session log.
