@@ -18,7 +18,7 @@ async function phoneCan(rate) {
   if (FORCE || typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") return false;
   try { const r = await AudioEncoder.isConfigSupported(phoneConfig(rate)); return !!(r && r.supported); } catch (e) { return false; }
 }
-async function encodePhone(pcm, rate) {
+async function encodeRaw(pcm, rate) {
   const chunks = []; let error = null;
   const enc = new AudioEncoder({
     output: (c) => { const data = new Uint8Array(c.byteLength); c.copyTo(data); chunks.push({ data, timestamp: c.timestamp, duration: c.duration || Math.round(1024e6 / rate) }); },
@@ -34,6 +34,34 @@ async function encodePhone(pcm, rate) {
   enc.close();
   if (!chunks.length) throw new Error("the phone made no sound data");
   return chunks;
+}
+
+/* Every AAC maker starts with a bit of silence, so its sound comes a little late (about 25 to 60 ms), different on each phone.
+   Measured once: a short hiss is encoded and decoded again, and we look where it ended up. → samples (0 = could not measure) */
+const FRAME = 1024, delays = new Map();
+function phoneDelay(rate) {
+  if (!delays.has(rate)) delays.set(rate, (async () => {
+    if (typeof AudioDecoder === "undefined") return 0;
+    const AT = 4096, N = 2048, MAX = 4096, test = new Float32Array(AT + N + MAX + 4096);
+    for (let i = 0, v = 1; i < N; i++) { v = (v * 16807) % 2147483647; test[AT + i] = (v / 2147483647 - 0.5) * 0.6; }
+    const out = []; let error = null;
+    const dec = new AudioDecoder({ output: (d) => { const b = new Float32Array(d.numberOfFrames); d.copyTo(b, { planeIndex: 0, format: "f32-planar" }); out.push(b); d.close(); }, error: (e) => { error = e; } });
+    dec.configure(decoderConfig(rate));
+    (await encodeRaw(test, rate)).forEach((c, i) => dec.decode(new EncodedAudioChunk({ type: "key", timestamp: Math.round(i * FRAME / rate * 1e6), duration: Math.round(FRAME / rate * 1e6), data: c.data })));
+    await dec.flush(); dec.close(); if (error) throw error;
+    const all = new Float32Array(out.reduce((n, b) => n + b.length, 0)); let at = 0; for (const b of out) { all.set(b, at); at += b.length; }
+    let best = 0, delay = 0;
+    for (let d = 0; d < MAX; d++) { let sum = 0; for (let i = 0; i < N; i += 2) sum += test[AT + i] * (all[AT + d + i] || 0); if (Math.abs(sum) > best) { best = Math.abs(sum); delay = d; } }
+    return delay;
+  })().catch((e) => { console.warn("AAC delay not measured", e); return 0; }));
+  return delays.get(rate);
+}
+/* the same length and the same timing as pcm: a little silence in front fills the delay up to whole packets, and those packets are left out */
+async function encodePhone(pcm, rate) {
+  const delay = await phoneDelay(rate), skip = Math.ceil(delay / FRAME), front = skip * FRAME - delay, count = Math.ceil(pcm.length / FRAME);
+  const padded = new Float32Array(front + pcm.length + 4 * FRAME); padded.set(pcm, front);          // silence at the end pushes the last sound out
+  const chunks = (await encodeRaw(padded, rate)).slice(skip, skip + count);
+  return chunks.map((c, i) => ({ data: c.data, timestamp: Math.round(i * FRAME / rate * 1e6), duration: Math.round(FRAME / rate * 1e6) }));
 }
 
 /* our own AAC maker: a worker that answers numbered messages */
@@ -68,7 +96,7 @@ async function encodeApp(pcm, rate) {
 /* which way will this phone use? Also loads our AAC maker when it is needed (call when Snap opens). */
 export async function pickAac(rate) {
   if (FORCE === "none" || !usable(rate)) return "none";
-  if (await phoneCan(rate)) return "phone";
+  if (await phoneCan(rate)) { await phoneDelay(rate); return "phone"; }
   try { await getMaker(rate); return "app"; } catch (e) { console.warn("AAC maker not available", e); return "none"; }
 }
 export async function encodeAac(pcm, rate) {

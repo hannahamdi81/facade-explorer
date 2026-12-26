@@ -131,9 +131,9 @@ const layout = () => {
     await only([]); await p.evaluate(() => showInAppCard(() => {})); await p.evaluate(() => { document.getElementById("inapp-copied").hidden = false; }); await says(p, "#inapp-card h2", "inappTitle"); await says(p, "#btn-inapp-continue", "inappContinue"); await fits(p, "12-inapp");
     await only(["gl-lost"]); await says(p, "#btn-gl-lost", "glLostButton"); await fits(p, "13-graphics");
     await p.evaluate(() => document.body.classList.add("exploring")); await only(["arcore-card", "explore-ui"]); await fits(p, "14-arcore"); await p.evaluate(() => document.body.classList.remove("exploring"));
-    await only(["snap-ui"]); await p.evaluate(() => { document.body.classList.add("snapping"); for (const i of ["btn-shutter", "btn-snap-timer", "btn-snap-handsfree", "snap-hint"]) document.getElementById(i).hidden = true; document.getElementById("snap-room").hidden = false; });
+    await only(["snap-ui"]); await p.evaluate(() => { document.body.classList.add("snapping"); for (const i of ["btn-shutter", "btn-snap-timer", "btn-snap-handsfree", "btn-snap-mic", "snap-hint"]) document.getElementById(i).hidden = true; document.getElementById("snap-room").hidden = false; });
     await says(p, "#btn-snap-switch", "snapSwitch"); await fits(p, "15-snap-room");
-    await p.evaluate(() => { document.getElementById("snap-room").hidden = true; for (const i of ["btn-shutter", "btn-snap-timer", "btn-snap-handsfree", "btn-snap-animate", "snap-hint", "snap-msg"]) document.getElementById(i).hidden = false; });
+    await p.evaluate(() => { document.getElementById("snap-room").hidden = true; for (const i of ["btn-shutter", "btn-snap-timer", "btn-snap-handsfree", "btn-snap-animate", "btn-snap-mic", "snap-hint", "snap-msg"]) document.getElementById(i).hidden = false; });
     for (const k of ["photoFailed", "videoFailed"]) { await p.evaluate((k) => setText(document.getElementById("snap-msg"), k), k); await fits(p, "16-" + k); }
     await p.evaluate(() => document.body.classList.remove("snapping"));
     for (const k of ["modelFailed", "roomReopenFailed"]) { await only(["toast", "explore-ui", "btn-snap", "btn-mute"]); await p.evaluate((k) => { document.body.classList.add("exploring"); setText(document.getElementById("toast"), k); }, k); await fits(p, "17-" + k); }

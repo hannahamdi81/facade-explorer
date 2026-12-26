@@ -69,6 +69,7 @@
 - **Mic button in Snap:** OFF each time Snap opens. ON: the voice is in the video, the music in the video is quieter, and the phone's speaker is silent while recording (your choice), so there is no echo.
 - **AAC sound for WhatsApp and galleries:** made by the phone, or by our own small AAC maker on phones that can't (for example iPhones with iOS 16.4 to 18). If no sound is possible, the video is still saved and the visitor is told.
 - **Mute:** no app sounds and no music, also in the video. The mic still works.
+- **Tests:** full round of 101 runs on Pixel 7, iPhone 14 and iPhone SE (emulated), plus a basic run in Safari's engine. They found one real mistake (hands-free stopped at 15 s instead of 30 s), fixed.
 - **Also:** the video preview now plays with sound; if the page is hidden while recording, the video ends there and is kept.
 
 ### 2026-12-26 – English only confirmed, G2 planned
