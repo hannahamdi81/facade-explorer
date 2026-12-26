@@ -38,9 +38,9 @@ All 7 fonts have the **SIL Open Font License 1.1**. They may be used in an app t
 | Inter | 2016 The Inter Project Authors | [`LICENSE-inter.txt`](assets/fonts/LICENSE-inter.txt) |
 | Barlow Condensed | 2017 The Barlow Project Authors | [`LICENSE-barlow-condensed.txt`](assets/fonts/LICENSE-barlow-condensed.txt) |
 | Space Mono | 2016 The Space Mono Project Authors | [`LICENSE-space-mono.txt`](assets/fonts/LICENSE-space-mono.txt) |
-| Oswald (only on the `?style` test page) | 2016 The Oswald Project Authors | [`LICENSE-oswald.txt`](assets/fonts/LICENSE-oswald.txt) |
-| DM Sans (only on the `?style` test page) | 2014 The DM Sans Project Authors | [`LICENSE-dm-sans.txt`](assets/fonts/LICENSE-dm-sans.txt) |
-| IBM Plex Mono (only on the `?style` test page) | 2017 IBM Corp. | [`LICENSE-ibm-plex-mono.txt`](assets/fonts/LICENSE-ibm-plex-mono.txt) |
+| Oswald (in the project, not used any more) | 2016 The Oswald Project Authors | [`LICENSE-oswald.txt`](assets/fonts/LICENSE-oswald.txt) |
+| DM Sans (in the project, not used any more) | 2014 The DM Sans Project Authors | [`LICENSE-dm-sans.txt`](assets/fonts/LICENSE-dm-sans.txt) |
+| IBM Plex Mono (in the project, not used any more) | 2017 IBM Corp. | [`LICENSE-ibm-plex-mono.txt`](assets/fonts/LICENSE-ibm-plex-mono.txt) |
 
 ## Title letters: Berlin Sans FB Demi
 - The words "MUZIUM TEKSTIL NEGARA" on the 3D pop-up and on AR card v6 have the letter shapes of **Berlin Sans FB Demi**, a commercial font (copyright 1997 The Font Bureau, Inc.).
